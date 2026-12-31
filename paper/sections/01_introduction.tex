@@ -1,0 +1,150 @@
+\section{Introduction}\label{sec:intro}
+
+Suppose a table stores \sqle{numeric} readings recorded at different
+decimal scales. The query in Figure~\ref{fig:running} counts the rows
+in each \sqle{PARTITION BY k} partition and then retains readings whose
+scale is one. If \sqle{k} contains just \sqle{1.0} and \sqle{1.00},
+numeric comparison treats both values as equal, placing both rows in
+one partition of size two. Yet \sqle{scale(k)} counts digits after the
+decimal point and distinguishes them, returning \sqle{1} for \sqle{1.0}
+and \sqle{2} for \sqle{1.00}. Because \sqle{WHERE scale(k) = 1}
+references only the partition key, PostgreSQL pushes the filter below
+\sqle{WindowAgg}. The filter discards \sqle{1.00} before the count is computed.
+The window should see the entire partition, so the query should return
+$(1,2)$. PostgreSQL~18.6 instead returns $(1,1)$~\cite{liu19713}.
+
+\begin{figure}[t]
+\centering
+\begin{lstlisting}[style=sqlbox]
+SELECT id, n
+FROM (
+  SELECT id, k,
+         count(*) OVER (PARTITION BY k) AS n
+  FROM readings
+) AS w
+WHERE scale(k) = 1;
+\end{lstlisting}
+\normalsize
+\begin{tabular*}{\linewidth}{@{}l@{\extracolsep{\fill}}lccc@{}}
+\toprule
+\sqle{id} & \sqle{k} & \sqle{n} & \sqle{scale(k)} & Passes filter\\
+\midrule
+1 & \sqle{1.0}  & 2 & 1 & \textbf{\textcolor{passgreen}{Yes}}\\
+2 & \sqle{1.00} & 2 & 2 & \textbf{\textcolor{failred}{No}}\\
+\bottomrule
+\end{tabular*}
+\caption{A filter on a window partition key. The table shows the window result and
+the filter decision for each row.}
+\Description{The two rows belong to one partition of size two.
+Only the row with id one passes the scale test.}
+\label{fig:running}
+\end{figure}
+
+The same two rows expose a related error in \sqle{GROUP BY}. If the
+grouping operator picks \sqle{1.0} as its representative, a subsequent
+\sqle{scale(k) = 1} filter returns a count of two. With \sqle{1.00} it
+returns no row. Neither choice permits a count of one~\cite{malis19619}.
+Related failures involve ordered \sqle{DISTINCT ON}~\cite{fujii2026}
+and the text of equal \sqle{jsonb} values~\cite{qin19649}. Checking
+operator families and collations~\cite{pgcommit,pgcase} leaves these
+within-type differences unresolved. As PostgreSQL discussions
+note~\cite{guo19649,lane19649}, blocking expressions wrapping grouping
+keys without image-preserving equality also discards safe pushdowns.
+
+The safety of a substitution depends on which differences the
+consumer of an expression can observe. For example, the filter
+\sqle{abs(k) > 0} can move below the window in
+Figure~\ref{fig:running} because numerically equal inputs have equal
+magnitudes. The filter \sqle{scale(abs(k)) = 1} must remain above
+the window because \sqle{abs} retains the decimal scale. Replacing
+the outer comparison with \sqle{IS NULL} makes pushdown safe again.
+In PostgreSQL, \sqle{scale} returns null precisely on null,
+\sqle{NaN}, and either infinity~\cite{pgscale}. All rows in a
+partition agree on this property, even when their scales differ.
+
+The last two filters apply different tests to the same expression,
+\sqle{scale(abs(k))}. CockroachDB distinguishes logical equality
+from identical representations when copying expressions~\cite{crdb}.
+Here, even logical equality of the integer results is stronger than
+the null test requires. We therefore start from the distinctions
+the consumer observes and work backward through the expression.
+For \sqle{scale(abs(k)) IS NULL}, the consumer requires only agreement
+on whether \sqle{scale} returns null. Numerical equality of its
+inputs suffices, and \sqle{abs} preserves that equality.
+
+We call the requirement that inputs equated by a relational operator
+produce outputs indistinguishable to the consumer an
+\emph{observation obligation}. This condition unifies three SQL
+rewrites. A filter pushed below a full-partition window, grouping,
+or ordered first-row selection must retain or discard entire classes.
+A filter copied across an inner equijoin must preserve all matches
+that pass the original filter. Eliminating a computed grouping key
+must preserve the partition induced by the grouping list.
+
+These rewrites can impose different obligations on the same
+Boolean expression. A filter on \sqle{k > 0} needs only agreement
+on whether the comparison is true. Dropping the second key from
+\sqle{GROUP BY k, (k > 0)} also requires agreement on whether the
+comparison is false or unknown. Two separate facts about the
+comparison jointly establish this stronger guarantee. The ordering
+semantics ensure that numerically equal keys agree on truth.
+Strictness and a non-null return on non-null operands ensure that
+the comparison yields unknown exactly when an operand is null.
+Agreement on truth and unknown fixes all three outcomes.
+
+Our goal is to derive, for each operator and consumer demand, the
+coarsest input equivalence justified by the available semantic
+facts. The difficulty is that a single implementation must satisfy
+all of these facts simultaneously. Even after inference, the
+resulting equivalence relates entire argument tuples, while a
+planner traverses an expression one argument at a time. We resolve
+this mismatch by compiling independent argument requirements
+offline. The resulting table also lets us determine which
+observation classes the planner can merge without changing any
+rewrite decision. We assume fixed comparison and collation semantics
+and deterministic scalar operations defined without errors on all
+inputs the rewrite can reach.
+
+In summary, this paper makes four contributions:
+\begin{itemize}[leftmargin=*, topsep=4pt, itemsep=2pt]
+\item \textbf{Observation obligations (Section~\ref{sec:obs}).}
+We formalize the input equality required to preserve the
+distinctions a consumer observes. We use this condition to prove
+local preservation for filter pushdown, inner-join predicate
+copying, and grouping-key elimination under bag semantics,
+accounting for the choice of group representatives.
+
+\item \textbf{Exact contract inference (Section~\ref{sec:reason}).}
+We characterize the coarsest input equivalence entailed by
+separate facts about an operator. For a fixed finite output domain,
+at most two nontrivial output tests admit linear-time inference
+on explicit partitions. With three arbitrary SQL truth tests,
+the decision problem is $\coNP$-complete. For all 29 operator
+families in our PostgreSQL prototype, one round of pairwise
+intersections suffices for exact inference.
+
+\item \textbf{Demand compilation and minimal observation classes
+(Section~\ref{sec:compose}).}
+We derive the greatest independent input demands for each call
+and compile them into a static table for sound $O(|e|)$ checking
+of an expression $e$. We reduce expression-checker equivalence to
+reachable demand bisimulation, uniquely characterizing the minimal
+observation vocabulary for fixed rewrite roots, transfers, and leaf tests.
+
+\item \textbf{PostgreSQL implementation and evaluation
+(Sections~\ref{sec:system}--\ref{sec:eval}).}
+We audit \sqle{pg\_catalog} and integrate the compiled checker
+into PostgreSQL~18.6. It prevents all seven reproduced
+wrong answers from four bug reports with near-zero planning
+overhead (median changes of $0$ to $+7\,\mu$s across workload
+groups), covers 95.6\% of column-referencing Boolean expressions,
+and preserves all native analytical plans and safe rewrites
+across 286 unmodified queries from TPC-H~\cite{tpch},
+TPC-DS~\cite{tpcds}, PGExercises~\cite{pgexercises}, and
+\sqle{pg\_profile}~\cite{pgprofile}, where simpler guards
+already suffice on plain integer-key filters.
+Controlled demand shifts and executable SQL witnesses then
+isolate where single-fact rules and coarser observation classes
+lose safe rewrites that the same $O(|e|)$ compiled table retains.
+\end{itemize}
+

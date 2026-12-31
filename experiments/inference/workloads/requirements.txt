@@ -1,0 +1,3 @@
+duckdb==1.4.4
+duckdb-extension-tpch==1.4.4
+duckdb-extension-tpcds==1.4.4

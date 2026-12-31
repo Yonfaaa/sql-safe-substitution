@@ -1,0 +1,1517 @@
+{
+  "concrete_typed_minimization": {
+    "stage0": {
+      "bool": [
+        [
+          "A"
+        ],
+        [
+          "F",
+          "I",
+          "T"
+        ],
+        [
+          "N"
+        ]
+      ],
+      "date": [
+        [
+          "A"
+        ],
+        [
+          "G",
+          "N"
+        ]
+      ],
+      "float8": [
+        [
+          "A"
+        ],
+        [
+          "G",
+          "N"
+        ]
+      ],
+      "inet": [
+        [
+          "A"
+        ],
+        [
+          "G",
+          "N"
+        ]
+      ],
+      "int4": [
+        [
+          "A"
+        ],
+        [
+          "G",
+          "N"
+        ]
+      ],
+      "int8": [
+        [
+          "A"
+        ],
+        [
+          "G",
+          "N"
+        ]
+      ],
+      "interval": [
+        [
+          "A"
+        ],
+        [
+          "G",
+          "N"
+        ]
+      ],
+      "jsonb": [
+        [
+          "A"
+        ],
+        [
+          "G",
+          "N"
+        ]
+      ],
+      "numeric": [
+        [
+          "A"
+        ],
+        [
+          "G",
+          "N"
+        ]
+      ],
+      "text": [
+        [
+          "A"
+        ],
+        [
+          "G",
+          "N"
+        ]
+      ],
+      "timestamp": [
+        [
+          "A"
+        ],
+        [
+          "G",
+          "N"
+        ]
+      ]
+    },
+    "stage1": {
+      "bool": [
+        [
+          "A"
+        ],
+        [
+          "F",
+          "I",
+          "T"
+        ],
+        [
+          "N"
+        ]
+      ],
+      "date": [
+        [
+          "A"
+        ],
+        [
+          "G",
+          "N"
+        ]
+      ],
+      "float8": [
+        [
+          "A"
+        ],
+        [
+          "G",
+          "N"
+        ]
+      ],
+      "inet": [
+        [
+          "A"
+        ],
+        [
+          "G",
+          "N"
+        ]
+      ],
+      "int4": [
+        [
+          "A"
+        ],
+        [
+          "G",
+          "N"
+        ]
+      ],
+      "int8": [
+        [
+          "A"
+        ],
+        [
+          "G",
+          "N"
+        ]
+      ],
+      "interval": [
+        [
+          "A"
+        ],
+        [
+          "G",
+          "N"
+        ]
+      ],
+      "jsonb": [
+        [
+          "A"
+        ],
+        [
+          "G",
+          "N"
+        ]
+      ],
+      "numeric": [
+        [
+          "A"
+        ],
+        [
+          "G",
+          "N"
+        ]
+      ],
+      "text": [
+        [
+          "A"
+        ],
+        [
+          "G",
+          "N"
+        ]
+      ],
+      "timestamp": [
+        [
+          "A"
+        ],
+        [
+          "G",
+          "N"
+        ]
+      ]
+    },
+    "stage2_full29": {
+      "bool": [
+        [
+          "A"
+        ],
+        [
+          "F",
+          "I",
+          "T"
+        ],
+        [
+          "N"
+        ]
+      ],
+      "date": [
+        [
+          "A"
+        ],
+        [
+          "G"
+        ],
+        [
+          "N"
+        ]
+      ],
+      "float8": [
+        [
+          "A"
+        ],
+        [
+          "G"
+        ],
+        [
+          "N"
+        ]
+      ],
+      "inet": [
+        [
+          "A"
+        ],
+        [
+          "G",
+          "N"
+        ]
+      ],
+      "int4": [
+        [
+          "A"
+        ],
+        [
+          "G"
+        ],
+        [
+          "N"
+        ]
+      ],
+      "int8": [
+        [
+          "A"
+        ],
+        [
+          "G"
+        ],
+        [
+          "N"
+        ]
+      ],
+      "interval": [
+        [
+          "A"
+        ],
+        [
+          "G",
+          "N"
+        ],
+        [
+          "I"
+        ]
+      ],
+      "jsonb": [
+        [
+          "A"
+        ],
+        [
+          "G",
+          "N"
+        ],
+        [
+          "I"
+        ]
+      ],
+      "numeric": [
+        [
+          "A"
+        ],
+        [
+          "G"
+        ],
+        [
+          "I"
+        ],
+        [
+          "N"
+        ]
+      ],
+      "text": [
+        [
+          "A"
+        ],
+        [
+          "G"
+        ],
+        [
+          "I"
+        ],
+        [
+          "N"
+        ]
+      ],
+      "timestamp": [
+        [
+          "A"
+        ],
+        [
+          "G"
+        ],
+        [
+          "N"
+        ]
+      ]
+    },
+    "stage2_orig19": {
+      "bool": [
+        [
+          "A"
+        ],
+        [
+          "F",
+          "I",
+          "T"
+        ],
+        [
+          "N"
+        ]
+      ],
+      "date": [
+        [
+          "A"
+        ],
+        [
+          "G",
+          "N"
+        ]
+      ],
+      "float8": [
+        [
+          "A"
+        ],
+        [
+          "G",
+          "N"
+        ]
+      ],
+      "inet": [
+        [
+          "A"
+        ],
+        [
+          "G",
+          "N"
+        ]
+      ],
+      "int4": [
+        [
+          "A"
+        ],
+        [
+          "G"
+        ],
+        [
+          "N"
+        ]
+      ],
+      "int8": [
+        [
+          "A"
+        ],
+        [
+          "G",
+          "N"
+        ]
+      ],
+      "interval": [
+        [
+          "A"
+        ],
+        [
+          "G",
+          "N"
+        ]
+      ],
+      "jsonb": [
+        [
+          "A"
+        ],
+        [
+          "G",
+          "N"
+        ]
+      ],
+      "numeric": [
+        [
+          "A"
+        ],
+        [
+          "G",
+          "N"
+        ],
+        [
+          "I"
+        ]
+      ],
+      "text": [
+        [
+          "A"
+        ],
+        [
+          "G",
+          "N"
+        ],
+        [
+          "I"
+        ]
+      ],
+      "timestamp": [
+        [
+          "A"
+        ],
+        [
+          "G",
+          "N"
+        ]
+      ]
+    },
+    "stage3_plus_asymmetric_jsonb": {
+      "bool": [
+        [
+          "A"
+        ],
+        [
+          "F"
+        ],
+        [
+          "I"
+        ],
+        [
+          "N"
+        ],
+        [
+          "T"
+        ]
+      ],
+      "date": [
+        [
+          "A"
+        ],
+        [
+          "G"
+        ],
+        [
+          "N"
+        ]
+      ],
+      "float8": [
+        [
+          "A"
+        ],
+        [
+          "G"
+        ],
+        [
+          "N"
+        ]
+      ],
+      "inet": [
+        [
+          "A"
+        ],
+        [
+          "G",
+          "N"
+        ]
+      ],
+      "int4": [
+        [
+          "A"
+        ],
+        [
+          "G"
+        ],
+        [
+          "N"
+        ]
+      ],
+      "int8": [
+        [
+          "A"
+        ],
+        [
+          "G"
+        ],
+        [
+          "N"
+        ]
+      ],
+      "interval": [
+        [
+          "A"
+        ],
+        [
+          "G",
+          "N"
+        ],
+        [
+          "I"
+        ]
+      ],
+      "jsonb": [
+        [
+          "A"
+        ],
+        [
+          "G",
+          "N"
+        ],
+        [
+          "I"
+        ]
+      ],
+      "numeric": [
+        [
+          "A"
+        ],
+        [
+          "G"
+        ],
+        [
+          "I"
+        ],
+        [
+          "N"
+        ]
+      ],
+      "text": [
+        [
+          "A"
+        ],
+        [
+          "G"
+        ],
+        [
+          "I"
+        ],
+        [
+          "N"
+        ]
+      ],
+      "timestamp": [
+        [
+          "A"
+        ],
+        [
+          "G"
+        ],
+        [
+          "N"
+        ]
+      ]
+    }
+  },
+  "minimization_and_evolution": {
+    "stage0_all_roots": {
+      "bool_classes": [
+        [
+          "A"
+        ],
+        [
+          "F",
+          "I",
+          "T"
+        ],
+        [
+          "N"
+        ]
+      ],
+      "scalar_classes": [
+        [
+          "A"
+        ],
+        [
+          "G",
+          "N"
+        ],
+        [
+          "I"
+        ]
+      ]
+    },
+    "stage0_reachable": {
+      "bool_classes": [
+        [
+          "A"
+        ],
+        [
+          "F",
+          "I",
+          "T"
+        ],
+        [
+          "N"
+        ]
+      ],
+      "scalar_classes": [
+        [
+          "A"
+        ],
+        [
+          "G",
+          "N"
+        ]
+      ]
+    },
+    "stage1_all_g_preserving": {
+      "bool_classes": [
+        [
+          "A"
+        ],
+        [
+          "F",
+          "I",
+          "T"
+        ],
+        [
+          "N"
+        ]
+      ],
+      "scalar_classes": [
+        [
+          "A"
+        ],
+        [
+          "G",
+          "N"
+        ]
+      ]
+    },
+    "stage1_all_roots": {
+      "bool_classes": [
+        [
+          "A"
+        ],
+        [
+          "F",
+          "I",
+          "T"
+        ],
+        [
+          "N"
+        ]
+      ],
+      "scalar_classes": [
+        [
+          "A"
+        ],
+        [
+          "G",
+          "N"
+        ],
+        [
+          "I"
+        ]
+      ]
+    },
+    "stage1_reachable": {
+      "bool_classes": [
+        [
+          "A"
+        ],
+        [
+          "F",
+          "I",
+          "T"
+        ],
+        [
+          "N"
+        ]
+      ],
+      "scalar_classes": [
+        [
+          "A"
+        ],
+        [
+          "G",
+          "N"
+        ]
+      ]
+    },
+    "stage2_full29": {
+      "bool_classes": [
+        [
+          "A"
+        ],
+        [
+          "F",
+          "I",
+          "T"
+        ],
+        [
+          "N"
+        ]
+      ],
+      "scalar_classes": [
+        [
+          "A"
+        ],
+        [
+          "G"
+        ],
+        [
+          "I"
+        ],
+        [
+          "N"
+        ]
+      ]
+    },
+    "stage2_orig19": {
+      "bool_classes": [
+        [
+          "A"
+        ],
+        [
+          "F",
+          "I",
+          "T"
+        ],
+        [
+          "N"
+        ]
+      ],
+      "scalar_classes": [
+        [
+          "A"
+        ],
+        [
+          "G"
+        ],
+        [
+          "I"
+        ],
+        [
+          "N"
+        ]
+      ]
+    },
+    "stage2a_plus_scale": {
+      "bool_classes": [
+        [
+          "A"
+        ],
+        [
+          "F",
+          "I",
+          "T"
+        ],
+        [
+          "N"
+        ]
+      ],
+      "scalar_classes": [
+        [
+          "A"
+        ],
+        [
+          "G"
+        ],
+        [
+          "I"
+        ],
+        [
+          "N"
+        ]
+      ]
+    },
+    "stage2b_plus_length": {
+      "bool_classes": [
+        [
+          "A"
+        ],
+        [
+          "F",
+          "I",
+          "T"
+        ],
+        [
+          "N"
+        ]
+      ],
+      "scalar_classes": [
+        [
+          "A"
+        ],
+        [
+          "G"
+        ],
+        [
+          "I"
+        ],
+        [
+          "N"
+        ]
+      ]
+    },
+    "stage3_plus_G_to_BT": {
+      "bool_classes": [
+        [
+          "A"
+        ],
+        [
+          "F"
+        ],
+        [
+          "I"
+        ],
+        [
+          "N"
+        ],
+        [
+          "T"
+        ]
+      ],
+      "scalar_classes": [
+        [
+          "A"
+        ],
+        [
+          "G"
+        ],
+        [
+          "I"
+        ],
+        [
+          "N"
+        ]
+      ]
+    },
+    "witnesses": {
+      "NOT f(k)": [
+        "A",
+        "F"
+      ],
+      "abs(k)": [
+        "A",
+        "G",
+        "N"
+      ],
+      "f(k)": [
+        "A",
+        "T"
+      ],
+      "length(t)": [
+        "A",
+        "N"
+      ],
+      "scale(abs(k))=1": [
+        "A",
+        "N"
+      ],
+      "scale(k)": [
+        "A",
+        "N"
+      ],
+      "v": [
+        "A"
+      ],
+      "v IS NULL": [
+        "A",
+        "N"
+      ],
+      "v>0": [
+        "A"
+      ]
+    }
+  },
+  "pairwise": {
+    "all_table_entries": 174,
+    "families": 29,
+    "family_classifications": [
+      {
+        "distributive_output_sublattice": false,
+        "family": "AND",
+        "is_chain": false,
+        "is_tight_truth_table": true,
+        "nontrivial_output_tests": 3,
+        "primary_class": "tight_truth_table_kernel"
+      },
+      {
+        "distributive_output_sublattice": false,
+        "family": "OR",
+        "is_chain": false,
+        "is_tight_truth_table": true,
+        "nontrivial_output_tests": 3,
+        "primary_class": "tight_truth_table_kernel"
+      },
+      {
+        "distributive_output_sublattice": false,
+        "family": "NOT",
+        "is_chain": false,
+        "is_tight_truth_table": true,
+        "nontrivial_output_tests": 3,
+        "primary_class": "tight_truth_table_kernel"
+      },
+      {
+        "distributive_output_sublattice": false,
+        "family": "BOOLCASE",
+        "is_chain": false,
+        "is_tight_truth_table": true,
+        "nontrivial_output_tests": 3,
+        "primary_class": "tight_truth_table_kernel"
+      },
+      {
+        "distributive_output_sublattice": false,
+        "family": "COALESCE",
+        "is_chain": false,
+        "is_tight_truth_table": true,
+        "nontrivial_output_tests": 3,
+        "primary_class": "tight_truth_table_kernel"
+      },
+      {
+        "distributive_output_sublattice": false,
+        "family": "IS_TRUE",
+        "is_chain": false,
+        "is_tight_truth_table": true,
+        "nontrivial_output_tests": 3,
+        "primary_class": "tight_truth_table_kernel"
+      },
+      {
+        "distributive_output_sublattice": false,
+        "family": "IS_NOT_TRUE",
+        "is_chain": false,
+        "is_tight_truth_table": true,
+        "nontrivial_output_tests": 3,
+        "primary_class": "tight_truth_table_kernel"
+      },
+      {
+        "distributive_output_sublattice": false,
+        "family": "IS_FALSE",
+        "is_chain": false,
+        "is_tight_truth_table": true,
+        "nontrivial_output_tests": 3,
+        "primary_class": "tight_truth_table_kernel"
+      },
+      {
+        "distributive_output_sublattice": false,
+        "family": "IS_NOT_FALSE",
+        "is_chain": false,
+        "is_tight_truth_table": true,
+        "nontrivial_output_tests": 3,
+        "primary_class": "tight_truth_table_kernel"
+      },
+      {
+        "distributive_output_sublattice": false,
+        "family": "IS_UNKNOWN",
+        "is_chain": false,
+        "is_tight_truth_table": true,
+        "nontrivial_output_tests": 3,
+        "primary_class": "tight_truth_table_kernel"
+      },
+      {
+        "distributive_output_sublattice": false,
+        "family": "IS_NOT_UNKNOWN",
+        "is_chain": false,
+        "is_tight_truth_table": true,
+        "nontrivial_output_tests": 3,
+        "primary_class": "tight_truth_table_kernel"
+      },
+      {
+        "distributive_output_sublattice": true,
+        "family": "CMP",
+        "is_chain": false,
+        "is_tight_truth_table": false,
+        "nontrivial_output_tests": 2,
+        "primary_class": "at_most_two_nontrivial_tests"
+      },
+      {
+        "distributive_output_sublattice": true,
+        "family": "ISNULL",
+        "is_chain": false,
+        "is_tight_truth_table": false,
+        "nontrivial_output_tests": 2,
+        "primary_class": "at_most_two_nontrivial_tests"
+      },
+      {
+        "distributive_output_sublattice": true,
+        "family": "NULLIF",
+        "is_chain": true,
+        "is_tight_truth_table": false,
+        "nontrivial_output_tests": 2,
+        "primary_class": "chain"
+      },
+      {
+        "distributive_output_sublattice": true,
+        "family": "SCOALESCE",
+        "is_chain": true,
+        "is_tight_truth_table": false,
+        "nontrivial_output_tests": 2,
+        "primary_class": "chain"
+      },
+      {
+        "distributive_output_sublattice": true,
+        "family": "SCASE",
+        "is_chain": true,
+        "is_tight_truth_table": false,
+        "nontrivial_output_tests": 3,
+        "primary_class": "chain"
+      },
+      {
+        "distributive_output_sublattice": true,
+        "family": "ABS",
+        "is_chain": true,
+        "is_tight_truth_table": false,
+        "nontrivial_output_tests": 2,
+        "primary_class": "chain"
+      },
+      {
+        "distributive_output_sublattice": true,
+        "family": "LENGTH",
+        "is_chain": true,
+        "is_tight_truth_table": false,
+        "nontrivial_output_tests": 1,
+        "primary_class": "chain"
+      },
+      {
+        "distributive_output_sublattice": true,
+        "family": "SCALE",
+        "is_chain": true,
+        "is_tight_truth_table": false,
+        "nontrivial_output_tests": 1,
+        "primary_class": "chain"
+      },
+      {
+        "distributive_output_sublattice": true,
+        "family": "CANON",
+        "is_chain": true,
+        "is_tight_truth_table": false,
+        "nontrivial_output_tests": 2,
+        "primary_class": "chain"
+      },
+      {
+        "distributive_output_sublattice": true,
+        "family": "MINSCALE",
+        "is_chain": true,
+        "is_tight_truth_table": false,
+        "nontrivial_output_tests": 1,
+        "primary_class": "chain"
+      },
+      {
+        "distributive_output_sublattice": true,
+        "family": "BIN_G",
+        "is_chain": true,
+        "is_tight_truth_table": false,
+        "nontrivial_output_tests": 2,
+        "primary_class": "chain"
+      },
+      {
+        "distributive_output_sublattice": true,
+        "family": "BIN_CANON",
+        "is_chain": true,
+        "is_tight_truth_table": false,
+        "nontrivial_output_tests": 2,
+        "primary_class": "chain"
+      },
+      {
+        "distributive_output_sublattice": true,
+        "family": "BIN_GI",
+        "is_chain": true,
+        "is_tight_truth_table": false,
+        "nontrivial_output_tests": 2,
+        "primary_class": "chain"
+      },
+      {
+        "distributive_output_sublattice": true,
+        "family": "BIN_N",
+        "is_chain": true,
+        "is_tight_truth_table": false,
+        "nontrivial_output_tests": 1,
+        "primary_class": "chain"
+      },
+      {
+        "distributive_output_sublattice": true,
+        "family": "TRI_N",
+        "is_chain": true,
+        "is_tight_truth_table": false,
+        "nontrivial_output_tests": 1,
+        "primary_class": "chain"
+      },
+      {
+        "distributive_output_sublattice": true,
+        "family": "ISFINITE",
+        "is_chain": false,
+        "is_tight_truth_table": false,
+        "nontrivial_output_tests": 2,
+        "primary_class": "at_most_two_nontrivial_tests"
+      },
+      {
+        "distributive_output_sublattice": true,
+        "family": "PRED_GI",
+        "is_chain": false,
+        "is_tight_truth_table": false,
+        "nontrivial_output_tests": 2,
+        "primary_class": "at_most_two_nontrivial_tests"
+      },
+      {
+        "distributive_output_sublattice": true,
+        "family": "PRED_N",
+        "is_chain": true,
+        "is_tight_truth_table": false,
+        "nontrivial_output_tests": 1,
+        "primary_class": "chain"
+      }
+    ],
+    "joint_beats_single": [
+      {
+        "demand": "I",
+        "family": "BOOLCASE",
+        "joint_args": [
+          "T",
+          "I",
+          "I"
+        ],
+        "pairwise_args": [
+          "T",
+          "I",
+          "I"
+        ],
+        "single_args": [
+          "I",
+          "I",
+          "I"
+        ]
+      },
+      {
+        "demand": "I",
+        "family": "IS_TRUE",
+        "joint_args": [
+          "T"
+        ],
+        "pairwise_args": [
+          "T"
+        ],
+        "single_args": [
+          "I"
+        ]
+      },
+      {
+        "demand": "I",
+        "family": "IS_NOT_TRUE",
+        "joint_args": [
+          "T"
+        ],
+        "pairwise_args": [
+          "T"
+        ],
+        "single_args": [
+          "I"
+        ]
+      },
+      {
+        "demand": "I",
+        "family": "IS_FALSE",
+        "joint_args": [
+          "F"
+        ],
+        "pairwise_args": [
+          "F"
+        ],
+        "single_args": [
+          "I"
+        ]
+      },
+      {
+        "demand": "I",
+        "family": "IS_NOT_FALSE",
+        "joint_args": [
+          "F"
+        ],
+        "pairwise_args": [
+          "F"
+        ],
+        "single_args": [
+          "I"
+        ]
+      },
+      {
+        "demand": "I",
+        "family": "IS_UNKNOWN",
+        "joint_args": [
+          "N"
+        ],
+        "pairwise_args": [
+          "N"
+        ],
+        "single_args": [
+          "I"
+        ]
+      },
+      {
+        "demand": "I",
+        "family": "IS_NOT_UNKNOWN",
+        "joint_args": [
+          "N"
+        ],
+        "pairwise_args": [
+          "N"
+        ],
+        "single_args": [
+          "I"
+        ]
+      },
+      {
+        "demand": "I",
+        "family": "CMP",
+        "joint_args": [
+          "G",
+          "G"
+        ],
+        "pairwise_args": [
+          "G",
+          "G"
+        ],
+        "single_args": [
+          "I",
+          "I"
+        ]
+      },
+      {
+        "demand": "F",
+        "family": "CMP",
+        "joint_args": [
+          "G",
+          "G"
+        ],
+        "pairwise_args": [
+          "G",
+          "G"
+        ],
+        "single_args": [
+          "I",
+          "I"
+        ]
+      },
+      {
+        "demand": "I",
+        "family": "ISNULL",
+        "joint_args": [
+          "N"
+        ],
+        "pairwise_args": [
+          "N"
+        ],
+        "single_args": [
+          "I"
+        ]
+      },
+      {
+        "demand": "F",
+        "family": "ISNULL",
+        "joint_args": [
+          "N"
+        ],
+        "pairwise_args": [
+          "N"
+        ],
+        "single_args": [
+          "I"
+        ]
+      },
+      {
+        "demand": "I",
+        "family": "ISFINITE",
+        "joint_args": [
+          "G"
+        ],
+        "pairwise_args": [
+          "G"
+        ],
+        "single_args": [
+          "I"
+        ]
+      },
+      {
+        "demand": "F",
+        "family": "ISFINITE",
+        "joint_args": [
+          "G"
+        ],
+        "pairwise_args": [
+          "G"
+        ],
+        "single_args": [
+          "I"
+        ]
+      },
+      {
+        "demand": "I",
+        "family": "PRED_GI",
+        "joint_args": [
+          "G",
+          "I"
+        ],
+        "pairwise_args": [
+          "G",
+          "I"
+        ],
+        "single_args": [
+          "I",
+          "I"
+        ]
+      },
+      {
+        "demand": "F",
+        "family": "PRED_GI",
+        "joint_args": [
+          "G",
+          "I"
+        ],
+        "pairwise_args": [
+          "G",
+          "I"
+        ],
+        "single_args": [
+          "I",
+          "I"
+        ]
+      }
+    ],
+    "joint_beats_single_count": 15,
+    "pairwise_matches_joint_all": 174,
+    "pairwise_matches_joint_proper": 103,
+    "pairwise_pre_factoring_diffs_all": 0,
+    "pairwise_pre_factoring_diffs_proper": 0,
+    "pairwise_ties": 0,
+    "proper_pairs": 103,
+    "restatements": {
+      "CMP": {
+        "demands_checked": 6,
+        "restated_promises": [
+          "GI",
+          "NN"
+        ],
+        "single_matches_joint_args": 6,
+        "single_matches_joint_relations": 6
+      },
+      "ISNULL": {
+        "demands_checked": 6,
+        "restated_promises": [
+          "NI",
+          "AN"
+        ],
+        "single_matches_joint_args": 6,
+        "single_matches_joint_relations": 6
+      }
+    },
+    "structural_classes": {
+      "at_most_two_nontrivial_tests": 4,
+      "chain": 14,
+      "tight_truth_table_kernel": 11
+    }
+  },
+  "stratified_ablation_440": {
+    "known_unsound_total": 45,
+    "native_wrong_answers": 11,
+    "non_counterexample_total": 395,
+    "policies": {
+      "conservative": {
+        "by_site": {
+          "copy": 72,
+          "first": 72,
+          "having": 72,
+          "key": 72,
+          "window": 72
+        },
+        "total": 360
+      },
+      "exact": {
+        "by_site": {
+          "copy": 72,
+          "first": 72,
+          "having": 72,
+          "key": 72,
+          "window": 72
+        },
+        "total": 360
+      },
+      "full": {
+        "by_site": {
+          "copy": 77,
+          "first": 77,
+          "having": 77,
+          "key": 77,
+          "window": 77
+        },
+        "total": 385
+      },
+      "single": {
+        "by_site": {
+          "copy": 51,
+          "first": 51,
+          "having": 51,
+          "key": 18,
+          "window": 51
+        },
+        "total": 222
+      },
+      "single_restated": {
+        "by_site": {
+          "copy": 77,
+          "first": 77,
+          "having": 77,
+          "key": 77,
+          "window": 77
+        },
+        "total": 385
+      },
+      "stage0": {
+        "by_site": {
+          "copy": 72,
+          "first": 72,
+          "having": 72,
+          "key": 72,
+          "window": 72
+        },
+        "total": 360
+      },
+      "stage1": {
+        "by_site": {
+          "copy": 74,
+          "first": 74,
+          "having": 74,
+          "key": 74,
+          "window": 74
+        },
+        "total": 370
+      },
+      "stage2": {
+        "by_site": {
+          "copy": 77,
+          "first": 77,
+          "having": 77,
+          "key": 77,
+          "window": 77
+        },
+        "total": 385
+      },
+      "twolevel": {
+        "by_site": {
+          "copy": 74,
+          "first": 74,
+          "having": 74,
+          "key": 74,
+          "window": 74
+        },
+        "total": 370
+      },
+      "twolevel_null": {
+        "by_site": {
+          "copy": 77,
+          "first": 77,
+          "having": 77,
+          "key": 77,
+          "window": 77
+        },
+        "total": 385
+      }
+    },
+    "restated_single_separation": {
+      "is_true": {
+        "exact": false,
+        "full": false,
+        "single": false,
+        "single_restated": false,
+        "twolevel": false,
+        "twolevel_null": false
+      },
+      "is_unknown": {
+        "exact": false,
+        "full": true,
+        "single": false,
+        "single_restated": false,
+        "twolevel": false,
+        "twolevel_null": true
+      }
+    }
+  }
+}

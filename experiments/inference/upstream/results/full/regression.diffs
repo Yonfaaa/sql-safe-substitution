@@ -1,0 +1,214 @@
+diff -U3 /tmp/obs/inferred/src/src/test/regress/expected/subselect.out /tmp/regcg-cqkb96v9/results/subselect.out
+--- /tmp/obs/inferred/src/src/test/regress/expected/subselect.out	2026-08-11 18:38:31.000000000 +0000
++++ /tmp/regcg-cqkb96v9/results/subselect.out	2026-12-28 08:31:09.018714441 +0000
+@@ -1914,14 +1914,15 @@
+ EXPLAIN (COSTS OFF)
+ SELECT * FROM (SELECT DISTINCT ON (a) id, a FROM pdt ORDER BY a, id) s
+ WHERE a = ROW(1.0)::t_rec;
+-                 QUERY PLAN                 
+---------------------------------------------
+- Limit
+-   ->  Sort
+-         Sort Key: pdt.id
+-         ->  Seq Scan on pdt
+-               Filter: (a = '(1.0)'::t_rec)
+-(5 rows)
++              QUERY PLAN               
++---------------------------------------
++ Subquery Scan on s
++   Filter: (s.a = '(1.0)'::t_rec)
++   ->  Unique
++         ->  Sort
++               Sort Key: pdt.a, pdt.id
++               ->  Seq Scan on pdt
++(6 rows)
+ 
+ SELECT * FROM (SELECT DISTINCT ON (a) id, a FROM pdt ORDER BY a, id) s
+ WHERE a = ROW(1.0)::t_rec;
+@@ -3139,28 +3140,30 @@
+ EXPLAIN (COSTS OFF)
+ SELECT c.unique1,c.ten FROM tenk1 c JOIN onek a USING (ten)
+ WHERE a.ten IN (VALUES (1), (2));
+-                    QUERY PLAN                    
+---------------------------------------------------
++                       QUERY PLAN                       
++--------------------------------------------------------
+  Hash Join
+-   Hash Cond: (a.ten = c.ten)
+-   ->  Seq Scan on onek a
++   Hash Cond: (c.ten = a.ten)
++   ->  Seq Scan on tenk1 c
+          Filter: (ten = ANY ('{1,2}'::integer[]))
+    ->  Hash
+-         ->  Seq Scan on tenk1 c
+-(6 rows)
++         ->  Seq Scan on onek a
++               Filter: (ten = ANY ('{1,2}'::integer[]))
++(7 rows)
+ 
+ EXPLAIN (COSTS OFF)
+ SELECT c.unique1,c.ten FROM tenk1 c JOIN onek a USING (ten)
+ WHERE c.ten IN (VALUES (1), (2));
+-                    QUERY PLAN                    
+---------------------------------------------------
++                       QUERY PLAN                       
++--------------------------------------------------------
+  Hash Join
+    Hash Cond: (c.ten = a.ten)
+    ->  Seq Scan on tenk1 c
+          Filter: (ten = ANY ('{1,2}'::integer[]))
+    ->  Hash
+          ->  Seq Scan on onek a
+-(6 rows)
++               Filter: (ten = ANY ('{1,2}'::integer[]))
++(7 rows)
+ 
+ -- Constant expressions are simplified
+ EXPLAIN (COSTS OFF)
+diff -U3 /tmp/obs/inferred/src/src/test/regress/expected/union.out /tmp/regcg-cqkb96v9/results/union.out
+--- /tmp/obs/inferred/src/src/test/regress/expected/union.out	2026-08-11 18:38:31.000000000 +0000
++++ /tmp/regcg-cqkb96v9/results/union.out	2026-12-28 08:31:09.082714429 +0000
+@@ -1370,24 +1370,23 @@
+    union all
+    select distinct * from int8_tbl i82) ss
+ where -q1 = q2;
+-                       QUERY PLAN                       
+---------------------------------------------------------
++                             QUERY PLAN                              
++---------------------------------------------------------------------
+  Unique
+-   ->  Merge Append
++   ->  Sort
+          Sort Key: "*SELECT* 1".q1
+-         ->  Subquery Scan on "*SELECT* 1"
+-               ->  Unique
+-                     ->  Sort
+-                           Sort Key: i81.q1, i81.q2
++         ->  Append
++               ->  Subquery Scan on "*SELECT* 1"
++                     Filter: ((- "*SELECT* 1".q1) = "*SELECT* 1".q2)
++                     ->  HashAggregate
++                           Group Key: i81.q1, i81.q2
+                            ->  Seq Scan on int8_tbl i81
+-                                 Filter: ((- q1) = q2)
+-         ->  Subquery Scan on "*SELECT* 2"
+-               ->  Unique
+-                     ->  Sort
+-                           Sort Key: i82.q1, i82.q2
++               ->  Subquery Scan on "*SELECT* 2"
++                     Filter: ((- "*SELECT* 2".q1) = "*SELECT* 2".q2)
++                     ->  HashAggregate
++                           Group Key: i82.q1, i82.q2
+                            ->  Seq Scan on int8_tbl i82
+-                                 Filter: ((- q1) = q2)
+-(15 rows)
++(14 rows)
+ 
+ select distinct q1 from
+   (select distinct * from int8_tbl i81
+diff -U3 /tmp/obs/inferred/src/src/test/regress/expected/join.out /tmp/regcg-cqkb96v9/results/join.out
+--- /tmp/obs/inferred/src/src/test/regress/expected/join.out	2026-08-11 18:38:31.000000000 +0000
++++ /tmp/regcg-cqkb96v9/results/join.out	2026-12-28 08:31:09.466714363 +0000
+@@ -9746,9 +9746,10 @@
+    Merge Cond: (j1.id1 = j2.id1)
+    Join Filter: (j2.id2 = j1.id2)
+    ->  Index Scan using j1_id1_idx on j1
++         Index Cond: (id1 = ANY ('{1}'::integer[]))
+    ->  Index Scan using j2_id1_idx on j2
+          Index Cond: (id1 = ANY ('{1}'::integer[]))
+-(6 rows)
++(7 rows)
+ 
+ select * from j1
+ inner join j2 on j1.id1 = j2.id1 and j1.id2 = j2.id2
+@@ -9769,9 +9770,10 @@
+    Merge Cond: (j1.id1 = j2.id1)
+    Join Filter: (j2.id2 = j1.id2)
+    ->  Index Scan using j1_id1_idx on j1
++         Index Cond: (id1 >= ANY ('{1,5}'::integer[]))
+    ->  Index Scan using j2_id1_idx on j2
+          Index Cond: (id1 >= ANY ('{1,5}'::integer[]))
+-(6 rows)
++(7 rows)
+ 
+ select * from j1
+ inner join j2 on j1.id1 = j2.id1 and j1.id2 = j2.id2
+diff -U3 /tmp/obs/inferred/src/src/test/regress/expected/aggregates.out /tmp/regcg-cqkb96v9/results/aggregates.out
+--- /tmp/obs/inferred/src/src/test/regress/expected/aggregates.out	2026-08-11 18:38:31.000000000 +0000
++++ /tmp/regcg-cqkb96v9/results/aggregates.out	2026-12-28 08:31:09.734714318 +0000
+@@ -1598,12 +1598,13 @@
+ -- the clause can be pushed down to WHERE
+ explain (costs off)
+ select a, count(*) from t_having group by a having a = row(1.0)::avg_rec;
+-               QUERY PLAN               
+-----------------------------------------
+- GroupAggregate
++            QUERY PLAN            
++----------------------------------
++ HashAggregate
++   Group Key: a
++   Filter: (a = '(1.0)'::avg_rec)
+    ->  Seq Scan on t_having
+-         Filter: (a = '(1.0)'::avg_rec)
+-(3 rows)
++(4 rows)
+ 
+ select a, count(*) from t_having group by a having a = row(1.0)::avg_rec;
+    a   | count 
+diff -U3 /tmp/obs/inferred/src/src/test/regress/expected/collate.icu.utf8.out /tmp/regcg-cqkb96v9/results/collate.icu.utf8.out
+--- /tmp/obs/inferred/src/src/test/regress/expected/collate.icu.utf8.out	2026-08-11 18:38:31.000000000 +0000
++++ /tmp/regcg-cqkb96v9/results/collate.icu.utf8.out	2026-12-28 08:31:16.546713238 +0000
+@@ -2364,14 +2364,13 @@
+ -- Positive: conflicting collation but no grouping expression reference
+ EXPLAIN (COSTS OFF)
+ SELECT x, count(*) FROM test3ci GROUP BY x HAVING current_setting('server_version') = 'abc' COLLATE case_sensitive;
+-                                               QUERY PLAN                                                
+----------------------------------------------------------------------------------------------------------
++                                        QUERY PLAN                                        
++------------------------------------------------------------------------------------------
+  HashAggregate
+    Group Key: x
+-   ->  Result
+-         One-Time Filter: (current_setting('server_version'::text) = 'abc'::text COLLATE case_sensitive)
+-         ->  Seq Scan on test3ci
+-(5 rows)
++   Filter: (current_setting('server_version'::text) = 'abc'::text COLLATE case_sensitive)
++   ->  Seq Scan on test3ci
++(4 rows)
+ 
+ -- Positive: deterministic collation in GROUP BY: always safe to push, even if
+ -- HAVING uses a nondeterministic collation
+@@ -2392,14 +2391,14 @@
+ 
+ EXPLAIN (COSTS OFF)
+ SELECT x, count(*) FROM test3cs GROUP BY x HAVING x = 'abc' COLLATE case_insensitive ORDER BY 1;
+-                            QUERY PLAN                            
+-------------------------------------------------------------------
+- GroupAggregate
+-   Group Key: x
+-   ->  Sort
+-         Sort Key: x COLLATE case_sensitive
++                         QUERY PLAN                         
++------------------------------------------------------------
++ Sort
++   Sort Key: x COLLATE case_sensitive
++   ->  HashAggregate
++         Group Key: x
++         Filter: (x = 'abc'::text COLLATE case_insensitive)
+          ->  Seq Scan on test3cs
+-               Filter: (x = 'abc'::text COLLATE case_insensitive)
+ (6 rows)
+ 
+ SELECT x, count(*) FROM test3cs GROUP BY x HAVING x = 'abc' COLLATE case_insensitive ORDER BY 1;
+diff -U3 /tmp/obs/inferred/src/src/test/regress/expected/stats_ext.out /tmp/regcg-cqkb96v9/results/stats_ext.out
+--- /tmp/obs/inferred/src/src/test/regress/expected/stats_ext.out	2026-08-11 18:38:31.000000000 +0000
++++ /tmp/regcg-cqkb96v9/results/stats_ext.out	2026-12-28 08:31:19.166712898 +0000
+@@ -735,7 +735,7 @@
+ SELECT * FROM check_estimated_rows('SELECT COUNT(*) FROM ndistinct GROUP BY a, (a+1), (b+100)');
+  estimated | actual 
+ -----------+--------
+-       221 |    221
++       100 |    221
+ (1 row)
+ 
+ DROP STATISTICS s10;

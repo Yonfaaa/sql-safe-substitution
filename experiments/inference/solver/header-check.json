@@ -1,0 +1,11 @@
+{
+  "distinct_cut": 59,
+  "distinct_proper_demands": 103,
+  "distinct_shared": 44,
+  "families": 29,
+  "products": 123570,
+  "rows": 522,
+  "sha256": "cdc88b7e2850715f420e628e84b47fc3dc6160cb41721782a9822d5694a05f5d",
+  "strict_vs_single": 15,
+  "strict_vs_uniform": 41
+}

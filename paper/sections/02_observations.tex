@@ -1,0 +1,312 @@
+\section{Observation Obligations}\label{sec:obs}
+
+Deciding whether substituting \sqle{1.0} for \sqle{1.00} can alter a
+query's answer compares what SQL equality guarantees on an input
+against what an expression detects in its output. Equivalence relations
+capture both sides in one vocabulary and reduce three core rewrites to
+local checks.
+
+\subsection{Observation Model and Contracts}
+
+\begin{table}[t]
+\small\centering
+\caption{Observation notation used throughout the paper. Smaller
+relations distinguish more pairs: on scalars,
+$\id\subseteq G\subseteq\mathsf N\subseteq\allrel$; on
+$\Bool=\{\T,\F,\U\}$, $\pass,\isfalse,\isnull$ are incomparable and
+any two intersect at $\id$.}
+\label{tab:notation}
+\begin{tabularx}{\linewidth}{@{}lLL@{}}
+\toprule
+Symbol & Observes / distinguishes & Typical SQL origin\\
+\midrule
+$\id$ & Exact value \& representation & \sqle{scale(k)}, Boolean \sqle{GROUP BY}\\
+$G$ & Equality; null in own class & \sqle{GROUP BY}/\sqle{PARTITION BY}, \sqle{abs}\\
+$\mathsf N$ & Null vs.\ non-null only & \sqle{IS NULL}, \sqle{scale}/\sqle{length} nullity\\
+$\pass,\isfalse,\isnull$ & Outcome equals $\T$, $\F$, or $\U$ & Filter ($\pass$), \sqle{NOT} ($\isfalse$), \sqle{IS UNK.} ($\isnull$)\\
+$\allrel$ & Nothing (universal relation) & Non-key column, non-null return\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[x=1cm, y=1cm, font=\scriptsize,
+  astop/.style={rounded corners=1.5pt, draw=black!58, fill=black!3,
+                line width=0.52pt, minimum height=0.40cm, inner xsep=3.2pt,
+                inner ysep=1pt, font=\scriptsize\ttfamily, text=black!90},
+  astconst/.style={rounded corners=1.5pt, draw=black!38, fill=white,
+                   densely dashed, line width=0.48pt, minimum width=0.38cm,
+                   minimum height=0.32cm, inner sep=1pt, font=\scriptsize\ttfamily,
+                   text=black!62},
+  astleaf/.style={rounded corners=1.5pt, draw=black!68, fill=black!6,
+                  line width=0.55pt, minimum height=0.38cm, inner xsep=3.2pt,
+                  inner ysep=1pt, font=\scriptsize, text=black!90},
+  darr/.style={->, >={Stealth[length=3.4pt, width=2.6pt]}, line width=0.68pt},
+  darrteal/.style={darr, teal!80!black},
+  darrorg/.style={darr, orange!85!black, line width=0.82pt},
+  darrneu/.style={darr, black!68},
+  carr/.style={->, >={Stealth[length=2.8pt, width=2.2pt]}, black!38,
+               densely dashed, line width=0.48pt},
+  dpillteal/.style={rounded corners=1.2pt, fill=teal!10, draw=teal!68!black,
+                    line width=0.45pt, inner xsep=2.5pt, inner ysep=1.2pt,
+                    font=\scriptsize, text=teal!82!black},
+  dpillorg/.style={rounded corners=1.2pt, fill=orange!14, draw=orange!80!black,
+                   line width=0.50pt, inner xsep=2.5pt, inner ysep=1.2pt,
+                   font=\scriptsize\bfseries, text=orange!85!black},
+  vpush/.style={rounded corners=1.5pt, fill=teal!10, draw=teal!70!black,
+                line width=0.50pt, minimum height=0.40cm, inner sep=1pt,
+                font=\scriptsize, text=teal!85!black},
+  vkeep/.style={rounded corners=1.5pt, fill=orange!14, draw=orange!80!black,
+                line width=0.52pt, minimum height=0.40cm, inner sep=1pt,
+                font=\scriptsize, text=orange!85!black}
+]
+
+% Top three-column headers
+\node[font=\scriptsize\bfseries, text=black!88] at (1.22, 5.64) {(a) \sqle{abs(k) > 0}};
+\node[font=\scriptsize\bfseries, text=black!88] at (4.00, 5.64) {(b) \sqle{scale(abs(k)) = 1}};
+\node[font=\scriptsize\bfseries, text=black!88] at (6.96, 5.64) {(c) \sqle{scale(abs(k)) IS NULL}};
+\draw[black!28, line width=0.45pt] (0.00, 5.44) -- (8.40, 5.44);
+
+% Full vertical divider between (a) and (b)+(c); short header tick between (b) and (c)
+\draw[black!20, line width=0.45pt] (2.52, 0.04) -- (2.52, 5.76);
+\draw[black!16, line width=0.40pt] (5.48, 5.44) -- (5.48, 5.76);
+
+% Column (a): abs(k) > 0
+\draw[darrneu] (0.92, 5.32) -- (0.92, 4.92);
+\node[anchor=west, font=\scriptsize, text=black!80, inner sep=1.5pt] at (0.97, 5.14) {$\pass$};
+
+\node[astop, minimum width=0.58cm] (ba_op) at (0.92, 4.70) {>};
+\node[astconst] (ba_c) at (1.92, 4.12) {0};
+\draw[carr] (ba_op.south east) -- (ba_c.north west);
+
+\node[astop, minimum width=0.78cm] (ba_ab) at (0.92, 2.20) {abs};
+\draw[darrteal] (ba_op.south) -- (ba_ab.north);
+\node[dpillteal] at (0.92, 3.42) {dec.\ $G$};
+
+\node[astleaf] (ba_k) at (0.92, 0.98) {\sqle{k}\,{\tiny(dec.\ $G$)}};
+\draw[darrteal] (ba_ab.south) -- (ba_k.north);
+\node[dpillteal] at (0.92, 1.60) {dec.\ $G$};
+
+\node[vpush, minimum width=2.36cm] at (1.20, 0.24) {$G \subseteq G \;\Rightarrow\;$ \textbf{Push}};
+
+% Columns (b) & (c): = 1 (orange, left) & IS NULL (teal, right) -> shared scale(abs(k))
+\draw[darrorg] (3.64, 5.32) -- (3.64, 4.92);
+\node[anchor=west, font=\scriptsize, text=orange!85!black, inner sep=1.5pt] at (3.69, 5.14) {$\pass$};
+\draw[darrteal] (7.12, 5.32) -- (7.12, 4.92);
+\node[anchor=west, font=\scriptsize, text=teal!82!black, inner sep=1.5pt] at (7.17, 5.14) {$\pass$};
+
+\node[astop, draw=orange!80!black, fill=orange!10, minimum width=0.58cm] (bb_eq) at (3.64, 4.70) {=};
+\node[astconst] (bb_c1) at (4.58, 4.24) {1};
+\draw[carr] (bb_eq.south east) -- (bb_c1.north west);
+
+\node[astop, draw=teal!75!black, fill=teal!8, minimum width=1.18cm] (bb_null) at (7.12, 4.70) {IS NULL};
+
+% Shared subtree backdrop frame centered at x = 5.48
+\draw[rounded corners=2.5pt, draw=black!28, fill=black!2, densely dashed, line width=0.45pt]
+  (4.66, 0.68) rectangle (6.30, 3.80);
+\node[font=\tiny, text=black!55, fill=white, inner xsep=2.2pt, inner ysep=0.4pt]
+  at (5.48, 3.80) {shared expr.};
+
+% Shared spine nodes
+\node[astop, minimum width=1.08cm] (bb_sc) at (5.48, 3.36) {scale};
+\node[astop, minimum width=1.08cm] (bb_ab) at (5.48, 2.20) {abs};
+\node[astleaf, minimum width=1.36cm] (bb_k) at (5.48, 0.98) {\sqle{k}\,{\tiny(dec.\ $G$)}};
+
+% Left (orange) demand track: (b) = 1 -> scale -> abs -> k
+\draw[darrorg, rounded corners=4pt] (3.52, 4.50) -- (3.52, 3.86) -- (5.16, 3.56);
+\node[dpillorg] at (3.52, 4.18) {int.\ $G$};
+
+\draw[darrorg] (5.18, 3.16) -- (5.18, 2.40);
+\node[dpillorg, anchor=east] at (4.52, 2.80) {dec.\ $\id$};
+\draw[orange!70!black, line width=0.38pt] (4.52, 2.80) -- (5.12, 2.80);
+
+\draw[darrorg] (5.18, 2.00) -- (5.18, 1.17);
+\node[dpillorg, anchor=east] at (4.52, 1.60) {dec.\ $\id$};
+\draw[orange!70!black, line width=0.38pt] (4.52, 1.60) -- (5.12, 1.60);
+
+% Right (teal) demand track: (c) IS NULL -> scale -> abs -> k
+\draw[darrteal, rounded corners=4pt] (7.12, 4.50) -- (7.12, 3.86) -- (5.80, 3.56);
+\node[dpillteal] at (7.12, 4.18) {int.\ $\mathsf{N}$};
+
+\draw[darrteal] (5.78, 3.16) -- (5.78, 2.40);
+\node[dpillteal, anchor=west] at (6.44, 2.80) {dec.\ $G$};
+\draw[teal!55!black, line width=0.38pt] (5.84, 2.80) -- (6.44, 2.80);
+
+\draw[darrteal] (5.78, 2.00) -- (5.78, 1.17);
+\node[dpillteal, anchor=west] at (6.44, 1.60) {dec.\ $G$};
+\draw[teal!55!black, line width=0.38pt] (5.84, 1.60) -- (6.44, 1.60);
+
+% Bottom split verdict pills aligned under columns (b) and (c)
+\draw[darrorg]  (5.12, 0.79) -- (4.30, 0.45);
+\draw[darrteal] (5.84, 0.79) -- (6.68, 0.45);
+
+\node[vkeep, minimum width=2.76cm] at (4.02, 0.24) {$G \not\subseteq \id \;\Rightarrow\;$ \textbf{Keep above}};
+\node[vpush, minimum width=2.74cm] at (6.98, 0.24) {$G \subseteq G \;\Rightarrow\;$ \textbf{Push}};
+
+\end{tikzpicture}
+\caption{Top-down AST demand walks for the three Section~\ref{sec:intro}
+filters on decimal \sqle{k}. Under \sqle{= 1}, \sqle{scale(abs(k))}
+demands $\id$; under \sqle{IS NULL}, it asks only $\mathsf{N}$ and stays
+within $G$.}
+\Description{Single-column AST diagram with three column headers: (a) abs(k) > 0, (b) scale(abs(k)) = 1, and (c) scale(abs(k)) IS NULL. Column (a) traces B_T through greater-than (with dashed constant leaf 0) and abs to leaf k supplying decimal G, concluding Push. Columns (b) and (c) share one scale-abs-k subtree: under equals 1 (with dashed constant leaf 1), demands tighten from integer G to decimal Delta across scale and abs, failing G subseteq Delta (Keep above); under IS NULL, integer N relaxes to decimal G across scale and abs, satisfying G subseteq G (Push).}
+\label{fig:trace}
+\end{figure}
+
+Fix the SQL types, casts, comparison operators, collations, and
+execution settings. Each value domain contains $\Null$ together with
+every representation detail that the operations under consideration can
+read: decimals record both numerical value and display scale, and a
+storage-size observer further distinguishes physical storage state.
+
+\lead{Totality and runtime errors}
+Throughout this paper we assume \emph{totality and runtime
+error-freedom}: every admitted scalar operation is deterministic and
+defined without raising exceptions on all legal domain inputs,
+including inputs newly reached when a predicate moves earlier in a
+plan. Operations that can raise data-dependent runtime errors (such as
+division by zero, numeric overflow, or failing casts on unfiltered
+rows) need separate exception guards outside value equivalence.
+
+\begin{definition}[Observation]\label{def:obs}
+An observation on a domain is an equivalence relation on it. Given
+observations $R$ on legal rows and $S$ on results, an expression $e$
+satisfies the obligation $\ob{R}{e}{S}$ under interpretation $I$ if
+\begin{equation}
+ \forall x,y\quad x\,R\,y\ \Longrightarrow\
+               \eval{e}_I(x)\,S\,\eval{e}_I(y).
+ \label{eq:obs}
+\end{equation}
+A semantic fact (contract) is such an obligation for one operation on
+argument tuples (written $R\to S$ when $e$ is clear from context). We
+write $\Sigma\models\ob{R}{e}{S}$ when \eqref{eq:obs} holds for every
+implementation $I$ conforming to all facts in $\Sigma$.
+\end{definition}
+
+\lead{Observation order and three-valued filters}
+We order observations by set inclusion (Table~\ref{tab:notation}). An
+equivalence relation lists the pairs an expression may safely
+interchange: a \emph{smaller} relation permits fewer swaps and
+expresses a \emph{stricter} requirement, while a \emph{larger} relation
+is more permissive. Thus $R\subseteq M$ means every pair equated by $R$
+is safely tolerated by $M$. Independent tuple requirements form
+Cartesian products, and joint requirements on one value intersect.
+Under SQL bag semantics with nulls, \sqle{WHERE} retains a row iff its
+predicate evaluates to $\T$~\cite{guagliardo2017semantics}. On
+$\Bool=\{\T,\F,\U\}$, let $B_j$ relate outcomes agreeing on whether
+they equal $j$. Thus \sqle{WHERE p} demands $\pass$, \sqle{WHERE NOT p}
+demands $\isfalse$, and \sqle{WHERE p IS UNKNOWN} demands $\isnull$
+(matching $\mathsf N$). In particular, $\F$ and $\U$ agree under
+$\pass$ yet separate after negation.
+
+\lead{Consumer dependence and countermodels}
+In Figure~\ref{fig:trace}, \sqle{abs} preserves $G$ but not $\id$, so
+its input demand depends on its consumer: $G$ under \sqle{abs(k) > 0}
+and \sqle{scale(abs(k)) IS NULL}, versus $\id$ under
+\sqle{scale(abs(k)) = 1}. Ignoring the consumer either drops safe
+pushdowns or corrupts answers. Negating~\eqref{eq:obs} yields a
+separating input pair. For entailment, a counterexample also supplies
+an implementation conforming to $\Sigma$ across the entire domain, so
+missing facts can admit countermodels even when a concrete
+implementation is safe.
+
+\subsection{Relational Rewrite Obligations}\label{sec:operators}
+
+Scalar obligations become planner guards once linked to the equalities
+guaranteed by relational operators. Let $G$ be the product of grouping
+comparisons on retained keys, $J$ the inner-join equality on non-null
+keys in a common domain, and $G'$ the grouping comparison on a computed
+key. Table~\ref{tab:plans} maps three core rewrites to local
+obligations $R\subseteq M$, where $M$ relates inputs whose outputs
+agree under the consumer demand.
+
+\begin{table}[t]
+\small\centering
+\caption{Three local rewrite obligations ($P$ a predicate, $e$ a key
+expression) and the relational property each preserves.}
+\label{tab:plans}
+\begin{tabularx}{\linewidth}{@{}Lcl@{}}
+\toprule
+Decision & Obligation & Preserves\\
+\midrule
+Move $P$ below a class-local operator & $\ob{G}{P}{\pass}$ & Whole classes\\
+Copy $P$ across an inner join & $\ob{J}{P}{\pass}$ & Matches\\
+Drop $e$ from a grouping list & $\ob{G}{e}{G'}$ & Partition\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+An operator is \emph{class-local} for $G$ if its output is the bag
+union of independent outputs per $G$-class, empty classes emit
+nothing, and each output key belongs to its class. Examples include
+full-partition windows, ordered first-row selection (\sqle{DISTINCT
+ON}, or \sqle{ROW\_NUMBER()=1} with a total order), and grouping on a
+nonempty key; empty grouping sets are excluded because they emit a row
+on empty input. Pushed predicates read only class keys; when comparing two plans on an
+unchanged class, we couple their representative choices.
+
+\begin{proposition}[Local preservation]\label{prop:plans}
+Under these conditions each obligation in Table~\ref{tab:plans}
+suffices for its local property. With unrestricted coexisting pairs,
+the first is necessary for any rule valid across all class-local
+operators, the second for bidirectional copying across all matching
+pairs, and the third for retaining the partition.
+\end{proposition}
+\begin{proof}
+For movement, each class passes as a whole or disappears, leaving
+surviving classes unchanged. Conversely, placing a separating pair in
+one window lowers a full-partition count from two to one. For copying,
+retaining the source filter ensures every surviving match passes the
+copy. Conversely, placing the passing member of a separating pair on
+the source side of singleton relations drops the sole match (outer
+joins can expose null-extended rows outside $J$).
+
+With a computed key, the original partition relates $x,y$ iff
+$x\,G\,y$ and $e(x)\,G'\,e(y)$, so dropping $e$ preserves the
+partition precisely under $\ob{G}{e}{G'}$. Suppose further that the
+aggregate keeps one representative input row $r$ per group and
+evaluates all projected target-list expressions (including
+deterministic $e$) on that same row $r$. Then every emitted tuple
+$(k(r),e(k(r)),\ldots)$ is already reachable by choosing $r$ before
+elimination, so preserving the partition preserves the full permitted
+output set $\mathcal A(Q,D)$ for any outer consumer above the
+aggregate.
+\end{proof}
+
+\lead{Parent observations along a plan}
+Preserving a grouping partition suffices when an outer query only
+counts rows, whereas projecting a key can expose a representative to
+outer expressions inspecting finer details (such as \sqle{scale} or
+negation). Assigning an observation to each plan edge from the
+rewritten operator to the root and verifying that each parent preserves
+its target observation composes by transitivity. Because outer wrappers
+can shift or tighten the observation demanded of a subexpression, our
+compiler takes the consumer demand $S$ as an explicit input.
+
+\lead{Representative-independent correctness}
+Let $\mathcal A(Q,D)$ denote the set of output bags allowed for query
+$Q$ on database $D$ over all valid representative choices. For grouped
+counts we test membership directly.
+
+\begin{proposition}[Partial groups]\label{prop:partial}
+Group on $k$, project a member's key and count, then filter the
+projected key by $P$. If any member may represent its group, pushing
+$P$ below grouping yields an answer outside $\mathcal A(Q,D)$ iff some
+group contains both passing and nonpassing members.
+\end{proposition}
+\begin{proof}
+In a group of $n$ rows let $m$ pass. If $m\in\{0,n\}$ both orders
+agree. For $0<m<n$, filtering last yields either no row or a passing
+key with count $n$, while filtering first emits count $m$. The
+projected key identifies the group, so other groups cannot mask the
+discrepancy.
+\end{proof}
+
+These constructions turn failed scalar obligations into query witnesses
+whenever separating rows coexist legally, placing the nonpassing row
+first for ordered selection and retaining the key or row identifier for
+windows and grouping. Table~\ref{tab:plans} specifies the obligation an
+expression must meet and Figure~\ref{fig:trace} assumes a compiled
+demand table, yet SQL catalogs store only separate, partial facts per
+operator. Deriving the coarsest safe input equivalence entailed by
+those facts is the inference problem addressed next.

@@ -1,0 +1,27 @@
+\section{Conclusion}\label{sec:conclusion}
+
+Substitution safety is a computable property of an optimizer's catalog
+and rewrite sites: backward \emph{observation obligations} unify filter
+pushdown, inner-join predicate copying, and redundant grouping-key
+elimination under SQL's bag semantics and three-valued logic.
+Deciding operator-level entailment hits a sharp boundary
+($\coNP$-complete for three arbitrary truth tests), yet structured
+catalog contracts make one-step pairwise inference exact across all 29
+operator families.
+Factoring tuple contracts offline into per-argument demands yields a
+sound $O(|e|)$ static-table checker, while reachability-aware
+minimization determines the minimal observation vocabulary.
+Integrated into PostgreSQL~18.6, the checker eliminates all seven
+reproduced wrong-answer bugs with near-zero planning overhead and
+preserves safe rewrites across the 286-query workload and counterfactual
+demand shifts.
+On real monitoring queries, certified join-predicate copying lowers
+short-range scan work without compromising soundness, while
+large-scale window testing underscores that semantic certification
+and cost-based plan selection are distinct concerns.
+Future work includes scaling contract verification semi-automatically to
+the remaining catalog built-ins and user-defined functions, adding
+\sqle{typmod} and exception guards, and exposing certified copies as
+cost-ranked alternative paths.
+
+\label{paper:bodyend}

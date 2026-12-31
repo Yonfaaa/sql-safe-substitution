@@ -1,0 +1,20 @@
+{
+  "all_three_outcome_profiles": {
+    "cut": 90407,
+    "fact_sets": 51267,
+    "queries": 256335,
+    "shared": 165928,
+    "strict_refinements_of_H": 4296
+  },
+  "all_zero_to_two_fact_multisets": {
+    "cut": 55764,
+    "fact_sets": 4113,
+    "queries": 55764,
+    "strict_refinements_of_H": 0
+  },
+  "reduction": {
+    "formulas": 231,
+    "queries": 924,
+    "satisfiable": 229
+  }
+}

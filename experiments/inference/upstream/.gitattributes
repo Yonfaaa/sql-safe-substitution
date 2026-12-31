@@ -1,0 +1,6 @@
+# Preserve line endings of checksummed inputs and the upstream diff's padding.
+public.sql text eol=lf
+public.json text eol=lf
+*.diffs -text whitespace=-trailing-space
+*.tap text eol=lf
+*.csv text eol=lf

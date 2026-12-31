@@ -1,0 +1,136 @@
+\section{PostgreSQL Implementation}\label{sec:system}
+
+Sections~\ref{sec:obs}--\ref{sec:compose} reduce substitution safety
+to precomputed demand tables and a linear-time expression walk. To
+test where simple policies suffice in production, we instantiated
+these contracts and the static lookup checker in PostgreSQL~18.6 (the
+release affected by the decimal bug reports). Offline compilation
+emits one static C demand table indexed by operator family and
+observation, so every policy executes the same planner walker with an
+unchanged executor.
+
+\subsection{Catalog Audit and Contract Encoding}
+
+Table~\ref{tab:seed} summarizes the 18 non-Boolean families matching
+PostgreSQL~18.6 invariants (verified line-by-line in Appendix~B):
+within a B-tree operator family, ordering laws~\cite{pgequalimage} give
+$G^2\to\pass$, while \sqle{proisstrict}~\cite{pgproc} with a non-null Boolean return
+gives $\mathsf N^2\to\isnull$. Strictness alone is insufficient: strict
+decimal \sqle{scale} returns null on \sqle{NaN} and
+$\pm\sqle{Infinity}$~\cite{pgscale} ($G\to\mathsf N$ holds;
+$\mathsf N\to\mathsf N$ fails). Multi-arg \sqle{COALESCE}/\sqle{CASE}
+right-fold, and on simple \sqle{CASE}'s \sqle{CaseTestExpr} DAG,
+meeting demands in $O(1)$ and walking the shared test operand once
+keeps $O(|e|)$ traversal under nesting. \sqle{IN}/\sqle{ANY}/\sqle{ALL}
+(\sqle{ScalarArrayOpExpr}) and uncorrelated non-volatile
+\sqle{SubLink}s compose compiled \sqle{OR}/\sqle{AND} demands with
+\sqle{CMP} (treating uncorrelated scalar subqueries as constants).
+Constant-parameter guards admit 3-arg \sqle{substr} (non-negative
+length), \sqle{LIKE} (valid pattern), and validated-unit
+\sqle{extract}; operations whose rounding or definedness depends on
+display representation---such as \sqle{numeric} division
+(\sqle{select\_div\_scale}), \sqle{exp}, and \sqle{sqrt}---stay
+excluded (Table~\ref{tab:seed}, Appendix~B).
+
+\begin{table}[t]
+\scriptsize\centering\setlength{\tabcolsep}{2.5pt}
+\caption{Primitive facts for the 18 non-Boolean families in our
+prototype (extended compositionally to \sqle{IN}/\sqle{ANY}/\sqle{ALL}
+and uncorrelated \sqle{SubLink}s; $k\in\{1,2\}$ for paired families).}
+\label{tab:seed}
+\begin{tabularx}{\linewidth}{@{}llL@{}}
+\toprule
+Family & Primitive facts & Representative built-ins\\
+\midrule
+\sqle{CMP} & $G^2\!\to\!\pass,\ \mathsf N^2\!\to\!\isnull$ & 165 B-tree ops, \sqle{jsonb} \sqle{@>}, \sqle{<@}\\
+\sqle{ISNULL} & $\mathsf N\!\to\!\pass,\ \allrel\!\to\!\isnull$ & \sqle{IS [NOT] NULL}\\
+\sqle{ISFINITE} & $G\!\to\!\pass,\ \mathsf N\!\to\!\isnull$ & \sqle{isfinite} (\sqle{interval}, \sqle{date}, \sqle{ts})\\
+\sqle{PRED\_GI} & $(G,\id)\!\to\!\pass,\ \mathsf N^2\!\to\!\isnull$ & \sqle{jsonb\_exists} (\sqle{?})\\
+\sqle{PRED\_N} & $\mathsf N^2\!\to\!\isnull$ & \sqle{LIKE}, \sqle{NOT LIKE}, \sqle{starts\_with}\\
+\sqle{NULLIF} & $G^2\!\to\!G,\ (\id,G)\!\to\!\id$ & \sqle{NULLIF}\\
+\sqle{SCOALESCE} & $G^2\!\to\!G,\ \mathsf N^2\!\to\!\mathsf N$ & Scalar \sqle{COALESCE}\\
+\sqle{SCASE} & $(\pass,X,X)\!\to\!X$ & Scalar \sqle{CASE} ($X\!\in\!\{\id,G,\mathsf N\}$)\\
+\sqle{ABS}/\sqle{BIN\_G} & $G^k\!\to\!G,\ \mathsf N^k\!\to\!\mathsf N$ & \sqle{abs}, \sqle{-}, exact \sqle{+,-,*}, \sqle{justify\_*}\\
+\sqle{CANON}/\sqle{BIN\_CANON} & $G^k\!\to\!\id,\ \mathsf N^k\!\to\!\mathsf N$ & \sqle{sign}, \sqle{round}, \sqle{trunc}, \sqle{ceil}, casts, \sqle{inet}\\
+\sqle{BIN\_GI} & $(G,\id)\!\to\!\id,\ \mathsf N^2\!\to\!\mathsf N$ & \sqle{date$\pm$interval}\\
+\sqle{MINSCALE}; \sqle{SCALE} & $G\!\to\!\id$;\; $G\!\to\!\mathsf N$ & \sqle{min\_scale}, \sqle{extract}; \sqle{scale}\\
+\sqle{LENGTH} & $\mathsf N\!\to\!\mathsf N$ & \sqle{length}, \sqle{lower}/\sqle{upper}, \sqle{btrim}, \sqle{jsonb\_pretty}\\
+\sqle{BIN\_N}/\sqle{TRI\_N} & $\mathsf N^k\!\to\!\mathsf N$ ($k\!\in\!\{2,3\}$) & \sqle{trim}, \sqle{substr}, \sqle{left}, \sqle{strpos}\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\lead{Tractability across all 29 families}
+Our prototype supports 29 operator families in total: the 18
+non-Boolean families in Table~\ref{tab:seed} (extended compositionally
+to \sqle{IN}/\sqle{ANY}/\sqle{ALL} and uncorrelated \sqle{SubLink}s)
+and 11 Boolean families (\sqle{AND}, \sqle{OR}, \sqle{NOT}, six
+\sqle{IS [NOT] TRUE/FALSE/UNKNOWN} tests, searched/simple Boolean
+\sqle{CASE}, and multi-arg Boolean \sqle{COALESCE}). Together they span
+103 abstract operation-demand pairs across 18 SQL types (including
+collation-conditional \sqle{name} and \sqle{inet}), covering 165
+built-in B-tree operators. Every pair lies in Table~\ref{tab:tractable}:
+14 chain families (43 pairs) have chain outputs~\eqref{eq:chain};
+four two-test families (\sqle{CMP}, \sqle{ISNULL}, \sqle{ISFINITE},
+and \sqle{PRED\_GI}; 16 pairs) use $\{\pass,\isnull\}$
+(Theorem~\ref{thm:two}); and the 11 Boolean families (44 pairs) have
+tight truth-table kernels (Proposition~\ref{prop:tight-kernels}).
+Merge-meet-join and one-step pairwise meets thus match exact
+compilation on all 103 pairs without exponential search.
+
+\lead{Fail-closed audit scope and catalog census}
+Unrecognized calls fail closed even on \sqle{equalimage} types,
+blocking storage observers (\sqle{pg\_column\_size}) and
+byte-sensitive string functions. Auditing \sqle{pg\_catalog} also
+shows why \sqle{equalimage} alone cannot certify raw-byte identity
+$\id$: \sqle{bpchar} registers \sqle{btvarstrequalimage} (holding
+under deterministic \sqle{COLLATE "C"}), yet \sqle{bpchareq} strips
+trailing spaces while \sqle{octet\_length} reads raw bytes. On
+\sqle{'x'} and \sqle{'x '} in a \sqle{COLLATE "C"} window,
+\sqle{octet\_length} returns $(1,2)$ and $(2,2)$, breaking pushdown
+despite \sqle{equalimage}.
+
+Across all 2,253 \sqle{IMMUTABLE} scalar built-ins in
+PostgreSQL~18.6's \sqle{pg\_catalog}, 639 touch only unconditional
+\sqle{equalimage} types (46 admitted here) and can be admitted
+semi-automatically after excluding storage and error-prone observers.
+Another 745 (33.1\%) form the priority audit set touching
+collation-conditional or non-\sqle{equalimage} B-tree types (81 audited
+and deployed in our prototype); the remaining 869 are nullary or touch
+non-B-tree or internal types (Appendix~C.2).
+
+\lead{Four-marker chain encoding}
+The chain $\id\subset G\subset\mathsf N\subset\allrel$ distinguishes
+four roles---two spellings of one value, a second value, and
+$\Null$---encoded on $\{0,1,2,3\}$ with blocks $\{0,1\},\{2\},\{3\}$
+for $G$ and $\{0,1,2\},\{3\}$ for $\mathsf N$. Working over
+$\{0,1,2,3\}^k$ ($\Bool\times\{0,1,2,3\}^2$ for \sqle{SCASE}) covers
+all 18 types and compiles all 103 abstract pairs offline in milliseconds.
+
+\subsection{Planner Integration}
+
+Following Figure~\ref{fig:trace}'s walks, each resolved call checks
+matching default B-tree families and input collations; at leaves, $G$
+requires compatible grouping, $\id$ also requires an admitted
+image-preserving type and collation, and $\mathsf N$ accepts any
+supported grouping.
+
+We wire the checker into Table~\ref{tab:plans}'s three planner sites
+while keeping volatility and security-barrier checks intact. First,
+window, \sqle{DISTINCT ON}, and \sqle{HAVING} pushdown check eligible
+conjuncts under $\pass$. Second, inner-join copying copies single-key
+restrictions passing $\pass$ across explicit same-type,
+same-collation inner-join equalities after equivalence-class
+formation, keeping the source filter in place. Third, grouping-key elimination for flat \sqle{GROUP BY} checks each
+computed key under its grouping demand $G'$ against retained plain
+keys, dropping approved keys while keeping their target-list
+projections. Because \sqle{HashAggregate} and
+\sqle{GroupAggregate} keep one representative input tuple per group
+and evaluate all projections on that tuple,
+Proposition~\ref{prop:plans} preserves $\mathcal A(Q,D)$ for
+correlated projections (\sqle{scale(k), scale(abs(k))}) and outer
+filters. On \sqle{GROUP BY k, (k > 0)} over decimal \sqle{k}, Boolean
+grouping demands $\id$ on \sqle{CMP}: Theorem~\ref{thm:two} yields
+$M_{\id}=G^2$, letting \sqle{HashAggregate} drop \sqle{(k > 0)},
+whereas checking one catalog fact at a time demands $\id$ and keeps
+both keys.

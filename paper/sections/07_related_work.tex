@@ -1,0 +1,88 @@
+\section{Related Work}\label{sec:related}
+
+\lead{Optimizer substitution safeguards}
+Rewrites that move predicates~\cite{levy1994predicate} or exploit
+order~\cite{simmen1996order} can involve substituting equal keys.
+In rule-based optimizers such as Cascades~\cite{graefe1995cascades},
+conditional rewrites rely on semantic side conditions;
+COKO-KOLA~\cite{cherniack1998inferring} decouples such rewrite rules
+from inference rules that deduce function and query properties to
+verify when transformations apply. Our obligations develop this
+paradigm for SQL's non-congruent equalities, pinning down the
+complexity of deriving per-operator guards from partial catalog facts
+and the minimal observation vocabulary they require.
+MySQL~8.4 restricts string substitution because \sqle{LENGTH} can
+distinguish strings that compare equal when a collation ignores
+trailing spaces~\cite{mysql2024substitution}. PostgreSQL checks operator
+families, collations, and coercions before pushing predicates past
+grouping~\cite{pgcommit,pgcase}. Its B-tree \sqle{equalimage} support
+function indicates when equal keys can safely share an index
+entry~\cite{pgequalimage}.
+
+The closest precedent is CockroachDB's recursive
+\sqle{CanBe\allowbreak Composite\allowbreak Sensitive}
+analysis~\cite{taft2020cockroachdb,crdb}. Given equal inputs, it
+checks whether results are logically equal ($G$) and whether they
+also have identical representations ($\id$). We start from the
+consumer's demand and combine separate facts about each operator to
+derive its input requirements; a null test, for example, needs only
+agreement on nullity. Theorem~\ref{thm:min} then computes the minimal
+vocabulary from the catalog, scaling from two to four scalar classes
+with representation-sensitive built-ins while collapsing five Boolean
+classes to three on standard built-ins (splitting to five only under a
+one-sided partial contract; Figure~\ref{fig:minimization}).
+
+\lead{Query equivalence and rewrite verification}
+HoTTSQL provides a mechanized denotational semantics for SQL
+rewrites~\cite{chu2017hottsql}. The U-semiring framework includes
+the axiom of substitution under equality in the model,
+\mbox{$f(x)[x=y]=f(y)[x=y]$}~\cite[Eq.~13]{chu2018axiomatic}.
+When the domain records decimal scale,
+distinct elements can satisfy the coarser grouping comparison
+$x\,G\,y$. For a filter $P$ on the grouping key, the pushdown
+obligation $\ob{G}{P}{\pass}$ requires only that every such pair
+agree on whether the filter passes.
+
+QED~\cite{wang2024qed} and SQLSolver~\cite{ding2024sqlsolver}
+prove SQL query equivalence; VeriEQL checks equivalence up to a
+bounded database size~\cite{he2024verieql}; WeTune discovers and
+verifies constrained symbolic rewrite rules~\cite{wang2022wetune};
+and GRewriter automates rule set expansion in
+GaussDB~\cite{jiang2025grewriter}. Unlike whole-query equivalence
+provers and offline rule synthesizers, we derive per-operator side
+conditions for equal-key substitution from partial contracts and
+compile them into an $O(|e|)$ runtime check
+(Theorem~\ref{thm:compose}).
+
+\lead{Dynamic optimizer bug finding}
+SQLancer's PQS, NoREC, and TLP oracles test database engines by
+executing generated queries~\cite{rigger2020pqs,rigger2020norec,rigger2020tlp}.
+SQLWitness searches for inputs that distinguish two
+queries~\cite{an2026sqlwitness}. Our planner checks the observation
+obligation before applying a rewrite. In our execution tests
+(Section~\ref{sec:eval-exact}), we account for the choice of
+group representative by accepting any grouped count result in
+$\mathcal A(Q,D)$ (Proposition~\ref{prop:partial}).
+
+\lead{Equivalence, demand analysis, and domain minimization}
+Partition semantics~\cite{cosmadakis1986partition} models tuple
+dependencies as lattice inequalities over arbitrary partitions, whose
+implication problem reduces to the polynomial-time uniform word problem
+for lattices. Our contract entailment fixes a finite three-valued
+codomain ($\Bool$), coupling all three output tests globally; this
+breaks pure lattice closure on $M_3$ and yields $\coNP$-completeness
+(Theorem~\ref{thm:three}), while reverting to exact local inference on
+structured contracts (Section~\ref{sec:structured}). Relational
+proofs~\cite{benton2004relational} and partial equivalence relations
+in information-flow analysis~\cite{sabelfeld2001per} similarly capture
+observer distinctions, and projection-based strictness analysis
+propagates demands backward from outputs to
+inputs~\cite{wadler1987projections}. Closest in spirit to vocabulary
+minimization is work on making abstract interpretations complete via
+minimal domain refinements or
+simplifications~\cite{giacobazzi2000complete}. Rather than refining
+an abstract domain for concrete transfer completeness, we first infer
+operator contracts from partial catalog facts (Section~\ref{sec:reason})
+and then compute the unique minimal quotient of reachable demands that
+preserves our $O(|e|)$ checker's rewrite decisions
+(Section~\ref{sec:minimize}).

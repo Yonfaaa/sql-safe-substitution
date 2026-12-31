@@ -1,0 +1,288 @@
+[
+  {
+    "id": "001",
+    "sql": "b1d05640d3ed63f382beb224826beb41a898b963e033e47c2e45f5c68f6ae9b3",
+    "n": 4,
+    "bag": "e83f567a04e01acdbabca3cf6723b16fe0787e949e059a35fdb626525f1f6f11",
+    "seq": "2056f025a8d324ba0f02839114e1f0fc8fda55f61988fcb49ef9156b2c3845a1",
+    "matches": [
+      "full",
+      "off",
+      "single"
+    ],
+    "orderAsOff": true
+  },
+  {
+    "id": "002",
+    "sql": "8a86c87e5bddde5a7d701c5c6f824ae2a5978a96cdae0e1254c44133a40f0730",
+    "n": 44,
+    "bag": "3773b5b254fc1f1bbb51027e34761fdb76e46690222b0b994fca0c9e794d5d48",
+    "seq": "26afc969d640f1fccf81525755ee1576456129f325cc7ac2b980f554ab8798bb",
+    "matches": [
+      "full",
+      "off",
+      "single"
+    ],
+    "orderAsOff": true
+  },
+  {
+    "id": "003",
+    "sql": "ecc722d609c69d7966c6a9e3f9872c51f46322002832f00b4f7d0c36f583efe0",
+    "n": 10,
+    "bag": "7a034442361b382bf118c079a88427ff4403873df12763364033d040c96ee614",
+    "seq": "d8c809cd27f25b8b187ac98a40e8db5a2f71840d1f1404ec26fe8b1515a23088",
+    "matches": [
+      "full",
+      "off",
+      "single"
+    ],
+    "orderAsOff": true
+  },
+  {
+    "id": "004",
+    "sql": "19d87f545dfe4ac1f13027b26d6c61d0ed4368e272e001a46fdcf9f7c8b0e2df",
+    "n": 5,
+    "bag": "a9d706303bdc989822e351805841541c69c263b1ee404fd08e07b2f0e440cb9e",
+    "seq": "f74e656d4bbc57c02b5980e817c1d2941d7ea66e17c10218bbef123eec52fe1c",
+    "matches": [
+      "full",
+      "off",
+      "single"
+    ],
+    "orderAsOff": true
+  },
+  {
+    "id": "005",
+    "sql": "cb35dd6e1e691055c563aea006a8984601db54dc84380ffb9f61831bfac037ea",
+    "n": 5,
+    "bag": "0e36c1331eba3796ee889410c797f8647e1fd1e89fe30537dfea79a4f3f30267",
+    "seq": "bf876a9bd081bf5f6a21eff9d5b8b84283e1b4cd0c1cbb12fefbd161775502ab",
+    "matches": [
+      "full",
+      "off",
+      "single"
+    ],
+    "orderAsOff": true
+  },
+  {
+    "id": "006",
+    "sql": "1081bab857f0c0fdbb8e181ab69a8005b0aa19ec34b5a8f03b224e74ae694f7a",
+    "n": 1,
+    "bag": "0cb59e0b634c81d870f6c653c46714edc67a7f98cd2afcf0100dbe52de7b0a52",
+    "seq": "0cb59e0b634c81d870f6c653c46714edc67a7f98cd2afcf0100dbe52de7b0a52",
+    "matches": [
+      "full",
+      "off",
+      "single"
+    ],
+    "orderAsOff": true
+  },
+  {
+    "id": "007",
+    "sql": "ea29e3931193607e1b1bd19e787f0f92199c44972e022f298230fa064d3a69c3",
+    "n": 4,
+    "bag": "0fa562e53c117081e4924299b959919d174048eac5ab4a9c1d1b908d34f7acda",
+    "seq": "96f38949d45a3bf84c049213600487dff9c96d8a6ef239df4b7ea121ba040bfe",
+    "matches": [
+      "full",
+      "off",
+      "single"
+    ],
+    "orderAsOff": true
+  },
+  {
+    "id": "008",
+    "sql": "56507ea8e6d23101b0264f7323b068909fb062e9c46644785289643791477df9",
+    "n": 2,
+    "bag": "363c083b2e2b9b377ef512d2757eed6b795267d306f4dad58fdf9503fd3fdc76",
+    "seq": "83f23535f654a1c6af835faf95fb0266142088d79f6f6852ab226cfccf0b7fe7",
+    "matches": [
+      "full",
+      "off",
+      "single"
+    ],
+    "orderAsOff": true
+  },
+  {
+    "id": "009",
+    "sql": "4f3409bbde3c76ab03fb15b5340cdd9fce81701f3ad7662f8a342d3ecd413a08",
+    "n": 175,
+    "bag": "6aa53cc04a53a324e1f82d71e12870bd865e3c9784cd48215ffc3371c839738f",
+    "seq": "99e354c5538c1621d4da6964cf5a76fdfb9ba16ee3c49dd4136b2f33d79a4fc3",
+    "matches": [
+      "full",
+      "off",
+      "single"
+    ],
+    "orderAsOff": true
+  },
+  {
+    "id": "010",
+    "sql": "0fe086b6e567c993f0c3c8e02689da239fda23ffafd3a3bb430caa0ed15543d1",
+    "n": 20,
+    "bag": "93393d8bf067b905a9fb80fd569fc58c446ad38479353137d9350060eefa3008",
+    "seq": "87c10d2bd191b0b6868b1c85d9c2ddffb9fbf57aae5c4893942dcbf255fa2244",
+    "matches": [
+      "full",
+      "off",
+      "single"
+    ],
+    "orderAsOff": true
+  },
+  {
+    "id": "011",
+    "sql": "4188692bdf7fa2f8e59c3cd720c83bc34764ef71d4634f0b33e5cf88c0dffa7a",
+    "n": 2541,
+    "bag": "15c7f08d2715c6d7203602fb827d57a0b5bf673b3c7b61f40bdf2defd2fb5b6a",
+    "seq": "54d269d522db38c459aa6a89439ff9fd945e3b5a79e668091ed8936670fe18fc",
+    "matches": [
+      "full",
+      "off",
+      "single"
+    ],
+    "orderAsOff": true
+  },
+  {
+    "id": "012",
+    "sql": "f9980cde4da2707d1a653a11f0d19a8a8022a87f500bf7b98b6288c1a45570a0",
+    "n": 2,
+    "bag": "0edd2f22798ae87c8837949e713f40dfe40fd6d3fc3b673e49780b07b3e5657a",
+    "seq": "0edd2f22798ae87c8837949e713f40dfe40fd6d3fc3b673e49780b07b3e5657a",
+    "matches": [
+      "full",
+      "off",
+      "single"
+    ],
+    "orderAsOff": true
+  },
+  {
+    "id": "013",
+    "sql": "773ba8e0a43cfea4df62adb2814f3a8e69061cce0de5a58c7590ec9524c5ea5d",
+    "n": 37,
+    "bag": "1abafe8bc85441d8d7522fee165ff2b5d9b84b9ec843486bbb87c67e6a5c9a6c",
+    "seq": "44dd575a1b2583fe00e76931a69e6ea813ebf6aaca57a16459a1d8c924a8bb0c",
+    "matches": [
+      "full",
+      "off",
+      "single"
+    ],
+    "orderAsOff": true
+  },
+  {
+    "id": "014",
+    "sql": "e300922625607fc2521b77d81ed998b93b26206f9acabbfbdb040d42d85fc007",
+    "n": 1,
+    "bag": "420f13eb955ff3ebbc5885a1706b329e53a8628721a11a3de005fe5a9f50532f",
+    "seq": "420f13eb955ff3ebbc5885a1706b329e53a8628721a11a3de005fe5a9f50532f",
+    "matches": [
+      "full",
+      "off",
+      "single"
+    ],
+    "orderAsOff": true
+  },
+  {
+    "id": "015",
+    "sql": "a68b39737a0eceb00aefe3d6b0b63d8baf20ef22b69b49823c5bc1fe9f3c4aa8",
+    "n": 1,
+    "bag": "6ca0efff2f7f0e27d9682b2695d8cc0b9e2cf9d109831f5e018d77c0f84e14a6",
+    "seq": "6ca0efff2f7f0e27d9682b2695d8cc0b9e2cf9d109831f5e018d77c0f84e14a6",
+    "matches": [
+      "full",
+      "off",
+      "single"
+    ],
+    "orderAsOff": true
+  },
+  {
+    "id": "016",
+    "sql": "9d6e3323c516dc43fb6b70a372048ba8a3f18fbf472508abfe456904cccaaa06",
+    "n": 2762,
+    "bag": "8a0f151f205e4f148afed60fa790596b89eccb70b93163bef6616e4be6ad9fdc",
+    "seq": "b821edf370ff18bde74dca24594dc415e7e08739e41af03f5f3e13bfcb949d42",
+    "matches": [
+      "full",
+      "off",
+      "single"
+    ],
+    "orderAsOff": true
+  },
+  {
+    "id": "017",
+    "sql": "0f45af398cbc893340512c30c2f384b8081947660397d0eeea183e45fd2a4f64",
+    "n": 1,
+    "bag": "b59933859235099486d6b92253768006eff399dfa5b688ec2d8b1f628a03a21b",
+    "seq": "b59933859235099486d6b92253768006eff399dfa5b688ec2d8b1f628a03a21b",
+    "matches": [
+      "full",
+      "off",
+      "single"
+    ],
+    "orderAsOff": true
+  },
+  {
+    "id": "018",
+    "sql": "6dc65c5f4bc2f7a4d4f0d03a1ca02ba4c38f4d3ccb6dae97384ad9644e131e71",
+    "n": 5,
+    "bag": "c1843ff8577b0e0356f56aef2a10d9e8bf517a453695faa17f0702db6e172016",
+    "seq": "fc78a1307c62b3fd61451a261233024fc968c611fa1ea6d9a5dac6f91294b697",
+    "matches": [
+      "full",
+      "off",
+      "single"
+    ],
+    "orderAsOff": true
+  },
+  {
+    "id": "019",
+    "sql": "64a9b5bb562195b4a23168b38f88a08526da0daeb351e27c6ff6fc20dc4a9675",
+    "n": 1,
+    "bag": "071ccd68f612c193bf3517284f3bd2863e392b1bd9d66bc5819fe72a25e9b364",
+    "seq": "071ccd68f612c193bf3517284f3bd2863e392b1bd9d66bc5819fe72a25e9b364",
+    "matches": [
+      "full",
+      "off",
+      "single"
+    ],
+    "orderAsOff": true
+  },
+  {
+    "id": "020",
+    "sql": "d6771f557488a35bcd13fbb715598a8928bc58c6350d2c646128d83af705775c",
+    "n": 9,
+    "bag": "11faa788398e134252dee02e718f61bdd16c805c9f97797325c1f798c8d43982",
+    "seq": "317e84c3accf8009fda2bb87c1d0f9f134363608724d0244056406be6d478768",
+    "matches": [
+      "full",
+      "off",
+      "single"
+    ],
+    "orderAsOff": true
+  },
+  {
+    "id": "021",
+    "sql": "3e71c1639b0c512fac605689ea98a284894fecbaabbbeedf6ac3c2c8ae9a18b2",
+    "n": 47,
+    "bag": "6b559942e5c3e6ce15b42bf565f6d92e9e7270c3ad7965ca4ba4ae3d6c5644da",
+    "seq": "310340fc97567ad9e156f07f6271be27aeb214646a4700063e7dfb5550b4c8a9",
+    "matches": [
+      "full",
+      "off",
+      "single"
+    ],
+    "orderAsOff": true
+  },
+  {
+    "id": "022",
+    "sql": "d68ac68a93e4632063bcb4416e21444f33641a68cd886c7d1a540f47e231625f",
+    "n": 7,
+    "bag": "5dd605b375da83a4960ef05f1626f30aefe8c3760d527c0ebe0be02922ee8880",
+    "seq": "76c7586cbec9c83deac4ee7b2669dc753d514f926bbc61ac759b2bb453edf74c",
+    "matches": [
+      "full",
+      "off",
+      "single"
+    ],
+    "orderAsOff": true
+  }
+]

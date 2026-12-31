@@ -1,0 +1,9 @@
+{
+  "mode": "full",
+  "tests": 231,
+  "schedule_sha256": "63419f82d4a5faaf711658608a3b7b6b45ccc5c2a64e1b4e5c111ed9de648118",
+  "binary_sha256": "bf88160231710b6bf79011805f83421b596b49e8497160d27b403cb9a129f758",
+  "sessions": 80,
+  "events": 4954,
+  "statements": 1648
+}

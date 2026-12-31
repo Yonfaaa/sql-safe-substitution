@@ -1,0 +1,31 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Generated benchmark tables and local temporary outputs
+experiments/inference/workloads/data/
+experiments/inference/workloads/extra/data/
+*.so
+*.o
+*.dll
+*.exe
+
+# LaTeX build intermediates
+paper/build/
+*.aux
+*.bbl
+*.blg
+*.fdb_latexmk
+*.fls
+*.log
+*.out
+*.synctex.gz
+*.toc
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

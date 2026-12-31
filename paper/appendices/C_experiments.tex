@@ -1,0 +1,764 @@
+\section{Artifact Reconstruction and Extended Results}\label{app:artifact}
+
+All paths below are relative to \path{experiments/inference}.
+The package includes the compiler, planner hooks, raw measurements,
+replay programs and an offline verifier. The SQL engines and generated
+data are obtained from the pinned public sources. Run the commands
+in the package README from a fresh directory. The source tree in
+the archive can be verified without a PostgreSQL server.
+
+\subsection{Tracing Facts to Planner Decisions}
+
+The definitions in \path{compile.py} give a list of observations
+for each of 29 operator families (11 Boolean and 18 non-Boolean
+scalar and predicate families, plus compositional
+\sqle{IN}/\sqle{ANY}/\sqle{ALL} and uncorrelated \sqle{SubLink}s). In
+\path{generated/derivations.json}, select an operation and a
+policy/demand pair. The field \sqle{joint} contains one block
+number per input tuple in lexicographic order. The argument list
+in \sqle{args} indexes the same row of \path{generated/transfers.h}.
+The header is included by \path{observations.inc}. Running
+\path{solver/audit.py} reads the C array through a compiled C
+program and compares it with an independent enumeration.
+
+As an example, \sqle{CMP} has two input coordinates with four
+markers each. Its truth and null facts are $G^2\to\pass$ and
+$\mathsf N^2\to\isnull$. For \sqle{full/F} both argument
+requirements are $G$. The \sqle{single/F} row requires identity on
+each argument. A comparison of decimals inside a false test can
+therefore reach a different column decision. With exact integer
+keys, identity already holds and the difference disappears.
+For the computed grouping key \sqle{GROUP BY k, (k > 0)} on a
+decimal column \sqle{k} in Section~5 of the main paper, inspect
+the record \sqle{numeric::\allowbreak 0:key} in \path{results/contexts.jsonl.gz}.
+Boolean grouping selects the \sqle{CMP} row \sqle{full/G} (matching
+\sqle{full/I}, which demands $G$ on each argument), reducing
+\sqle{HashAggregate}'s \sqle{Group Key} from two expressions to one.
+Under \sqle{single}, the checker demands $\id$ and keeps both keys.
+
+The \sqle{uniform} control raises each observed operation result to
+identity before consulting the compiled table. In the main paper, this
+policy is labeled \emph{NoFunc} (matching \sqle{uniform} in PostgreSQL
+and \path{probe.py} as well as the equivalent \sqle{exact} and
+\sqle{conservative} policy identifiers in \path{solver/minimization.py}),
+while \emph{Joint} corresponds to \sqle{full}. In the \sqle{single}
+control, the compiler picks a qualifying individual fact with the
+fewest input blocks, breaking ties in declaration order; identity on
+the whole tuple is always available for an admitted operation.
+
+Running \path{solver/pairwise.py} checks both downward-closed
+merge-meet-join (Section~3.3 and Proposition~\ref{prop:distributive}:
+$A_B=\bigvee\{A_i\mid B_i\subseteq B\}$, pairwise meets, and joining
+all qualifying relations, with three- and four-point $\id$-absorption
+tests) and single-selection \emph{Pairwise} (applying \sqle{single}'s
+fewest-block choice after one-step intersections
+$\ob{A_1\cap A_2}{f}{B_1\cap B_2}$). Both match \sqle{full} on all 29
+registered families (103 abstract pairs, 174 table rows per mode, 522
+C-array rows checked across 123,570 Cartesian products, zero
+pre-factoring differences, and zero ties). The same script checks
+equivalent restatements of \sqle{CMP} and \sqle{ISNULL} and classifies
+each family by structural tractability (14 chain, 4 two-test, and 11
+tight truth-table kernel families).
+
+Running \path{solver/minimization.py} executes reachability-aware Moore
+partition refinement (Theorem~4.3) across all catalog evolution stages
+under Table~2's rewrite roots, under arbitrary roots, and over all 11
+concrete PostgreSQL SQL types and signatures registered in
+\path{observations.inc} (\sqle{numeric}, \sqle{float8}, ICU
+\sqle{text}, \sqle{jsonb}, \sqle{interval}, \sqle{int4}, \sqle{int8},
+\sqle{date}, \sqle{timestamp}, \sqle{inet}, and \sqle{bool}).
+Across the 29-family prototype, it confirms four live classes on both
+\sqle{numeric} and ICU \sqle{text}, three on \sqle{jsonb},
+\sqle{interval}, \sqle{float8}, \sqle{int4}, \sqle{int8}, \sqle{date},
+and \sqle{timestamp}, two on \sqle{inet}, and three on \sqle{bool}
+(splitting to five when an offline Stage~3 one-sided $G\to\pass$
+contract enters). It also checks every row of the sharpness-witness
+matrix (Table~7 in the main paper), the live grouping-key separation on
+\sqle{((scale(k)=1) IS UNKNOWN)}, and every policy outcome archived in
+\path{results/contexts.jsonl.gz} with zero mismatches. Detailed
+breakdowns are saved in
+\path{results/revision_analysis.json}. The \sqle{direct} consistency
+control uses the products checked directly from Boolean tables and
+comparison semantics, plus individual facts for the remaining families.
+The \sqle{same} control requires both operands of a comparison to share
+the same type, and \sqle{off} keeps native PostgreSQL behavior.
+
+\subsection{Primitive Verification and Catalog Census}
+
+The independent finite-model and compiled-table validations are
+detailed in Appendix~\ref{app:compiler}. We verified every primitive
+fact in Table~4 of the main paper against all 75 Boolean truth-table
+entries, 787 finite non-Boolean tables (across all 18 registered SQL
+types, including \sqle{name} under \sqle{C} and ICU collations and
+\sqle{inet}), and 120 mixed-type comparison tables across four B-tree
+families (integer, float, datetime, and \sqle{name}/\sqle{text}). In
+\path{results/premises.json},
+the non-null elements of each domain are listed in input order plus a
+null element. Group numbers come from \sqle{dense\_rank} under the
+selected ordering. For every recorded fact, partition by the input
+coordinates other than the last field and verify that each block has
+one output observation. The mixed-type records store both group
+numbers, both null flags and the comparison outcome. The Boolean
+section uses the order true, false and unknown, comparing PostgreSQL
+outputs directly against the compiler's truth vectors.
+
+The negative controls record every separating unordered pair on the
+archived inputs (Table~\ref{tab:negative}). We used secondary-strength
+ICU collations \sqle{und-u-ks-level2} and \sqle{tr-u-ks-level2}
+(collation versions 153.136 and 153.136.48). No pair in this finite
+Turkish sample separated lowercasing. The storage case uses two tables
+holding 4,096 occurrences of the same character, one with external
+storage and one with \sqle{pglz} compression, plus two levels of
+PL/pgSQL wrappers around \sqle{pg\_column\_size}; the left scan passes
+a size or compression filter and a single join match must survive.
+
+\begin{table}[t]
+\small\centering
+\caption{PostgreSQL~18.6 \sqle{pg\_catalog} priority audit scope
+across all 2,253 \sqle{IMMUTABLE} scalar built-ins (precedence
+bottom-to-top for multi-argument functions).}
+\label{tab:supp-census}
+\begin{tabularx}{\linewidth}{@{}Lrrr@{}}
+\toprule
+Argument-type class & Total & Share & \sqle{STRICT}\\
+\midrule
+Nullary (0 args) & 9 & 0.4\% & 9\\
+All unconditional \sqle{equalimage} ($G=\id$) & 639 & 28.4\% & 628\\
+Collation-conditional (\sqle{text}/\sqle{bpchar}/\sqle{name}) & 209 & 9.3\% & 200\\
+Touches non-\sqle{equalimage} B-tree type & 536 & 23.8\% & 512\\
+Touches non-B-tree / internal type & 860 & 38.2\% & 784\\
+\midrule
+Total \sqle{IMMUTABLE} scalar built-ins & 2,253 & 100.0\% & 2,133\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{table}[t]
+\small\centering
+\caption{Negative controls. The last column counts unordered pairs
+violating the stronger hypothesis on the archived inputs.}
+\label{tab:negative}
+\begin{tabularx}{\linewidth}{@{}Lcr@{}}
+\toprule
+Operation & Hypothesis & Pairs\\
+\midrule
+Decimal magnitude printed as text & $G\to\id$ &3\\
+\sqle{scale(k) IS NULL} & $\mathsf N\to\id$ &24\\
+Interval times float8 $1/7$ & $G\to G$ &2\\
+Space trimming, root & $G\to G$ &1\\
+Lowercasing, Turkish & $G\to G$ &0\\
+JSON number printed as text & $G\to\id$ &3\\
+Float8 printed as text & $G\to\id$ &1\\
+Text length, root & $G\to G$ &1\\
+\sqle{bpchar} \sqle{octet\_length} (\sqle{COLLATE "C"}) & $G\to\id$ &1\\
+\sqle{date '2024-01-31' + interval} & $G\to G$ &2\\
+\sqle{LIKE 'e\%'}, ICU root & $G\to\pass$ &1\\
+\sqle{strpos(k,'e')}, ICU root & $G\to G$ &1\\
+\sqle{numeric / 3.0}, \sqle{exp(k)}, \sqle{sqrt(k)} & $G\to G$ &1 each\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\lead{PostgreSQL~18.6 catalog census and \sqle{bpchar} negative control}
+Table~\ref{tab:supp-census} queries \sqle{pg\_proc} directly on the
+PostgreSQL~18.6 instance, selecting built-in scalar functions
+(\sqle{pronamespace = 'pg\_catalog'::\allowbreak regnamespace},
+\sqle{prokind = 'f'}, \sqle{NOT proretset}). Out of 3,117 built-ins,
+2,253 are immutable (\sqle{provolatile = 'i'}) and 2,133 are strict
+(\sqle{proisstrict}). We classify each argument type using default
+B-tree operator classes (\sqle{pg\_opclass} with \sqle{opcdefault} and
+\sqle{amname = 'btree'}; 38 classes) joined with \sqle{pg\_amproc} at
+\sqle{amprocnum = 4} (\sqle{equalimage}). Twenty-four types register
+unconditional \sqle{btequalimage}, three register collation-conditional
+\sqle{btvarstr\allowbreak equalimage} (\sqle{text}, \sqle{bpchar},
+\sqle{name}), and 11 have no \sqle{equalimage} routine. Default B-tree
+operator families (\sqle{pg\_opfamily}) and strategy operators
+(\sqle{pg\_amop}) in \sqle{pg\_catalog} yield 35 families and 283
+operators. Combining collation-conditional (209) and non-\sqle{equalimage} B-tree
+functions (536) gives the 745-function (33.1\%) priority audit set
+cited in Section~5. Our prototype audits and deploys 81 entries from
+this priority set (50 touching non-\sqle{equalimage} B-tree types and
+31 touching collation-conditional text) together with 46 on
+unconditional \sqle{equalimage} types.
+
+For the \sqle{bpchar} negative control, evaluating
+\sqle{VALUES ('x'::\allowbreak pg\_catalog.\allowbreak bpchar), ('x '::\allowbreak pg\_catalog.\allowbreak bpchar)}
+with \sqle{octet\_length(k)} and \sqle{count(*) OVER (PARTITION BY k
+COLLATE "C")} returns $(1,2)$ and $(2,2)$. Fixed-length \sqle{char(3)}
+pads both inputs to three bytes and returns $(3,2)$ and $(3,2)$. Thus
+\sqle{btvarstr\allowbreak equalimage} alone does not establish raw-byte
+identity without checking typmod and function semantics.
+
+\subsection{Public Bug Reports and Regression Suite}
+
+The four bug reports and two upstream commits live in
+\path{upstream/public.json} and \path{upstream/public.sql}, paired with
+their permitted answer bags. Seven queries fail identically on stock
+PostgreSQL~18.6, stock PostgreSQL~18.7, and \emph{Native}: three Malis
+decimal queries, one Liu decimal window, one Fujii ordered
+\sqle{DISTINCT ON}, and two Qin \sqle{jsonb} queries. Every guarded
+policy returns zero failures on all seven and on all 13 controls (four
+report controls and nine upstream patch controls). Barrier replays on
+18.6 and~18.7 confirm that adding \sqle{OFFSET 0} on \#19713 restores
+count~2 (against native~1), while materializing the three CTEs in
+TPC-DS Q78 returns the same 100 rows as native pushdown
+(\path{paper/pg-replay/}).
+
+Each regression run creates a fresh cluster, executes PostgreSQL~18.6's
+231-file release schedule, and records test status, output digests, and
+textual diffs. \path{upstream/audit.py} checks that every diff lies
+inside an \sqle{EXPLAIN} block or a \sqle{check\_estimated\_rows()}
+cardinality estimate whose actual row count is unchanged. Under all
+four guarded policies, 225 files match identically, with zero wrong
+answers and zero join-copy regressions. The nine diff hunks across the
+remaining six files (\path{upstream/results/full/regression.diffs})
+split into five conservative fail-closed pushdown refusals, four newly
+permitted safe \sqle{IN}/\sqle{ANY} integer join-predicate copies, and
+one certified grouping-key elimination in \sqle{stats\_ext.out}
+(\sqle{GROUP BY a, (a+1), (b+100)} simplifies to \sqle{a, (b+100)},
+keeping the exact actual count 221 while changing PostgreSQL's
+extended-statistics estimate from 221 to 100). The five conservative
+refusals are:
+(1)~\sqle{subselect.out} (\sqle{DISTINCT ON} on user-defined composite
+\sqle{t\_rec});
+(2)~\sqle{aggregates.out} (\sqle{HAVING} on composite \sqle{avg\_rec});
+(3)~\sqle{union.out} (unregistered \sqle{int8} unary minus
+\sqle{-q1 = q2}); and two cases in \sqle{collate.icu.utf8.out}:
+(4)~a column-free \sqle{current\_setting()} filter referencing no
+grouping key, and
+(5)~a nondeterministic-collation \sqle{HAVING} comparison on a
+deterministic-collation grouping key, where the checker rejects
+mismatched collations before checking whether the key already supplies
+$\id$ (our simple-\sqle{CASE} support restores upstream's positive
+\sqle{CASE x WHEN 'abc' COLLATE case\_insensitive} pushdown while still
+blocking the collation-mismatch negative control). The four newly
+permitted safe join copies add \sqle{IN}/\sqle{ANY} predicates on
+integer keys in \sqle{subselect.out} (one merged hunk covering two
+\sqle{tenk1 JOIN onek} queries) and \sqle{join.out} (two hunks adding
+bounded \sqle{Index Cond} scans on \sqle{j1}). A separate trace run
+logs site, decision, table lookups, \sqle{full}/\sqle{single}
+differences, and refusal reason (Table~\ref{tab:supp-external}).
+
+\subsection{Workloads and Counterfactual Probing}
+
+\path{workloads/generate.py} builds the 22 TPC-H and 99 TPC-DS
+templates and tables from DuckDB~1.4.4, adding nonunique B-tree indexes
+on integer columns ending in \sqle{key} or \sqle{\_sk}. PGExercises
+contributes all 62 read-only queries with their original schema and
+indexes. \sqle{pg\_profile}~4.16 contributes 103 distinct monitoring
+statements deduplicated from 163 Grafana dashboard slots over two
+parameter ranges (200 intervals and the last 20 intervals), for 286
+distinct queries and 389 executions (345 nonempty). \path{run.py}
+collects costs-off JSON plans and bag digests through \sqle{COPY}.
+There are zero plan or bag differences across all 183 analytical and
+teaching queries at SF\,0.1, across all 97 completed SF\,1 TPC-DS
+templates (plus \sqle{enable\_nestloop=off} diagnostic runs on Q4 and
+Q11), and across all guarded policies on the 103 \sqle{pg\_profile}
+statements. Independently replaying all 389 executions on unmodified
+PostgreSQL~18.6 and~18.7 images (\path{paper/pg-replay/}) matched the
+archived \sqle{off}, \sqle{single}, and \sqle{full} multiset hashes on
+every run. Keeping cross-width integer comparison compatibility
+(PostgreSQL commit \sqle{44fb59fc}) preserves existing pushdowns: a
+same-type control blocking \sqle{bigint = integer} drops three
+\sqle{HAVING} pushdowns on TPC-DS Q78 (the sole plan change among the
+183 analytical and teaching queries), slowing median execution from
+0.34\,s to 16.73\,s. \emph{Native} and all guarded policies keep the
+0.34\,s plan (median \emph{Guarded}/\emph{Native} execution ratio 1.00,
+quartiles 0.99--1.01). Across eleven randomized paired
+\sqle{EXPLAIN (ANALYZE, BUFFERS, TIMING OFF)} runs (after two warm-ups)
+over the 183 analytical and teaching queries, the static table-driven
+checker gives a median planning-time difference of $0\,\mu$s vs.\
+\emph{Native} (quartiles $-1.0$ to $+3.0\,\mu$s, P95 $18.8\,\mu$s,
+against a \emph{Native} median of $237\,\mu$s).
+
+\begin{table}[t]
+\small\centering\setlength{\tabcolsep}{3pt}
+\caption{Evaluated (286 distinct queries) and upstream verbatim (418
+statements) rewrite-site checks (\sqle{type} logs non-key/unguarded
+expression skips, labeled ``Non-key expr'' in main Figure~5(a)), and
+counterfactual probe across all 3,785 column-referencing Boolean
+expressions (each column supplying $G$).}
+\label{tab:supp-external}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrr@{}}
+\toprule
+Suite (queries) & Checks & Ok & \sqle{type} & \sqle{gram.} & \sqle{coll.} & \sqle{img}\\
+\midrule
+TPC-H (22) & 52 & 0 & 48 & 4 & 0 & 0\\
+TPC-DS (99) & 415 & 3 & 390 & 22 & 0 & 0\\
+PGExercises (62) & 21 & 0 & 18 & 3 & 0 & 0\\
+\sqle{pg\_profile} (103) & 380 & 154 & 226 & 0 & 0 & 0\\
+\midrule
+Real total (286) & 868 & 157 & 682 & 29 & 0 & 0\\
+Upstream \sqle{literal} (418) & 1,438 & 122 & 882 & 404 & 24 & 6\\
+\bottomrule
+\end{tabular*}
+\par\smallskip
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrl@{}}
+\toprule
+Probe demand (3,785 exprs) & \emph{Joint} & \emph{NoFunc} & \emph{Single} & \emph{Joint}\,$-$\,\emph{Single}\\
+\midrule
+$\pass$ (filter) & 3,618 & 3,587 & 3,618 & 0 (\emph{NoFunc}: $-31$)\\
+$\isfalse$ (negated) & 3,618 & 3,587 & 3,315 & +303 (42 queries)\\
+$\isnull$ (unknown) & 3,618 & 3,587 & 3,489 & +129 (26 queries)\\
+$\id$ (exact / key) & 3,618 & 3,587 & 3,315 & +303 (42 queries)\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+Table~\ref{tab:supp-external} reports both site-level traces and the
+optional \path{probe.c} counterfactual audit across all 3,785
+column-referencing Boolean expressions in the 286 real queries
+(\path{results/probe.jsonl} plus \path{results/probe_profile.jsonl}),
+folding immutable variable-free constant subexpressions before
+probing to match PostgreSQL's planner preprocessing without collapsing
+variable-bearing branches. Our 29-family catalog (plus compositional
+\sqle{IN}/\sqle{ANY}/\sqle{ALL}, \sqle{name}, \sqle{inet}, and
+uncorrelated \sqle{SubLink}s) covers 3,618 expressions (95.6\%:
+183/213 TPC-H, 2,096/2,217 TPC-DS, 85/93 PGExercises, and 1,254/1,262
+\sqle{pg\_profile}). Even at $\pass$, \emph{NoFunc} loses 31
+expressions across four real queries (25 in three TPC-DS queries and
+six in PGExercises, involving \sqle{numeric} arithmetic and
+\sqle{COALESCE}), while shifting to $\isfalse$/$\id$ costs
+\emph{Single} 303 expressions across 42 real queries (4 TPC-H, 31
+TPC-DS, 7 PGExercises) and 129 across 26 queries under $\isnull$. The
+remaining 167 expressions (4.4\%) fail closed: 129 non-scalar
+relational or aggregate constructs (86 correlated outer \sqle{Var}s and
+correlated \sqle{SubLink}s, 29 standalone \sqle{PARAM\_SUBLINK}
+fragments inside \sqle{SubLink.testexpr}, 11 \sqle{Aggref}s, and four
+\sqle{GROUPING} expressions) and 38 unsound or error-raising operations
+(29 \sqle{numeric / numeric} divisions, eight \sqle{text::timestamptz}
+\sqle{CoerceViaIO} parses, and one regex \sqle{\~}). On the 418
+verbatim upstream regression statements, 122 checks are approved
+(including 10 grouping-key eliminations) with 404 grammar refusals.
+Across all 286 SQL queries, zero invoke \sqle{scale}, \sqle{length},
+\sqle{octet\_length}, \sqle{jsonb}, or nondeterministic \sqle{COLLATE};
+five TPC-DS queries (Q47, Q53, Q57, Q63, Q89) call \sqle{abs} on
+window averages, 11 queries (TPC-H Q22, nine TPC-DS, PGExercises Q61)
+call \sqle{substr}/\sqle{substring} under deterministic collation, and
+\sqle{extract} operates on dates and timestamps (three TPC-H, five
+PGExercises, and 73 \sqle{pg\_profile} projections).
+
+\subsection{Monitoring Workload (\sqle{pg\_profile})}
+
+The \path{workloads/extra} directory holds a 201-sample snapshot and
+all 163 SQL slots (103 distinct statements, 90 nonempty) extracted from
+the six Grafana dashboards of \sqle{pg\_profile}~4.16 over all 200
+intervals $(1,201]$ and the last 20 intervals $(181,201]$. All policies
+produce identical result bags (ten short-range slots varied only within
+timestamp ties). Guarded inner-join copying of \sqle{sample\_id} bounds
+changed 77 of 103 plans in each range; because all 77 join on 32-bit
+integers (\sqle{INT4OID}) under $\pass$, all guarded policies emit
+identical plans.
+
+\begin{table}[t]
+\centering\small
+\caption{Monitoring non-regression check (\sqle{pg\_profile}, 103
+distinct statements, 77 changed plans on \sqle{INT4OID} keys; all
+guarded policies emit identical plans). Median paired ratios
+(\emph{Guarded} / \emph{Native}) across 11 shuffled runs after two
+warm-ups.}
+\label{tab:supp-monitor}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrl@{}}
+\toprule
+Intervals & Scan rows & Total & Execution & Quartiles\\
+\midrule
+All 200 & 1.000 & 1.012 & 1.005 & 0.983--1.019\\
+Last 20 & 0.416 & 0.942 & 0.885 & 0.805--0.980\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\begin{figure}[t]
+\centering
+% BEGIN application_plot
+\begin{tikzpicture}[x=1cm,y=1cm,font=\footnotesize]
+\draw[black!15] (0,0.000000) -- (7.1,0.000000);
+\node[left] at (0,0.000000) {0\%};
+\draw[black!15] (0,0.675000) -- (7.1,0.675000);
+\node[left] at (0,0.675000) {25\%};
+\draw[black!15] (0,1.350000) -- (7.1,1.350000);
+\node[left] at (0,1.350000) {50\%};
+\draw[black!15] (0,2.025000) -- (7.1,2.025000);
+\node[left] at (0,2.025000) {75\%};
+\draw[black!15] (0,2.700000) -- (7.1,2.700000);
+\node[left] at (0,2.700000) {100\%};
+\node[below] at (0.000000,0) {0.6};
+\node[below] at (1.014286,0) {0.7};
+\node[below] at (2.028571,0) {0.8};
+\node[below] at (3.042857,0) {0.9};
+\node[below] at (4.057143,0) {1.0};
+\node[below] at (5.071429,0) {1.1};
+\node[below] at (6.085714,0) {1.2};
+\node[below] at (7.100000,0) {1.3};
+\draw[black!55,densely dotted] (4.057143,0) -- (4.057143,2.7);
+\draw (0,2.7) -- (0,0) -- (7.1,0);
+\node at (3.55,-.64) {Execution time relative to Native};
+\node[above right] at (-.12,2.74) {Fraction of statements};
+\draw[line width=.85pt,black,dashed] (0.000,0.000) -- (2.608,0.000) -- (2.608,0.026) -- (2.748,0.026) -- (2.748,0.052) -- (2.789,0.052) -- (2.789,0.079) -- (2.930,0.079) -- (2.930,0.105) -- (3.091,0.105) -- (3.091,0.131) -- (3.319,0.131) -- (3.319,0.157) -- (3.381,0.157) -- (3.381,0.183) -- (3.403,0.183) -- (3.403,0.210) -- (3.423,0.210) -- (3.423,0.236) -- (3.606,0.236) -- (3.606,0.262) -- (3.644,0.262) -- (3.644,0.288) -- (3.681,0.288) -- (3.681,0.315) -- (3.695,0.315) -- (3.695,0.341) -- (3.719,0.341) -- (3.719,0.367) -- (3.719,0.367) -- (3.719,0.393) -- (3.740,0.393) -- (3.740,0.419) -- (3.783,0.419) -- (3.783,0.446) -- (3.794,0.446) -- (3.794,0.472) -- (3.801,0.472) -- (3.801,0.498) -- (3.807,0.498) -- (3.807,0.524) -- (3.820,0.524) -- (3.820,0.550) -- (3.827,0.550) -- (3.827,0.577) -- (3.841,0.577) -- (3.841,0.603) -- (3.860,0.603) -- (3.860,0.629) -- (3.861,0.629) -- (3.861,0.655) -- (3.878,0.655) -- (3.878,0.682) -- (3.897,0.682) -- (3.897,0.708) -- (3.903,0.708) -- (3.903,0.734) -- (3.906,0.734) -- (3.906,0.760) -- (3.921,0.760) -- (3.921,0.786) -- (3.922,0.786) -- (3.922,0.813) -- (3.922,0.813) -- (3.922,0.839) -- (3.922,0.839) -- (3.922,0.865) -- (3.924,0.865) -- (3.924,0.891) -- (3.928,0.891) -- (3.928,0.917) -- (3.953,0.917) -- (3.953,0.944) -- (3.957,0.944) -- (3.957,0.970) -- (3.959,0.970) -- (3.959,0.996) -- (3.968,0.996) -- (3.968,1.022) -- (3.971,1.022) -- (3.971,1.049) -- (4.013,1.049) -- (4.013,1.075) -- (4.015,1.075) -- (4.015,1.101) -- (4.057,1.101) -- (4.057,1.127) -- (4.057,1.127) -- (4.057,1.153) -- (4.057,1.153) -- (4.057,1.180) -- (4.057,1.180) -- (4.057,1.206) -- (4.057,1.206) -- (4.057,1.232) -- (4.057,1.232) -- (4.057,1.258) -- (4.097,1.258) -- (4.097,1.284) -- (4.100,1.284) -- (4.100,1.311) -- (4.101,1.311) -- (4.101,1.337) -- (4.106,1.337) -- (4.106,1.363) -- (4.107,1.363) -- (4.107,1.389) -- (4.108,1.389) -- (4.108,1.416) -- (4.111,1.416) -- (4.111,1.442) -- (4.111,1.442) -- (4.111,1.468) -- (4.121,1.468) -- (4.121,1.494) -- (4.127,1.494) -- (4.127,1.520) -- (4.128,1.520) -- (4.128,1.547) -- (4.133,1.547) -- (4.133,1.573) -- (4.136,1.573) -- (4.136,1.599) -- (4.141,1.599) -- (4.141,1.625) -- (4.149,1.625) -- (4.149,1.651) -- (4.165,1.651) -- (4.165,1.678) -- (4.171,1.678) -- (4.171,1.704) -- (4.174,1.704) -- (4.174,1.730) -- (4.182,1.730) -- (4.182,1.756) -- (4.191,1.756) -- (4.191,1.783) -- (4.193,1.783) -- (4.193,1.809) -- (4.196,1.809) -- (4.196,1.835) -- (4.216,1.835) -- (4.216,1.861) -- (4.225,1.861) -- (4.225,1.887) -- (4.228,1.887) -- (4.228,1.914) -- (4.236,1.914) -- (4.236,1.940) -- (4.236,1.940) -- (4.236,1.966) -- (4.247,1.966) -- (4.247,1.992) -- (4.252,1.992) -- (4.252,2.018) -- (4.253,2.018) -- (4.253,2.045) -- (4.256,2.045) -- (4.256,2.071) -- (4.260,2.071) -- (4.260,2.097) -- (4.260,2.097) -- (4.260,2.123) -- (4.293,2.123) -- (4.293,2.150) -- (4.293,2.150) -- (4.293,2.176) -- (4.310,2.176) -- (4.310,2.202) -- (4.321,2.202) -- (4.321,2.228) -- (4.325,2.228) -- (4.325,2.254) -- (4.328,2.254) -- (4.328,2.281) -- (4.337,2.281) -- (4.337,2.307) -- (4.339,2.307) -- (4.339,2.333) -- (4.345,2.333) -- (4.345,2.359) -- (4.346,2.359) -- (4.346,2.385) -- (4.358,2.385) -- (4.358,2.412) -- (4.362,2.412) -- (4.362,2.438) -- (4.371,2.438) -- (4.371,2.464) -- (4.375,2.464) -- (4.375,2.490) -- (4.405,2.490) -- (4.405,2.517) -- (4.442,2.517) -- (4.442,2.543) -- (4.448,2.543) -- (4.448,2.569) -- (4.463,2.569) -- (4.463,2.595) -- (4.678,2.595) -- (4.678,2.621) -- (5.039,2.621) -- (5.039,2.648) -- (5.144,2.648) -- (5.144,2.674) -- (7.015,2.674) -- (7.015,2.700) -- (7.100,2.700);
+\draw[line width=.85pt,teal!75!black] (0.000,0.000) -- (0.956,0.000) -- (0.956,0.026) -- (1.014,0.026) -- (1.014,0.052) -- (1.027,0.052) -- (1.027,0.079) -- (1.105,0.079) -- (1.105,0.105) -- (1.210,0.105) -- (1.210,0.131) -- (1.228,0.131) -- (1.228,0.157) -- (1.232,0.157) -- (1.232,0.183) -- (1.248,0.183) -- (1.248,0.210) -- (1.278,0.210) -- (1.278,0.236) -- (1.310,0.236) -- (1.310,0.262) -- (1.326,0.262) -- (1.326,0.288) -- (1.332,0.288) -- (1.332,0.315) -- (1.368,0.315) -- (1.368,0.341) -- (1.377,0.341) -- (1.377,0.367) -- (1.422,0.367) -- (1.422,0.393) -- (1.435,0.393) -- (1.435,0.419) -- (1.559,0.419) -- (1.559,0.446) -- (1.569,0.446) -- (1.569,0.472) -- (1.596,0.472) -- (1.596,0.498) -- (1.623,0.498) -- (1.623,0.524) -- (1.667,0.524) -- (1.667,0.550) -- (1.904,0.550) -- (1.904,0.577) -- (1.904,0.577) -- (1.904,0.603) -- (1.957,0.603) -- (1.957,0.629) -- (2.066,0.629) -- (2.066,0.655) -- (2.077,0.655) -- (2.077,0.682) -- (2.083,0.682) -- (2.083,0.708) -- (2.107,0.708) -- (2.107,0.734) -- (2.152,0.734) -- (2.152,0.760) -- (2.308,0.760) -- (2.308,0.786) -- (2.396,0.786) -- (2.396,0.813) -- (2.493,0.813) -- (2.493,0.839) -- (2.520,0.839) -- (2.520,0.865) -- (2.524,0.865) -- (2.524,0.891) -- (2.548,0.891) -- (2.548,0.917) -- (2.564,0.917) -- (2.564,0.944) -- (2.608,0.944) -- (2.608,0.970) -- (2.617,0.970) -- (2.617,0.996) -- (2.625,0.996) -- (2.625,1.022) -- (2.634,1.022) -- (2.634,1.049) -- (2.666,1.049) -- (2.666,1.075) -- (2.682,1.075) -- (2.682,1.101) -- (2.682,1.101) -- (2.682,1.127) -- (2.697,1.127) -- (2.697,1.153) -- (2.737,1.153) -- (2.737,1.180) -- (2.774,1.180) -- (2.774,1.206) -- (2.776,1.206) -- (2.776,1.232) -- (2.789,1.232) -- (2.789,1.258) -- (2.817,1.258) -- (2.817,1.284) -- (2.820,1.284) -- (2.820,1.311) -- (2.850,1.311) -- (2.850,1.337) -- (2.889,1.337) -- (2.889,1.363) -- (2.923,1.363) -- (2.923,1.389) -- (2.956,1.389) -- (2.956,1.416) -- (2.964,1.416) -- (2.964,1.442) -- (2.983,1.442) -- (2.983,1.468) -- (3.002,1.468) -- (3.002,1.494) -- (3.017,1.494) -- (3.017,1.520) -- (3.025,1.520) -- (3.025,1.547) -- (3.049,1.547) -- (3.049,1.573) -- (3.135,1.573) -- (3.135,1.599) -- (3.157,1.599) -- (3.157,1.625) -- (3.162,1.625) -- (3.162,1.651) -- (3.183,1.651) -- (3.183,1.678) -- (3.212,1.678) -- (3.212,1.704) -- (3.212,1.704) -- (3.212,1.730) -- (3.277,1.730) -- (3.277,1.756) -- (3.440,1.756) -- (3.440,1.783) -- (3.494,1.783) -- (3.494,1.809) -- (3.504,1.809) -- (3.504,1.835) -- (3.512,1.835) -- (3.512,1.861) -- (3.582,1.861) -- (3.582,1.887) -- (3.588,1.887) -- (3.588,1.914) -- (3.596,1.914) -- (3.596,1.940) -- (3.651,1.940) -- (3.651,1.966) -- (3.651,1.966) -- (3.651,1.992) -- (3.791,1.992) -- (3.791,2.018) -- (3.907,2.018) -- (3.907,2.045) -- (4.057,2.045) -- (4.057,2.071) -- (4.057,2.071) -- (4.057,2.097) -- (4.057,2.097) -- (4.057,2.123) -- (4.057,2.123) -- (4.057,2.150) -- (4.057,2.150) -- (4.057,2.176) -- (4.057,2.176) -- (4.057,2.202) -- (4.057,2.202) -- (4.057,2.228) -- (4.057,2.228) -- (4.057,2.254) -- (4.057,2.254) -- (4.057,2.281) -- (4.057,2.281) -- (4.057,2.307) -- (4.057,2.307) -- (4.057,2.333) -- (4.124,2.333) -- (4.124,2.359) -- (4.293,2.359) -- (4.293,2.385) -- (4.293,2.385) -- (4.293,2.412) -- (4.347,2.412) -- (4.347,2.438) -- (4.384,2.438) -- (4.384,2.464) -- (4.419,2.464) -- (4.419,2.490) -- (4.452,2.490) -- (4.452,2.517) -- (4.610,2.517) -- (4.610,2.543) -- (4.621,2.543) -- (4.621,2.569) -- (4.652,2.569) -- (4.652,2.595) -- (4.712,2.595) -- (4.712,2.621) -- (5.039,2.621) -- (5.039,2.648) -- (5.125,2.648) -- (5.125,2.674) -- (5.748,2.674) -- (5.748,2.700) -- (7.100,2.700);
+\draw[black,dashed,thick] (3.4,2.98) -- (3.8,2.98) node[right] {All 200};
+\draw[teal!75!black,thick] (5.3,2.98) -- (5.7,2.98) node[right] {Last 20};
+\end{tikzpicture}
+% END application_plot
+\caption{Cumulative distribution of paired execution ratios
+(\emph{Guarded} / \emph{Native}; identical plans across \emph{Single},
+\emph{Pairwise}, and \emph{Joint}) over 103 distinct \sqle{pg\_profile}
+monitoring statements. The dotted line marks equal execution time.}
+\Description{The full 200-interval distribution concentrates near 1.0,
+while the last-20-interval distribution shifts left with median 0.885.}
+\label{fig:app-cdf}
+\end{figure}
+
+Table~\ref{tab:supp-monitor} and Figure~\ref{fig:app-cdf} report paired
+\sqle{EXPLAIN (ANALYZE, BUFFERS, TIMING OFF)} timing ratios across 11
+shuffled rounds after two warm-ups. On the full 200-interval range,
+median execution and total ratios are 1.005 and 1.012 (9/90/4 execution
+and 7/88/8 total splits at the $\pm 5\%$ band, $+4\,\mu$s median
+planning cost). On the last 20 intervals, median scan-row ratio drops
+to 0.416, execution ratio to 0.885 (0.860 on the 77 changed plans;
+$-19\,\mu$s median difference overall and $-24\,\mu$s on changed plans,
+$+7\,\mu$s median planning cost) and total ratio to 0.942 (71/25/7
+execution and 55/36/12 total splits). All seven narrow-range statements
+with execution ratio $>1.05$ have identical scan rows, attributable to
+microsecond jitter.
+
+\subsection{Sharpness Witnesses and Live Separation}
+
+\path{contexts.py} runs each predicate family from Table~7 of the main
+paper across six non-\sqle{equalimage} domains (\sqle{numeric},
+\sqle{float8}, \sqle{interval}, \sqle{jsonb}, and ICU \sqle{text}
+\sqle{und-u-ks-level2} and \sqle{tr-u-ks-level2}) plus \sqle{integer}
+and \sqle{date} controls. It tests all four filter and copy sites
+(\sqle{window}, \sqle{first}, \sqle{having}, \sqle{copy}, which all
+impose root demand $\pass$ and give identical checker decisions) plus
+Boolean grouping-key elimination (\sqle{key}, root demand $\id$),
+archiving results in \path{results/contexts.jsonl.gz}. The independent
+oracle computes class ranks, null flags, predicate outcomes, and
+permitted answer bags $\mathcal A(Q,D)$ without consulting any
+inference table.
+
+We also ran three targeted live checks directly on our instrumented
+PostgreSQL~18.6 binary.
+First, for \emph{correlated grouping-key projections}, we tested
+\sqle{readings(k numeric)} holding \sqle{1.0} and \sqle{1.00} with
+\sqle{SELECT scale(k), scale(a), n FROM (SELECT k, abs(k) AS a,
+count(*) AS n FROM readings GROUP BY k, abs(k)) AS g} (both bare and
+with outer \sqle{WHERE scale(a) = 1}, plus a count-only control).
+\sqle{off} returns the illegal partial count $(1,1,1)$. Under
+\sqle{full}, PostgreSQL drops \sqle{abs(k)} from \sqle{Group Key},
+holds \sqle{Filter: (scale(abs(k)) = 1)} above \sqle{HashAggregate},
+and recomputes both projections on the group's single representative
+tuple, returning correlated $(1,1,2)$, $(2,2,2)$, or empty, all inside
+$\mathcal A(Q,D)$.
+Second, to separate \emph{Two-level} and \emph{Single-fact} from
+\emph{+Nullity}/\emph{Compiled} live in PostgreSQL, we tested
+\sqle{readings} holding \sqle{1.0}, \sqle{1.00}, and \sqle{NaN}.
+\sqle{full} safely refuses \sqle{SELECT k, count(*) FROM readings
+GROUP BY k, ((scale(k)=1) IS TRUE)} and retains both grouping keys. On
+\sqle{GROUP BY k, ((scale(k)=1) IS UNKNOWN)}, \sqle{single} and
+\emph{Two-level} reject elimination, while \sqle{full}
+(\emph{Pairwise}/\emph{Joint}) simplifies the grouping key to \sqle{k}
+and returns $(1.0,2)$ and $(\sqle{NaN},1)$.
+Third, \path{catalog_audit.py} (\path{results/catalog_audit.json})
+executes 41 live PostgreSQL~18.6 test cases exercising the remaining
+scalar and predicate families across \sqle{numeric}, \sqle{float8}, ICU
+and \sqle{C} \sqle{text}, \sqle{jsonb}, \sqle{interval}, \sqle{date},
+\sqle{timestamp}, and \sqle{inet}. \emph{Native} returns six silent
+wrong answers (including \sqle{numeric / 3.0},
+\sqle{date '2024-01-31' + interval}, and \sqle{jsonb\_pretty});
+\emph{Compiled} blocks all six (zero wrong answers) while certifying 31
+safe rewrites (vs.\ 26 for \emph{Single-fact} and 23 for
+\emph{NoFunc}), including the live \sqle{scale(k)::numeric} four-class
+witness on \sqle{numeric} and the negative-length guard on 3-arg
+\sqle{substr}.
+
+\subsection{90-Day Scale Study (\sqle{pg\_profile} Query~\#147)}\label{app:range90}
+
+This subsection documents the Stock/Full scale and multiset check
+summarized in Section~6.4 of the main paper
+(\path{paper/pg-scale/range90/}). Its purpose is to verify exact
+multiset soundness and the Stock/Off (\emph{Native}) control on a
+12.96M-row history, not to attribute execution speedups to inference
+complexity: because the copied key is \sqle{INT4OID} under $\pass$,
+every guarded policy (\emph{Single-fact}, \emph{NoFunc}, and
+\emph{Compiled}/\emph{Full}) certifies the same copy, and all
+access-path changes arise from PostgreSQL's own cost model. We evaluate
+\sqle{pg\_profile}~4.16 dashboard query~\#147 verbatim (preserving
+original tables, primary keys, and indexes):
+{\footnotesize
+\begin{verbatim}
+SELECT smpe.sample_time AS time,
+  sd.datname AS database,
+  temp_files / extract(epoch FROM
+    smpe.sample_time - smps.sample_time) AS temp_files_ps
+FROM sample_stat_database sd
+JOIN samples smpe USING (server_id, sample_id)
+JOIN samples smps
+  ON (smpe.server_id, smpe.sample_id - 1)
+   = (smps.server_id, smps.sample_id)
+WHERE sd.server_id = $srv
+  AND NOT datistemplate
+  AND smpe.sample_id BETWEEN $start + 1 AND $end
+ORDER BY time;
+\end{verbatim}
+}
+We populated a synthetic 90-day repository with one sample per minute:
+129,601 sample timestamps (129,600 intervals) and 100 databases per
+sample (two templates filtered), yielding 12,960,100 rows in
+\sqle{sample\_stat\_database} (\sqle{sd}, 4.84\,GB with indexes) and
+$98\times\text{minutes}$ output rows per window. All runs use the same
+parameters and three PostgreSQL~18.6 configurations. \emph{Stock} is
+unmodified PostgreSQL, \emph{Off} sets \sqle{congru.mode=off}, and
+\emph{Full} sets \sqle{congru.mode=full} (UTF-8, C locale, 256\,MB
+\sqle{shared\_buffers}, 64\,MB \sqle{work\_mem}, JIT, parallel query,
+and autovacuum off, after \sqle{VACUUM ANALYZE}). Full's guarded
+inner-join copying adds \sqle{sd.sample\_id} \sqle{BETWEEN}
+\sqle{\$start+1} \sqle{AND} \sqle{\$end} (\sqle{INT4OID}); no other
+rewrite fires.
+
+\begin{figure*}[t]
+\centering
+% BEGIN range90_plot
+% Supplement Figure: pg_profile Query #147 over 90-day synthetic history
+\begin{tikzpicture}[x=1cm, y=1cm, font=\scriptsize]
+\foreach \lbl/\yy in {
+  {$0.25\times$}/0.209,
+  {$0.5\times$}/0.806,
+  {$1\times$}/1.403,
+  {$2\times$}/2.001,
+  {$4\times$}/2.598,
+  {$8\times$}/3.195,
+  {$16\times$}/3.792
+} {
+  \draw[black!12] (0, \yy) -- (14.8, \yy);
+  \node[left, font=\scriptsize, black!80] at (-0.08, \yy) {\lbl};
+}
+\draw[black!65, densely dashed, line width=0.65pt] (0, 1.403) -- (14.8, 1.403);
+\node[anchor=south east, font=\tiny\itshape, black!70] at (14.76, 1.43) {Parity ($1\times$)};
+\foreach \lbl/\xx in {
+  {0.01\%}/0.000,
+  {0.05\%}/2.586,
+  {0.1\%}/3.700,
+  {0.5\%}/6.286,
+  {1\%}/7.400,
+  {2\%}/8.514,
+  {5\%}/9.986,
+  {10\%}/11.100,
+  {20\%}/12.214,
+  {50\%}/13.686,
+  {100\%}/14.800
+} {
+  \draw[black!10] (\xx, 0) -- (\xx, 4.30);
+  \draw[black!55] (\xx, 0) -- (\xx, -0.08);
+  \node[below, font=\scriptsize, black!80] at (\xx, -0.09) {\lbl};
+}
+\foreach \xx in {7.476,10.736,13.323} {
+  \draw[black!45, densely dotted, line width=0.55pt] (\xx, -1.52) -- (\xx, 4.30);
+}
+\draw[black!70, line width=0.6pt] (0, 4.30) -- (0, 0) -- (14.8, 0);
+\node[rotate=90, font=\footnotesize] at (-0.98, 2.15) {Paired time ratio (\emph{Stock} / \emph{Full})};
+\draw[black!45,line width=0.65pt] plot coordinates {
+  (0.000,0.227)   (0.230,0.807)   (1.114,0.686)   (2.458,0.659)   (2.586,0.642)   (3.700,0.645)   (4.808,0.624)   (6.281,0.608)   (7.395,0.451)   (7.475,0.978)
+};
+\draw[black!45,line width=0.65pt] plot coordinates {
+  (7.476,3.992)   (7.564,4.081)   (8.047,3.871)   (8.509,3.673)   (9.160,3.259)   (9.623,3.045)   (9.981,2.762)   (10.274,2.588)   (10.691,2.762)   (10.736,2.739)
+};
+\draw[black!45,line width=0.65pt] plot coordinates {
+  (11.095,2.217)   (11.388,2.103)   (11.747,1.981)   (12.209,1.843)   (12.567,1.733)   (13.030,1.608)
+};
+\draw[black!45,line width=0.65pt] plot coordinates {
+  (13.323,1.436)   (13.974,1.410)   (14.795,1.393)
+};
+\foreach \xx/\yy/\lo/\hi in {
+  0.000/0.227/0.218/0.241,
+  0.230/0.807/0.716/0.850,
+  1.114/0.686/0.589/0.753,
+  2.458/0.659/0.601/0.725,
+  2.586/0.642/0.635/0.683,
+  3.700/0.645/0.586/0.676,
+  4.808/0.624/0.567/0.646,
+  6.281/0.608/0.593/0.619,
+  7.395/0.451/0.439/0.481,
+  7.475/0.978/0.967/1.001,
+  14.795/1.393/1.390/1.395} {
+  \draw[orange!80!black, line width=0.55pt] (\xx, \lo) -- (\xx, \hi);
+  \fill[orange!80!black] (\xx, \yy) circle (1.5pt);
+}
+\foreach \xx/\yy/\lo/\hi in {
+  7.476/3.992/3.953/4.041,
+  7.564/4.081/4.038/4.093,
+  8.047/3.871/3.830/3.884,
+  8.509/3.673/3.667/3.681,
+  9.160/3.259/3.250/3.261,
+  9.623/3.045/3.026/3.054,
+  9.981/2.762/2.747/2.769,
+  10.274/2.588/2.528/2.608,
+  10.691/2.762/2.754/2.769,
+  10.736/2.739/2.719/2.741,
+  11.095/2.217/2.208/2.230,
+  11.388/2.103/2.090/2.125,
+  11.747/1.981/1.976/1.997,
+  12.209/1.843/1.822/1.857,
+  12.567/1.733/1.715/1.742,
+  13.030/1.608/1.601/1.620,
+  13.323/1.436/1.422/1.441,
+  13.974/1.410/1.401/1.417} {
+  \draw[teal!75!black, line width=0.55pt] (\xx, \lo) -- (\xx, \hi);
+  \fill[teal!75!black] (\xx, \yy) circle (1.5pt);
+}
+\draw[orange!80!black, line width=0.6pt] (7.475,0.967) -- (7.475,1.001);
+\draw[orange!80!black, fill=white, line width=0.7pt] (7.475,0.978) ++(0,2.2pt) -- ++(2.2pt,-2.2pt) -- ++(-2.2pt,-2.2pt) -- ++(-2.2pt,2.2pt) -- cycle;
+\draw[teal!75!black, line width=0.6pt] (7.476,3.953) -- (7.476,4.041);
+\draw[teal!75!black, fill=white, line width=0.7pt] (7.476,3.992) ++(0,2.2pt) -- ++(2.2pt,-2.2pt) -- ++(-2.2pt,-2.2pt) -- ++(-2.2pt,2.2pt) -- cycle;
+\node[anchor=west, font=\tiny, orange!80!black] at (0.35, 1.02) {15\,min ($0.50\times$)};
+\draw[black!40, line width=0.35pt] (0.55, 0.94) -- (0.26, 0.77);
+\node[anchor=east, font=\tiny, black!80, align=right] at (7.15, 2.55)
+  {1-min cliff:\\1362\,min ($0.61\times$)\\$\to$ 1363\,min ($20.22\times$)};
+\draw[black!45, line width=0.35pt] (7.18, 2.55) -- (7.43, 2.55);
+\node[anchor=west, font=\tiny, teal!80!black] at (7.85, 4.12) {1\,d ($22.40\times$)};
+\draw[black!40, line width=0.35pt] (7.83, 4.10) -- (7.61, 4.08);
+\node[anchor=west, font=\tiny, teal!80!black] at (10.95, 3.04) {7\,d ($4.84\times$, sort elim.)};
+\draw[black!40, line width=0.35pt] (10.93, 3.00) -- (10.72, 2.79);
+\node[anchor=west, font=\tiny, teal!80!black] at (12.10, 2.38) {30\,d ($1.27\times$)};
+\draw[black!40, line width=0.35pt] (12.60, 2.28) -- (13.02, 1.65);
+\node[anchor=east, font=\tiny, orange!80!black] at (14.68, 0.98) {90\,d ($0.99\times$)};
+\draw[black!40, line width=0.35pt] (14.66, 1.08) -- (14.79, 1.34);
+\draw[rounded corners=1.5pt, fill=white, draw=black!25] (0.20, 3.35) rectangle (6.25, 4.16);
+\fill[teal!75!black] (0.42, 3.92) circle (1.5pt);
+\node[anchor=west, font=\tiny] at (0.56, 3.92) {Scheduled window, Stock/Full $\ge 1\times$};
+\fill[orange!80!black] (0.42, 3.58) circle (1.5pt);
+\node[anchor=west, font=\tiny] at (0.56, 3.58) {Scheduled window, Stock/Full $< 1\times$};
+\draw[black!75, fill=white, line width=0.65pt]
+  (3.80, 3.92) ++(0,2.0pt) -- ++(2.0pt,-2.0pt) -- ++(-2.0pt,-2.0pt) -- ++(-2.0pt,2.0pt) -- cycle;
+\node[anchor=west, font=\tiny] at (3.94, 3.92) {Edge probe (1,362/1,363\,m)};
+\draw[black!70, line width=0.55pt] (3.80, 3.47) -- (3.80, 3.69);
+\node[anchor=west, font=\tiny] at (3.94, 3.58) {5-run min--max range};
+\node[font=\footnotesize] at (7.40, -0.58) {Query window as fraction of 90-day history (log scale)};
+\node[anchor=east, font=\scriptsize, black!80] at (-0.10, -0.97) {\emph{Stock}};
+\fill[black!5, draw=black!35, line width=0.4pt] (0, -1.13) rectangle (7.476, -0.81);
+\fill[black!16, draw=black!40, line width=0.4pt] (7.476, -1.13) rectangle (14.8, -0.81);
+\node[font=\tiny, black!80] at (3.738, -0.97) {Index Scan on \sqle{sd}};
+\node[font=\tiny, black!85] at (11.138, -0.97) {Seq Scan on \sqle{sd} (12.96M rows)};
+\node[anchor=east, font=\scriptsize, teal!80!black] at (-0.10, -1.36) {\emph{Full}};
+\fill[teal!10, draw=teal!65!black, line width=0.4pt] (0, -1.52) rectangle (10.736, -1.20);
+\fill[teal!25, draw=teal!70!black, line width=0.4pt] (10.736, -1.52) rectangle (13.323, -1.20);
+\fill[black!16, draw=black!40, line width=0.4pt] (13.323, -1.52) rectangle (14.8, -1.20);
+\node[font=\tiny, teal!85!black] at (5.368, -1.36) {Index Scan (copied bounds)};
+\node[font=\tiny, teal!90!black] at (12.030, -1.36) {Bitmap Heap};
+\node[font=\tiny, black!85] at (14.061, -1.36) {Seq Scan};
+\end{tikzpicture}
+% END range90_plot
+\caption{Access-path regimes on \sqle{pg\_profile} query~\#147 over a
+fixed 90-day synthetic history (12.96M rows in
+\sqle{sample\_stat\_database}). Top: paired total-time ratio
+(\emph{Stock}/\emph{Full}, log scale) across 27 scheduled windows
+(circles) and two current 1-minute boundary probes (1,362 vs.\ 1,363\,min,
+diamonds), with five-run min--max bars. Bottom: PostgreSQL's scan method
+on \sqle{sd} across 337 probed windows.}
+\Description{Log-log plot of paired Stock/Full time ratios from 0.01
+to 100 percent of 90-day history. Stock switches to Seq Scan at 1.052
+percent, while Full switches from Index Scan to Bitmap Heap Scan at 8.0
+percent and to Seq Scan at 40.0 percent.}
+\label{fig:app-range90}
+\end{figure*}
+
+\begin{table*}[t]
+\small\centering
+\caption{Representative windows for \sqle{pg\_profile} query~\#147
+(90-day synthetic history, 12.96M \sqle{sd} rows). Times are five-run
+medians. Speedup is the median of five paired Stock/Full ratios with the
+min--max range. The 29 displayed windows match in exact row count and
+two-seed hashes.}
+\label{tab:app-range90}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lrrrrrll@{}}
+\toprule
+Window & Share & \emph{Stock} (ms) & \emph{Full} (ms) & Ratio & 5-run range & \sqle{sd} scan (Stock $\to$ Full) & \sqle{sd} rows (Stock $\to$ Full)\\
+\midrule
+13\,min & 0.010\% & 0.72 & 2.83 & $0.26\times$ & 0.25--0.26 & Index $\to$ Index & 1,300 $\to$ 1,300\\
+15\,min & 0.012\% & 0.81 & 1.66 & $0.50\times$ & 0.45--0.53 & Index $\to$ Index & 1,500 $\to$ 1,500\\
+1\,h & 0.046\% & 2.58 & 6.06 & $0.42\times$ & 0.39--0.45 & Index $\to$ Index & 6,000 $\to$ 6,000\\
+1,362\,min$^*$ & 1.051\% & 44.82 & 74.01 & $0.61\times$ & 0.60--0.63 & Index $\to$ Index & 136,200 $\to$ 136,200\\
+1,363\,min$^*$ & 1.052\% & 1,506.79 & 74.66 & \textbf{20.22$\times$} & 19.31--21.39 & Seq $\to$ Index & 12.96M $\to$ 136,300\\
+1\,day & 1.111\% & 1,508.42 & 67.42 & \textbf{22.40$\times$} & 21.32--22.71 & Seq $\to$ Index & 12.96M $\to$ 144,000\\
+7\,days & 7.778\% & 1,897.05 & 390.81 & \textbf{4.84$\times$} & 4.80--4.89 & Seq $\to$ Index (no sort) & 12.96M $\to$ 1.008M\\
+9\,days (10\%) & 10.000\% & 2,013.56 & 781.47 & $2.57\times$ & 2.55--2.61 & Seq $\to$ Bitmap Heap & 12.96M $\to$ 1.296M\\
+30\,days & 33.333\% & 3,244.67 & 2,561.62 & $1.27\times$ & 1.26--1.29 & Seq $\to$ Bitmap Heap & 12.96M $\to$ 4.320M\\
+90\,days & 100.000\% & 6,779.46 & 6,870.72 & $0.99\times$ & 0.99--0.99 & Seq $\to$ Seq & 12.96M $\to$ 12.96M\\
+\bottomrule
+\multicolumn{8}{@{}l}{\footnotesize $^*$Adjacent 1-minute probes bracketing Stock PostgreSQL's Index-to-Seq Scan switch on \sqle{sample\_stat\_database}.}\\
+\end{tabular*}
+\end{table*}
+
+
+We pre-selected 27 windows spanning 0.01\% (13\,min) to 100\%
+(129,600\,min). Each window ran one warm-up and five alternating
+Stock/Off/Full rounds via \sqle{EXPLAIN (ANALYZE, BUFFERS,
+TIMING OFF, FORMAT JSON)}. We also probed 337 distinct windows to locate
+Stock's exact adjacent switch at 1,362 versus 1,363\,min. The paper's
+formal table and figure show the 27 scheduled windows and these two
+current boundary probes. Two legacy boundary points at 1,224 and 1,225
+minutes were timed only as cross-checks and are omitted from the formal
+plots. The formal set therefore contains 29 displayed windows and 145
+three-way timing rounds.
+
+Figure~\ref{fig:app-range90} and Table~\ref{tab:app-range90} show four
+cost-model regimes. Through 1,362\,min (1.051\%), Stock and Full
+index-scan the same rows, and copying reverses the nested-loop driver
+($0.26\times$--$0.61\times$). At 1,363\,min (1.052\%), Stock switches
+\sqle{sd} to a 12.96M-row sequential scan while Full keeps an index scan,
+giving $20.22\times$ and peaking at $22.40\times$ at one day. At seven
+days an index-ordered nested loop also eliminates external disk sorting,
+0 versus 11,191 temp blocks, for $4.84\times$. At 8.0\% Full changes
+to a \sqle{Bitmap Heap Scan}, with the ratio falling to $1.27\times$ at
+33.3\%. At 40.0\% Full also uses a sequential scan, and both modes
+scan all rows ($1.04\times$--$0.99\times$). Stock and Off generate
+identical cost-off plans across all 337 probed windows, and their timing
+ratio has a cross-window median of 1.005. The cost model therefore
+remains responsible for choosing when the certified copy pays off.
+
+% The experiment verifier also checks this scaling plot, omitted from the paper.
+\iffalse
+% BEGIN compiler_plot
+\begin{tikzpicture}[x=1cm,y=1cm,font=\footnotesize]
+\draw[black!20] (0,0.000000) -- (7.1,0.000000);
+\node[left] at (0,0.000000) {$0.01$};
+\draw[black!20] (0,0.520000) -- (7.1,0.520000);
+\node[left] at (0,0.520000) {$0.1$};
+\draw[black!20] (0,1.040000) -- (7.1,1.040000);
+\node[left] at (0,1.040000) {$1$};
+\draw[black!20] (0,1.560000) -- (7.1,1.560000);
+\node[left] at (0,1.560000) {$10$};
+\draw[black!20] (0,2.080000) -- (7.1,2.080000);
+\node[left] at (0,2.080000) {$100$};
+\node[above right] at (-.12,2.63) {Median CPU time per call (ms)};
+\draw (0,2.55) -- (0,0) -- (3.25,0);
+\draw (3.85,2.55) -- (3.85,0) -- (7.1,0);
+\node[below] at (0.100000,0) {9};
+\node[below] at (0.857500,0) {90};
+\node[below] at (1.615000,0) {900};
+\node[below] at (2.372500,0) {9k};
+\node[below] at (3.130000,0) {90k};
+\draw[black,line width=.8pt] (0.100,0.054) -- (0.857,0.372) -- (1.615,0.944) -- (2.373,1.485) -- (3.130,1.988);
+\fill (0.100,0.054) circle (1.4pt);
+\fill (0.857,0.372) circle (1.4pt);
+\fill (1.615,0.944) circle (1.4pt);
+\fill (2.373,1.485) circle (1.4pt);
+\fill (3.130,1.988) circle (1.4pt);
+\node[below] at (3.950000,0) {1};
+\node[below] at (4.286667,0) {2};
+\node[below] at (4.960000,0) {4};
+\node[below] at (5.633333,0) {6};
+\node[below] at (6.306667,0) {8};
+\node[below] at (6.980000,0) {10};
+\draw[black,line width=.8pt] (3.950,1.010) -- (4.287,1.145) -- (4.960,1.440) -- (5.633,1.748) -- (6.307,2.041) -- (6.980,2.343);
+\fill (3.950,1.010) circle (1.4pt);
+\fill (4.287,1.145) circle (1.4pt);
+\fill (4.960,1.440) circle (1.4pt);
+\fill (5.633,1.748) circle (1.4pt);
+\fill (6.307,2.041) circle (1.4pt);
+\fill (6.980,2.343) circle (1.4pt);
+\node at (1.62,-.61) {Input points, two tests};
+\node at (5.49,-.61) {$b$ at $N=36$, three tests};
+\end{tikzpicture}
+% END compiler_plot
+\fi

@@ -1,0 +1,23 @@
+{
+  "release": "PostgreSQL 18.6",
+  "tarball_sha256": "555610c24d53e4316da5b7d3fc25c279d96856d5e0e23ee308c328c5fa881d9f",
+  "release_regular_files": 7284,
+  "differences_in_release_files": {
+    "stock": [],
+    "inferred": [
+      "src/backend/optimizer/path/allpaths.c",
+      "src/backend/optimizer/plan/planmain.c",
+      "src/backend/optimizer/plan/planner.c",
+      "src/backend/optimizer/util/clauses.c",
+      "src/include/optimizer/clauses.h"
+    ]
+  },
+  "added_optimizer_inputs": {
+    "observations.inc": "ca226830aaadb37f642ce083caaa272b423d4fe353ac7e40816de42a93039010",
+    "transfers.h": "90ccfa52af96d01fd825b1300351bd4ef79dc18576747ae4c924e6d1f360025f"
+  },
+  "binaries": {
+    "stock": "7ee4a3dc07701cae27662ceabfc6b547bead9d793ba83bd5085ddcf73559129c",
+    "inferred": "6eec13a9a17c37891939207fff33ec5e299f708e109db2cdfb25637b350e41f4"
+  }
+}

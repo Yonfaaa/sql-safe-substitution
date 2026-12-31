@@ -1,0 +1,180 @@
+\section{PostgreSQL Source Audit for Primitive Contracts}\label{app:sources}
+
+Line numbers refer to the
+\href{https://ftp.postgresql.org/pub/source/v18.6/postgresql-18.6.tar.bz2}
+{PostgreSQL 18.6 release}, relative to \path{src/}.
+We use $\id$ for the logical value including its representation,
+$G$ for grouping with a separate null class and $\mathsf N$ for
+nullity. The arguments concern defined calls with fixed comparison
+and collation semantics. The built-ins below inherit strictness
+from \path{include/catalog/pg_proc.h}, line 68. The executor
+short-circuits strict calls on null arguments
+(\path{backend/executor/execExprInterp.c}, lines 942--1024).
+The return paths on non-null arguments establish the other half
+of each nullity fact.
+
+\lead{Truth tables}
+In the same interpreter, lines 1043--1176 track any null input
+and stop on false for conjunction or true for disjunction.
+In the absence of a decisive input, a null gives unknown.
+Negation preserves unknown and exchanges true and false.
+These laws also justify applying the symmetric binary demands
+to every argument of a flattened conjunction or disjunction.
+Lines 1217--1319 implement the branch and truth tests.
+For searched and simple \sqle{CASE} (\path{backend/parser/parse_expr.c},
+lines 1642--1705; \path{backend/executor/execExpr.c}, lines 1770--1835),
+simple \sqle{CASE} binds the test operand via \sqle{CaseTestExpr} inside
+each \sqle{WHEN} predicate and only true selects the corresponding arm
+(the checker collects the meet of demands across \sqle{CaseTestExpr}
+occurrences and walks the test operand once, preserving $O(|e|)$
+traversal under nested simple \sqle{CASE}),
+while multi-argument \sqle{COALESCE} (\path{execExpr.c}, lines
+2180--2215) returns the first non-null operand. Right-folding binary
+\sqle{COALESCE} and single-arm \sqle{CASE} preserves exact semantics for
+arbitrary arity on both Boolean and scalar domains, giving
+$G^2\to G$ and $\mathsf N^2\to\mathsf N$ for scalar \sqle{COALESCE} and
+$(\pass,G,G)\to G$, $(\pass,\mathsf N,\mathsf N)\to\mathsf N$, and
+$(\pass,\id,\id)\to\id$ for scalar \sqle{CASE}.
+For \sqle{NULLIF} (\path{parse_expr.c}, lines 1082--1122;
+\path{execExpr.c}, lines 1236--1256; \path{execExprInterp.c}, lines
+1516--1555), the executor evaluates its built-in B-tree equality
+operator and returns null if equal and the original first datum
+otherwise, yielding $G^2\to G$ and $(\id,G)\to\id$ (with matching input
+and consumer collations under $G$).
+For array comparisons \sqle{IN}/\sqle{ANY}/\sqle{ALL}
+(\sqle{ScalarArrayOpExpr}; \path{execExprInterp.c}, lines 4031--4105),
+an empty array yields a constant Boolean and a non-empty array folds
+elementwise B-tree comparisons via three-valued \sqle{OR} (\sqle{useOr})
+or \sqle{AND} (matching hashed \sqle{ScalarArrayOpExpr} because built-in
+hash and B-tree equalities agree), so composing compiled \sqle{OR}/\sqle{AND}
+and \sqle{CMP} demands is sound even when arrays contain nulls.
+Scalar \sqle{IS NULL} returns the null flag as a non-null Boolean.
+Hence $\mathsf N$ determines its truth and every pair agrees
+on result nullity. Negating the test exchanges the truth bits.
+
+\lead{Comparison}
+For comparisons within one built-in ordering family we use the
+\href{https://www.postgresql.org/docs/18/btree.html}
+{B-tree operator family laws}. Under the same ordering,
+replacing either argument by an equal one preserves the sign
+of comparison and therefore each strategy and the negation of
+equality. By strictness, any null argument yields unknown; on
+non-null operands, built-in B-tree comparison operators return
+\sqle{DatumGetBool} (true or false, never null) via
+\sqle{PG\_RETURN\_BOOL}. Together these give $G\times G\to\pass$ and
+$\mathsf N\times\mathsf N\to\isnull$. The checker matches the default equality operator,
+the built-in ordering family of both arguments and the input
+collation. In particular, PostgreSQL's integer family compares
+two-, four- and eight-byte signed integers in their common order.
+This permits a four-byte constant to be compared with an eight-byte
+key. Each operand is replaced only within its own type.
+For example, \path{backend/utils/adt/timestamp.c}, lines
+2546--2591, compares interval spans in 128 bits with thirty
+days per month. In the same directory, \path{jsonb_op.c},
+lines 155--246, tests the sign of the same container comparator
+for all six operations.
+
+\lead{Magnitude and scale}
+In \path{backend/utils/adt/numeric.c}, \path{numeric_abs}
+(line 1399) copies the packed value and removes the sign,
+mapping negative infinity to positive infinity and retaining
+NaN. The comparison in \path{cmp_numerics} (line 2630)
+distinguishes finite values, the two infinities and NaN,
+ignoring display scale for finite values.
+For double precision, \path{float8abs} in \path{float.c}
+(line 657) calls \path{fabs}. Equal signed zeros both map
+to zero and all NaNs remain in one comparison class
+(\path{include/utils/float.h}, lines 268--330).
+Both magnitude functions return a value on non-null inputs,
+so each preserves $G$ and $\mathsf N$. In contrast,
+\path{numeric_scale} (line 4247; catalog entry \path{include/catalog/pg_proc.dat}, line 4667) returns null on every special
+value and the display scale on finite inputs ($G\to\mathsf N$ only).
+Its sister \path{numeric_min_scale} (line 4312) likewise returns null
+on specials but returns the canonical minimal scale on finite inputs
+($G\to\id$). In the same file, \path{numeric_sign} (line 1516),
+\path{numeric_round} (line 1549), \path{numeric_trunc} (line 1603),
+\path{numeric_ceil} (line 1653), \path{numeric_floor} (line 1681), and
+\path{numeric_trim_scale} (line 4332) handle \sqle{NaN} and
+$\pm\sqle{Infinity}$ without error and normalize the output display
+scale independently of the input scale ($G\to\id$, $\mathsf N\to\mathsf N$
+for 1-arg \sqle{CANON}; $G^2\to\id$, $\mathsf N^2\to\mathsf N$ for
+2-arg \sqle{round}/\sqle{trunc} \sqle{BIN\_CANON}). Unary
+\path{numeric_uminus} (line 1426) and \path{numeric_uplus} (line 1468)
+preserve value and scale ($G\to G$, $\mathsf N\to\mathsf N$). Exact
+arithmetic \path{numeric_add} (line 2973), \path{numeric_sub}
+(line 3050), and \path{numeric_mul} (line 3128) preserve $G^2\to G$
+and $\mathsf N^2\to\mathsf N$ on defined inputs without rounding,
+whereas \path{numeric_div} chooses rounding scale from input
+\sqle{dscale} via \path{select_div_scale} (violating $G^2\to G$ on
+\sqle{1.0/3.0} vs.\ \sqle{1.000000000000000000000/3.0} alongside
+division by zero) and stays excluded. In \path{float.c},
+\path{dsign} (line 1405) maps \sqle{0.0}, \sqle{-0.0}, and \sqle{NaN}
+to canonical \sqle{+0.0} ($G\to\id$, $\mathsf N\to\mathsf N$), whereas
+\path{float8um} (line 669), \path{float4um} (line 602), \path{dceil}
+(line 1380), \path{dfloor} (line 1392), and \path{dtrunc} (line 1428)
+preserve \sqle{-0.0} ($G\to G$, $\mathsf N\to\mathsf N$). Widening
+integer casts (\path{int2_numeric}, \path{int4_numeric},
+\path{int8_numeric} in \path{numeric.c}, lines 4514--4669;
+\path{i2tod}, \path{i4tod}, \path{i8tod} in \path{float.c};
+\path{i2toi4}, \path{i2toi8}, \path{i4toi8}) are total and strict
+($G\to\id$, $\mathsf N\to\mathsf N$).
+
+\lead{Text, pattern matching, JSONB, dates/intervals, and network types}
+In \path{backend/utils/adt/varlena.c}, \path{textlen},
+\path{text_length} (lines 702--732), \path{textoctetlen} (line 740),
+and \path{textbitlen} return non-null integers ($\mathsf N\to\mathsf N$).
+Total strict string endomorphisms \path{lower}, \path{upper},
+\path{initcap}, \path{btrim}/\path{ltrim}/\path{rtrim} (1- and 2-arg,
+\path{oracle_compat.c}, lines 49--787), \path{text_reverse}
+(line 5844), \path{md5_text} (\path{cryptohashfuncs.c}, line 34),
+\path{text_left} (line 5799), \path{textpos} (line 1204), and 2-arg
+\path{text_substr_no_len} (line 878) preserve $\mathsf N^k\to\mathsf N$.
+3-arg \path{text_substr} (line 864) calls \path{text_substring}
+(line 895), raising \sqle{ERRCODE\_SUBSTRING\_ERROR} only when length
+is negative; requiring a non-negative constant length certifies
+\sqle{TRI\_N} ($\mathsf N^3\to\mathsf N$) without error.
+In \path{like.c} (lines 284--325) and \path{like_match.c}
+(lines 80--355), \path{textlike}/\path{textnlike} are strict non-null
+Boolean operators that fail $G^2\to\pass$ under nondeterministic ICU
+collations (\sqle{'é'} vs.\ \sqle{'e\textbackslash u0301'}) and raise
+\sqle{ERRCODE\_INVALID\_ESCAPE\_SEQUENCE} only on an odd run of
+trailing unescaped backslashes; guarding constant patterns certifies
+\sqle{PRED\_N} ($\mathsf N^2\to\isnull$). \path{text_starts_with}
+(\path{varlena.c}, line 1903) rejects nondeterministic collations, so
+we require deterministic \sqle{inputcollid} alongside \sqle{PRED\_N}.
+In \path{jsonb.c} (line 229), \path{jsonb_typeof} returns fixed ASCII
+tags ($G\to\id$, $\mathsf N\to\mathsf N$); \path{jsonb_pretty}
+(\path{jsonfuncs.c}, line 4607) prints numeric scale ($\mathsf N\to\mathsf N$);
+\path{jsonb_contains}/\path{jsonb_contained} (\path{jsonb_op.c},
+lines 112--145) compare numbers numerically ($G^2\to\pass$,
+$\mathsf N^2\to\isnull$); and \path{jsonb_exists} (line 21) compares
+object keys bytewise ($(G,\id)\to\pass$, $\mathsf N^2\to\isnull$).
+In \path{timestamp.c} and \path{date.c}, \path{interval_finite}
+(line 2159), \path{timestamp_finite} (line 2151), and
+\path{date_finite} (\path{date.c}, line 524) are strict non-null
+Booleans ($G\to\pass$, $\mathsf N\to\isnull$);
+\path{interval_justify_*} (lines 2943--3065) preserve $G\to G$,
+$\mathsf N\to\mathsf N$; \path{date_pli}/\path{date_mii}
+(\path{date.c}, lines 569--593) and exact integer/float \sqle{+,-,*}
+preserve $G^2\to G$, $\mathsf N^2\to\mathsf N$ on defined inputs;
+\path{date_pl_interval}/\path{date_mi_interval} (\path{date.c},
+lines 1311--1345) require exact interval representation because
+\sqle{'2024-01-31' + '1 month'} $\neq$ \sqle{'2024-01-31' + '30 days'}
+($(G,\id)\to\id$, $\mathsf N^2\to\mathsf N$); and
+\path{extract_date}/\path{extract_timestamp}/\path{extract_timestamptz}
+(\path{date.c}, line 1131; \path{timestamp.c}, lines 5775--6060) return
+null on infinite inputs for oscillating fields such as \sqle{dow},
+satisfying $G\to\id$ on validated constant units. Finally,
+\sqle{inet} registers unconditional \sqle{btequalimage}, so
+\path{network_show} (\path{network.c}, line 1164), \sqle{host},
+\sqle{abbrev}, \sqle{family}, and \sqle{masklen} satisfy $G\to\id$,
+$\mathsf N\to\mathsf N$. Deterministic text equality checks raw bytes
+(\path{varlena.c}, lines 1739--1776), while nondeterministic collations
+keep grouping distinct from identity; \sqle{name} (\path{name.c},
+lines 135--229) shares \sqle{text}'s collation-conditional $\id=G$
+rule. Uncorrelated, non-volatile \sqle{EXPR\_SUBLINK}s are
+row-independent constants ($\allrel\to\id$), while uncorrelated
+\sqle{ANY}/\sqle{ALL\_SUBLINK}s fold \sqle{testexpr} via compiled
+\sqle{OR}/\sqle{AND} over \sqle{PARAM\_SUBLINK}. Neither case supplies
+evidence about physical compression, and the walker fails closed on
+unrecognized calls and wrappers.

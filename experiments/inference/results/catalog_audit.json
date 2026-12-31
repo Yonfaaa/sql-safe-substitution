@@ -1,0 +1,1042 @@
+{
+  "total_cases": 41,
+  "native_wrong_answers": [
+    "num_abs_scale_blocked",
+    "num_scale_eq_blocked",
+    "num_scale_cast_eq_blocked",
+    "num_arith_div_blocked",
+    "intv_date_plus_blocked",
+    "jb_pretty_eq_blocked"
+  ],
+  "full_wrong_answers": 0,
+  "full_approved": 31,
+  "single_approved": 26,
+  "uniform_approved": 23,
+  "cases": [
+    {
+      "id": "num_canon_scale_trunc",
+      "type": "numeric",
+      "coll": "",
+      "site": "window",
+      "pred": "scale(trunc(k)) = 0",
+      "modes": {
+        "off": {
+          "approved": false,
+          "ok": true
+        },
+        "full": {
+          "approved": true,
+          "ok": true
+        },
+        "single": {
+          "approved": true,
+          "ok": true
+        },
+        "uniform": {
+          "approved": true,
+          "ok": true
+        }
+      }
+    },
+    {
+      "id": "num_abs_scale_blocked",
+      "type": "numeric",
+      "coll": "",
+      "site": "window",
+      "pred": "scale(abs(k)) = 1",
+      "modes": {
+        "off": {
+          "approved": false,
+          "ok": false
+        },
+        "full": {
+          "approved": false,
+          "ok": true
+        },
+        "single": {
+          "approved": false,
+          "ok": true
+        },
+        "uniform": {
+          "approved": false,
+          "ok": true
+        }
+      }
+    },
+    {
+      "id": "num_canon_sign",
+      "type": "numeric",
+      "coll": "",
+      "site": "window",
+      "pred": "sign(k) = 1",
+      "modes": {
+        "off": {
+          "approved": false,
+          "ok": true
+        },
+        "full": {
+          "approved": true,
+          "ok": true
+        },
+        "single": {
+          "approved": true,
+          "ok": true
+        },
+        "uniform": {
+          "approved": true,
+          "ok": true
+        }
+      }
+    },
+    {
+      "id": "num_canon_trim_scale",
+      "type": "numeric",
+      "coll": "",
+      "site": "window",
+      "pred": "scale(trim_scale(k)) = 0",
+      "modes": {
+        "off": {
+          "approved": false,
+          "ok": true
+        },
+        "full": {
+          "approved": true,
+          "ok": true
+        },
+        "single": {
+          "approved": true,
+          "ok": true
+        },
+        "uniform": {
+          "approved": true,
+          "ok": true
+        }
+      }
+    },
+    {
+      "id": "num_bin_canon_round2",
+      "type": "numeric",
+      "coll": "",
+      "site": "window",
+      "pred": "scale(round(k, 2)) = 2",
+      "modes": {
+        "off": {
+          "approved": false,
+          "ok": true
+        },
+        "full": {
+          "approved": true,
+          "ok": true
+        },
+        "single": {
+          "approved": true,
+          "ok": true
+        },
+        "uniform": {
+          "approved": true,
+          "ok": true
+        }
+      }
+    },
+    {
+      "id": "num_minscale_eq",
+      "type": "numeric",
+      "coll": "",
+      "site": "window",
+      "pred": "min_scale(k) = 0",
+      "modes": {
+        "off": {
+          "approved": false,
+          "ok": true
+        },
+        "full": {
+          "approved": true,
+          "ok": true
+        },
+        "single": {
+          "approved": true,
+          "ok": true
+        },
+        "uniform": {
+          "approved": true,
+          "ok": true
+        }
+      }
+    },
+    {
+      "id": "num_scale_eq_blocked",
+      "type": "numeric",
+      "coll": "",
+      "site": "window",
+      "pred": "scale(k) = 1",
+      "modes": {
+        "off": {
+          "approved": false,
+          "ok": false
+        },
+        "full": {
+          "approved": false,
+          "ok": true
+        },
+        "single": {
+          "approved": false,
+          "ok": true
+        },
+        "uniform": {
+          "approved": false,
+          "ok": true
+        }
+      }
+    },
+    {
+      "id": "num_scale_cast_eq_blocked",
+      "type": "numeric",
+      "coll": "",
+      "site": "window",
+      "pred": "(scale(k)::numeric) = 1",
+      "modes": {
+        "off": {
+          "approved": false,
+          "ok": false
+        },
+        "full": {
+          "approved": false,
+          "ok": true
+        },
+        "single": {
+          "approved": false,
+          "ok": true
+        },
+        "uniform": {
+          "approved": false,
+          "ok": true
+        }
+      }
+    },
+    {
+      "id": "num_scale_cast_isnull",
+      "type": "numeric",
+      "coll": "",
+      "site": "window",
+      "pred": "(scale(k)::numeric) IS NULL",
+      "modes": {
+        "off": {
+          "approved": false,
+          "ok": true
+        },
+        "full": {
+          "approved": true,
+          "ok": true
+        },
+        "single": {
+          "approved": true,
+          "ok": true
+        },
+        "uniform": {
+          "approved": false,
+          "ok": true
+        }
+      }
+    },
+    {
+      "id": "num_arith_mul",
+      "type": "numeric",
+      "coll": "",
+      "site": "window",
+      "pred": "(k * 2.0) > 1",
+      "modes": {
+        "off": {
+          "approved": false,
+          "ok": true
+        },
+        "full": {
+          "approved": true,
+          "ok": true
+        },
+        "single": {
+          "approved": true,
+          "ok": true
+        },
+        "uniform": {
+          "approved": false,
+          "ok": true
+        }
+      }
+    },
+    {
+      "id": "num_arith_div_blocked",
+      "type": "numeric",
+      "coll": "",
+      "site": "window",
+      "pred": "(k / 3.0) = 0.33333333333333333333",
+      "modes": {
+        "off": {
+          "approved": false,
+          "ok": false
+        },
+        "full": {
+          "approved": false,
+          "ok": true
+        },
+        "single": {
+          "approved": false,
+          "ok": true
+        },
+        "uniform": {
+          "approved": false,
+          "ok": true
+        }
+      }
+    },
+    {
+      "id": "flt_canon_sign",
+      "type": "double precision",
+      "coll": "",
+      "site": "window",
+      "pred": "sign(k) = 0",
+      "modes": {
+        "off": {
+          "approved": false,
+          "ok": true
+        },
+        "full": {
+          "approved": true,
+          "ok": true
+        },
+        "single": {
+          "approved": true,
+          "ok": true
+        },
+        "uniform": {
+          "approved": true,
+          "ok": true
+        }
+      }
+    },
+    {
+      "id": "flt_abs_ceil",
+      "type": "double precision",
+      "coll": "",
+      "site": "window",
+      "pred": "ceil(k) = 0",
+      "modes": {
+        "off": {
+          "approved": false,
+          "ok": true
+        },
+        "full": {
+          "approved": true,
+          "ok": true
+        },
+        "single": {
+          "approved": true,
+          "ok": true
+        },
+        "uniform": {
+          "approved": false,
+          "ok": true
+        }
+      }
+    },
+    {
+      "id": "intv_isfinite_pos",
+      "type": "interval",
+      "coll": "",
+      "site": "window",
+      "pred": "isfinite(k)",
+      "modes": {
+        "off": {
+          "approved": false,
+          "ok": true
+        },
+        "full": {
+          "approved": true,
+          "ok": true
+        },
+        "single": {
+          "approved": true,
+          "ok": true
+        },
+        "uniform": {
+          "approved": true,
+          "ok": true
+        }
+      }
+    },
+    {
+      "id": "intv_isfinite_not",
+      "type": "interval",
+      "coll": "",
+      "site": "window",
+      "pred": "NOT isfinite(k)",
+      "modes": {
+        "off": {
+          "approved": false,
+          "ok": true
+        },
+        "full": {
+          "approved": true,
+          "ok": true
+        },
+        "single": {
+          "approved": false,
+          "ok": true
+        },
+        "uniform": {
+          "approved": true,
+          "ok": true
+        }
+      }
+    },
+    {
+      "id": "intv_isfinite_key",
+      "type": "interval",
+      "coll": "",
+      "site": "key",
+      "pred": "isfinite(k)",
+      "modes": {
+        "off": {
+          "approved": false,
+          "ok": true
+        },
+        "full": {
+          "approved": true,
+          "ok": true
+        },
+        "single": {
+          "approved": false,
+          "ok": true
+        },
+        "uniform": {
+          "approved": true,
+          "ok": true
+        }
+      }
+    },
+    {
+      "id": "intv_date_plus_blocked",
+      "type": "interval",
+      "coll": "",
+      "site": "window",
+      "pred": "(date '2024-01-31' + k) = timestamp '2024-02-29 00:00:00'",
+      "modes": {
+        "off": {
+          "approved": false,
+          "ok": false
+        },
+        "full": {
+          "approved": false,
+          "ok": true
+        },
+        "single": {
+          "approved": false,
+          "ok": true
+        },
+        "uniform": {
+          "approved": false,
+          "ok": true
+        }
+      }
+    },
+    {
+      "id": "intv_date_plus_isnull",
+      "type": "interval",
+      "coll": "",
+      "site": "window",
+      "pred": "(date '2024-01-31' + k) IS NULL",
+      "modes": {
+        "off": {
+          "approved": false,
+          "ok": true
+        },
+        "full": {
+          "approved": true,
+          "ok": true
+        },
+        "single": {
+          "approved": true,
+          "ok": true
+        },
+        "uniform": {
+          "approved": false,
+          "ok": true
+        }
+      }
+    },
+    {
+      "id": "date_minus_const_intv",
+      "type": "date",
+      "coll": "",
+      "site": "window",
+      "pred": "(k - interval '14 days') > timestamp '2024-01-20 00:00:00'",
+      "modes": {
+        "off": {
+          "approved": false,
+          "ok": true
+        },
+        "full": {
+          "approved": true,
+          "ok": true
+        },
+        "single": {
+          "approved": true,
+          "ok": true
+        },
+        "uniform": {
+          "approved": true,
+          "ok": true
+        }
+      }
+    },
+    {
+      "id": "ts_extract_year",
+      "type": "timestamp",
+      "coll": "",
+      "site": "window",
+      "pred": "extract(year FROM k) = 2024",
+      "modes": {
+        "off": {
+          "approved": false,
+          "ok": true
+        },
+        "full": {
+          "approved": true,
+          "ok": true
+        },
+        "single": {
+          "approved": true,
+          "ok": true
+        },
+        "uniform": {
+          "approved": true,
+          "ok": true
+        }
+      }
+    },
+    {
+      "id": "ts_extract_dow_isnull",
+      "type": "timestamp",
+      "coll": "",
+      "site": "window",
+      "pred": "extract(dow FROM k) IS NULL",
+      "modes": {
+        "off": {
+          "approved": false,
+          "ok": true
+        },
+        "full": {
+          "approved": true,
+          "ok": true
+        },
+        "single": {
+          "approved": true,
+          "ok": true
+        },
+        "uniform": {
+          "approved": true,
+          "ok": true
+        }
+      }
+    },
+    {
+      "id": "jb_typeof",
+      "type": "jsonb",
+      "coll": "",
+      "site": "window",
+      "pred": "jsonb_typeof(k) = 'number'",
+      "modes": {
+        "off": {
+          "approved": false,
+          "ok": true
+        },
+        "full": {
+          "approved": true,
+          "ok": true
+        },
+        "single": {
+          "approved": true,
+          "ok": true
+        },
+        "uniform": {
+          "approved": true,
+          "ok": true
+        }
+      }
+    },
+    {
+      "id": "jb_pretty_eq_blocked",
+      "type": "jsonb",
+      "coll": "",
+      "site": "window",
+      "pred": "jsonb_pretty(k) = '1.0'",
+      "modes": {
+        "off": {
+          "approved": false,
+          "ok": false
+        },
+        "full": {
+          "approved": false,
+          "ok": true
+        },
+        "single": {
+          "approved": false,
+          "ok": true
+        },
+        "uniform": {
+          "approved": false,
+          "ok": true
+        }
+      }
+    },
+    {
+      "id": "jb_pretty_isnull",
+      "type": "jsonb",
+      "coll": "",
+      "site": "window",
+      "pred": "jsonb_pretty(k) IS NULL",
+      "modes": {
+        "off": {
+          "approved": false,
+          "ok": true
+        },
+        "full": {
+          "approved": true,
+          "ok": true
+        },
+        "single": {
+          "approved": true,
+          "ok": true
+        },
+        "uniform": {
+          "approved": false,
+          "ok": true
+        }
+      }
+    },
+    {
+      "id": "jb_contains_pos",
+      "type": "jsonb",
+      "coll": "",
+      "site": "window",
+      "pred": "k @> '{\"a\":1}'::jsonb",
+      "modes": {
+        "off": {
+          "approved": false,
+          "ok": true
+        },
+        "full": {
+          "approved": true,
+          "ok": true
+        },
+        "single": {
+          "approved": true,
+          "ok": true
+        },
+        "uniform": {
+          "approved": true,
+          "ok": true
+        }
+      }
+    },
+    {
+      "id": "jb_contains_not",
+      "type": "jsonb",
+      "coll": "",
+      "site": "window",
+      "pred": "NOT (k @> '{\"a\":2}'::jsonb)",
+      "modes": {
+        "off": {
+          "approved": false,
+          "ok": true
+        },
+        "full": {
+          "approved": true,
+          "ok": true
+        },
+        "single": {
+          "approved": false,
+          "ok": true
+        },
+        "uniform": {
+          "approved": true,
+          "ok": true
+        }
+      }
+    },
+    {
+      "id": "jb_exists_pos",
+      "type": "jsonb",
+      "coll": "",
+      "site": "window",
+      "pred": "k ? 'a'",
+      "modes": {
+        "off": {
+          "approved": false,
+          "ok": true
+        },
+        "full": {
+          "approved": true,
+          "ok": true
+        },
+        "single": {
+          "approved": true,
+          "ok": true
+        },
+        "uniform": {
+          "approved": true,
+          "ok": true
+        }
+      }
+    },
+    {
+      "id": "jb_exists_not",
+      "type": "jsonb",
+      "coll": "",
+      "site": "window",
+      "pred": "NOT (k ? 'b')",
+      "modes": {
+        "off": {
+          "approved": false,
+          "ok": true
+        },
+        "full": {
+          "approved": true,
+          "ok": true
+        },
+        "single": {
+          "approved": false,
+          "ok": true
+        },
+        "uniform": {
+          "approved": true,
+          "ok": true
+        }
+      }
+    },
+    {
+      "id": "jb_exists_key",
+      "type": "jsonb",
+      "coll": "",
+      "site": "key",
+      "pred": "k ? 'a'",
+      "modes": {
+        "off": {
+          "approved": false,
+          "ok": true
+        },
+        "full": {
+          "approved": true,
+          "ok": true
+        },
+        "single": {
+          "approved": false,
+          "ok": true
+        },
+        "uniform": {
+          "approved": true,
+          "ok": true
+        }
+      }
+    },
+    {
+      "id": "icu_like_blocked",
+      "type": "text",
+      "coll": "obs_root",
+      "site": "window",
+      "pred": "k LIKE 'e%'",
+      "modes": {
+        "off": {
+          "approved": false,
+          "ok": true
+        },
+        "full": {
+          "approved": false,
+          "ok": true
+        },
+        "single": {
+          "approved": false,
+          "ok": true
+        },
+        "uniform": {
+          "approved": false,
+          "ok": true
+        }
+      }
+    },
+    {
+      "id": "icu_like_isunk",
+      "type": "text",
+      "coll": "obs_root",
+      "site": "window",
+      "pred": "(k LIKE 'e%') IS UNKNOWN",
+      "modes": {
+        "off": {
+          "approved": false,
+          "ok": true
+        },
+        "full": {
+          "approved": true,
+          "ok": true
+        },
+        "single": {
+          "approved": true,
+          "ok": true
+        },
+        "uniform": {
+          "approved": false,
+          "ok": true
+        }
+      }
+    },
+    {
+      "id": "icu_substr3_blocked",
+      "type": "text",
+      "coll": "obs_root",
+      "site": "window",
+      "pred": "substr(k, 1, 1) = 'e'",
+      "modes": {
+        "off": {
+          "approved": false,
+          "ok": true
+        },
+        "full": {
+          "approved": false,
+          "ok": true
+        },
+        "single": {
+          "approved": false,
+          "ok": true
+        },
+        "uniform": {
+          "approved": false,
+          "ok": true
+        }
+      }
+    },
+    {
+      "id": "icu_substr3_isnull",
+      "type": "text",
+      "coll": "obs_root",
+      "site": "window",
+      "pred": "substr(k, 1, 1) IS NULL",
+      "modes": {
+        "off": {
+          "approved": false,
+          "ok": true
+        },
+        "full": {
+          "approved": true,
+          "ok": true
+        },
+        "single": {
+          "approved": true,
+          "ok": true
+        },
+        "uniform": {
+          "approved": false,
+          "ok": true
+        }
+      }
+    },
+    {
+      "id": "icu_substr3_neglen_blocked",
+      "type": "text",
+      "coll": "obs_root",
+      "site": "window",
+      "pred": "substr(k, 1, -1) IS NULL",
+      "modes": {
+        "off": {
+          "approved": false,
+          "ok": true
+        },
+        "full": {
+          "approved": false,
+          "ok": true
+        },
+        "single": {
+          "approved": false,
+          "ok": true
+        },
+        "uniform": {
+          "approved": false,
+          "ok": true
+        }
+      }
+    },
+    {
+      "id": "icu_strpos_blocked",
+      "type": "text",
+      "coll": "obs_root",
+      "site": "window",
+      "pred": "strpos(k, 'e') > 0",
+      "modes": {
+        "off": {
+          "approved": false,
+          "ok": true
+        },
+        "full": {
+          "approved": false,
+          "ok": true
+        },
+        "single": {
+          "approved": false,
+          "ok": true
+        },
+        "uniform": {
+          "approved": false,
+          "ok": true
+        }
+      }
+    },
+    {
+      "id": "icu_strpos_isnull",
+      "type": "text",
+      "coll": "obs_root",
+      "site": "window",
+      "pred": "strpos(k, 'e') IS NULL",
+      "modes": {
+        "off": {
+          "approved": false,
+          "ok": true
+        },
+        "full": {
+          "approved": true,
+          "ok": true
+        },
+        "single": {
+          "approved": true,
+          "ok": true
+        },
+        "uniform": {
+          "approved": false,
+          "ok": true
+        }
+      }
+    },
+    {
+      "id": "c_like_pass",
+      "type": "text",
+      "coll": "C",
+      "site": "window",
+      "pred": "k LIKE 'a%'",
+      "modes": {
+        "off": {
+          "approved": false,
+          "ok": true
+        },
+        "full": {
+          "approved": true,
+          "ok": true
+        },
+        "single": {
+          "approved": true,
+          "ok": true
+        },
+        "uniform": {
+          "approved": true,
+          "ok": true
+        }
+      }
+    },
+    {
+      "id": "c_substr3_pass",
+      "type": "text",
+      "coll": "C",
+      "site": "window",
+      "pred": "substr(k, 1, 2) = 'ab'",
+      "modes": {
+        "off": {
+          "approved": false,
+          "ok": true
+        },
+        "full": {
+          "approved": true,
+          "ok": true
+        },
+        "single": {
+          "approved": true,
+          "ok": true
+        },
+        "uniform": {
+          "approved": true,
+          "ok": true
+        }
+      }
+    },
+    {
+      "id": "c_upper_pass",
+      "type": "text",
+      "coll": "C",
+      "site": "window",
+      "pred": "upper(k) = 'ABC'",
+      "modes": {
+        "off": {
+          "approved": false,
+          "ok": true
+        },
+        "full": {
+          "approved": true,
+          "ok": true
+        },
+        "single": {
+          "approved": true,
+          "ok": true
+        },
+        "uniform": {
+          "approved": true,
+          "ok": true
+        }
+      }
+    },
+    {
+      "id": "c_startswith_pass",
+      "type": "text",
+      "coll": "C",
+      "site": "window",
+      "pred": "starts_with(k, 'a')",
+      "modes": {
+        "off": {
+          "approved": false,
+          "ok": true
+        },
+        "full": {
+          "approved": true,
+          "ok": true
+        },
+        "single": {
+          "approved": true,
+          "ok": true
+        },
+        "uniform": {
+          "approved": true,
+          "ok": true
+        }
+      }
+    },
+    {
+      "id": "inet_text_cast",
+      "type": "inet",
+      "coll": "",
+      "site": "window",
+      "pred": "text(k) = '192.168.1.1/32'",
+      "modes": {
+        "off": {
+          "approved": false,
+          "ok": true
+        },
+        "full": {
+          "approved": true,
+          "ok": true
+        },
+        "single": {
+          "approved": true,
+          "ok": true
+        },
+        "uniform": {
+          "approved": true,
+          "ok": true
+        }
+      }
+    }
+  ]
+}

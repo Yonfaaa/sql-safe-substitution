@@ -1,0 +1,968 @@
+{
+  "mode": "off",
+  "version": "18.6",
+  "binary_sha256": "bf88160231710b6bf79011805f83421b596b49e8497160d27b403cb9a129f758",
+  "pgoptions": "-c congru.mode=off",
+  "locale": "C",
+  "encoding": "UTF8",
+  "sql_sha256": "a21064245b19f863bf63dee3944b9003ee06add3944666194d5e9e29fc6711f4",
+  "oracle_sha256": "9cbe09376bed35c53ffd3398cf87adc963e3fbe5389428a53a1771ff398695b7",
+  "cases": {
+    "19619-window": {
+      "source": "malis19619",
+      "kind": "report",
+      "allowed": [
+        [
+          "1.0|3"
+        ]
+      ],
+      "rows": [
+        "1.0|1"
+      ],
+      "valid": false,
+      "plan": {
+        "Node Type": "WindowAgg",
+        "Parallel Aware": false,
+        "Async Capable": false,
+        "Disabled": false,
+        "Window": "w1 AS (PARTITION BY nums.n)",
+        "Plans": [
+          {
+            "Node Type": "Sort",
+            "Parent Relationship": "Outer",
+            "Parallel Aware": false,
+            "Async Capable": false,
+            "Disabled": false,
+            "Sort Key": [
+              "nums.n"
+            ],
+            "Plans": [
+              {
+                "Node Type": "Seq Scan",
+                "Parent Relationship": "Outer",
+                "Parallel Aware": false,
+                "Async Capable": false,
+                "Relation Name": "nums",
+                "Alias": "nums",
+                "Disabled": false,
+                "Filter": "(scale(n) = 1)"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "19619-window-barrier": {
+      "source": "malis19619",
+      "kind": "control",
+      "allowed": [
+        [
+          "1.0|3"
+        ]
+      ],
+      "rows": [
+        "1.0|3"
+      ],
+      "valid": true,
+      "plan": {
+        "Node Type": "Subquery Scan",
+        "Parallel Aware": false,
+        "Async Capable": false,
+        "Alias": "s",
+        "Disabled": false,
+        "Filter": "(scale(s.n) = 1)",
+        "Plans": [
+          {
+            "Node Type": "WindowAgg",
+            "Parent Relationship": "Subquery",
+            "Parallel Aware": false,
+            "Async Capable": false,
+            "Disabled": false,
+            "Window": "w1 AS (PARTITION BY nums.n)",
+            "Plans": [
+              {
+                "Node Type": "Sort",
+                "Parent Relationship": "Outer",
+                "Parallel Aware": false,
+                "Async Capable": false,
+                "Disabled": false,
+                "Sort Key": [
+                  "nums.n"
+                ],
+                "Plans": [
+                  {
+                    "Node Type": "Seq Scan",
+                    "Parent Relationship": "Outer",
+                    "Parallel Aware": false,
+                    "Async Capable": false,
+                    "Relation Name": "nums",
+                    "Alias": "nums",
+                    "Disabled": false
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "19619-group": {
+      "source": "malis19619",
+      "kind": "report",
+      "allowed": [
+        [],
+        [
+          "3"
+        ]
+      ],
+      "rows": [
+        "1"
+      ],
+      "valid": false,
+      "plan": {
+        "Node Type": "Subquery Scan",
+        "Parallel Aware": false,
+        "Async Capable": false,
+        "Alias": "s",
+        "Disabled": false,
+        "Plans": [
+          {
+            "Node Type": "Aggregate",
+            "Strategy": "Hashed",
+            "Partial Mode": "Simple",
+            "Parent Relationship": "Subquery",
+            "Parallel Aware": false,
+            "Async Capable": false,
+            "Disabled": false,
+            "Group Key": [
+              "nums.n"
+            ],
+            "Plans": [
+              {
+                "Node Type": "Seq Scan",
+                "Parent Relationship": "Outer",
+                "Parallel Aware": false,
+                "Async Capable": false,
+                "Relation Name": "nums",
+                "Alias": "nums",
+                "Disabled": false,
+                "Filter": "(scale(n) = 1)"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "19619-group-barrier": {
+      "source": "malis19619",
+      "kind": "control",
+      "allowed": [
+        [],
+        [
+          "3"
+        ]
+      ],
+      "rows": [
+        "3"
+      ],
+      "valid": true,
+      "plan": {
+        "Node Type": "Subquery Scan",
+        "Parallel Aware": false,
+        "Async Capable": false,
+        "Alias": "s",
+        "Disabled": false,
+        "Filter": "(scale(s.n) = 1)",
+        "Plans": [
+          {
+            "Node Type": "Aggregate",
+            "Strategy": "Hashed",
+            "Partial Mode": "Simple",
+            "Parent Relationship": "Subquery",
+            "Parallel Aware": false,
+            "Async Capable": false,
+            "Disabled": false,
+            "Group Key": [
+              "nums.n"
+            ],
+            "Plans": [
+              {
+                "Node Type": "Seq Scan",
+                "Parent Relationship": "Outer",
+                "Parallel Aware": false,
+                "Async Capable": false,
+                "Relation Name": "nums",
+                "Alias": "nums",
+                "Disabled": false
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "19619-having": {
+      "source": "malis19619",
+      "kind": "report",
+      "allowed": [
+        [],
+        [
+          "1.0|3"
+        ]
+      ],
+      "rows": [
+        "1.0|1"
+      ],
+      "valid": false,
+      "plan": {
+        "Node Type": "Aggregate",
+        "Strategy": "Hashed",
+        "Partial Mode": "Simple",
+        "Parallel Aware": false,
+        "Async Capable": false,
+        "Disabled": false,
+        "Group Key": [
+          "n"
+        ],
+        "Plans": [
+          {
+            "Node Type": "Seq Scan",
+            "Parent Relationship": "Outer",
+            "Parallel Aware": false,
+            "Async Capable": false,
+            "Relation Name": "nums",
+            "Alias": "nums",
+            "Disabled": false,
+            "Filter": "(scale(n) = 1)"
+          }
+        ]
+      }
+    },
+    "19713-window": {
+      "source": "liu19713",
+      "kind": "report",
+      "allowed": [
+        [
+          "2"
+        ]
+      ],
+      "rows": [
+        "1"
+      ],
+      "valid": false,
+      "plan": {
+        "Node Type": "Subquery Scan",
+        "Parallel Aware": false,
+        "Async Capable": false,
+        "Alias": "s",
+        "Disabled": false,
+        "Plans": [
+          {
+            "Node Type": "WindowAgg",
+            "Parent Relationship": "Subquery",
+            "Parallel Aware": false,
+            "Async Capable": false,
+            "Disabled": false,
+            "Window": "w1 AS (PARTITION BY bugseer_postgres_00010_window_scale.x)",
+            "Plans": [
+              {
+                "Node Type": "Sort",
+                "Parent Relationship": "Outer",
+                "Parallel Aware": false,
+                "Async Capable": false,
+                "Disabled": false,
+                "Sort Key": [
+                  "bugseer_postgres_00010_window_scale.x"
+                ],
+                "Plans": [
+                  {
+                    "Node Type": "Seq Scan",
+                    "Parent Relationship": "Outer",
+                    "Parallel Aware": false,
+                    "Async Capable": false,
+                    "Relation Name": "bugseer_postgres_00010_window_scale",
+                    "Alias": "bugseer_postgres_00010_window_scale",
+                    "Disabled": false,
+                    "Filter": "(scale(x) = 1)"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "19713-window-barrier": {
+      "source": "liu19713",
+      "kind": "control",
+      "allowed": [
+        [
+          "2"
+        ]
+      ],
+      "rows": [
+        "2"
+      ],
+      "valid": true,
+      "plan": {
+        "Node Type": "Subquery Scan",
+        "Parallel Aware": false,
+        "Async Capable": false,
+        "Alias": "s",
+        "Disabled": false,
+        "Filter": "(scale(bugseer_postgres_00010_identity_numeric_window(s.x)) = 1)",
+        "Plans": [
+          {
+            "Node Type": "WindowAgg",
+            "Parent Relationship": "Subquery",
+            "Parallel Aware": false,
+            "Async Capable": false,
+            "Disabled": false,
+            "Window": "w1 AS (PARTITION BY bugseer_postgres_00010_window_scale.x)",
+            "Plans": [
+              {
+                "Node Type": "Sort",
+                "Parent Relationship": "Outer",
+                "Parallel Aware": false,
+                "Async Capable": false,
+                "Disabled": false,
+                "Sort Key": [
+                  "bugseer_postgres_00010_window_scale.x"
+                ],
+                "Plans": [
+                  {
+                    "Node Type": "Seq Scan",
+                    "Parent Relationship": "Outer",
+                    "Parallel Aware": false,
+                    "Async Capable": false,
+                    "Relation Name": "bugseer_postgres_00010_window_scale",
+                    "Alias": "bugseer_postgres_00010_window_scale",
+                    "Disabled": false
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "19649-integer": {
+      "source": "qin19649",
+      "kind": "report",
+      "allowed": [
+        [],
+        [
+          "1|2"
+        ]
+      ],
+      "rows": [
+        "1|1"
+      ],
+      "valid": false,
+      "plan": {
+        "Node Type": "Aggregate",
+        "Strategy": "Sorted",
+        "Partial Mode": "Simple",
+        "Parallel Aware": false,
+        "Async Capable": false,
+        "Disabled": false,
+        "Group Key": [
+          "t.j"
+        ],
+        "Plans": [
+          {
+            "Node Type": "Sort",
+            "Parent Relationship": "Outer",
+            "Parallel Aware": false,
+            "Async Capable": false,
+            "Disabled": false,
+            "Sort Key": [
+              "t.j"
+            ],
+            "Plans": [
+              {
+                "Node Type": "Seq Scan",
+                "Parent Relationship": "Outer",
+                "Parallel Aware": false,
+                "Async Capable": false,
+                "Relation Name": "t",
+                "Alias": "t",
+                "Disabled": false,
+                "Filter": "((j)::text = '1'::text)"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "19649-decimal": {
+      "source": "qin19649",
+      "kind": "report",
+      "allowed": [
+        [],
+        [
+          "1.0|2"
+        ]
+      ],
+      "rows": [
+        "1.0|1"
+      ],
+      "valid": false,
+      "plan": {
+        "Node Type": "Aggregate",
+        "Strategy": "Sorted",
+        "Partial Mode": "Simple",
+        "Parallel Aware": false,
+        "Async Capable": false,
+        "Disabled": false,
+        "Group Key": [
+          "t.j"
+        ],
+        "Plans": [
+          {
+            "Node Type": "Sort",
+            "Parent Relationship": "Outer",
+            "Parallel Aware": false,
+            "Async Capable": false,
+            "Disabled": false,
+            "Sort Key": [
+              "t.j"
+            ],
+            "Plans": [
+              {
+                "Node Type": "Seq Scan",
+                "Parent Relationship": "Outer",
+                "Parallel Aware": false,
+                "Async Capable": false,
+                "Relation Name": "t",
+                "Alias": "t",
+                "Disabled": false,
+                "Filter": "((j)::text = '1.0'::text)"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "19649-equal": {
+      "source": "qin19649",
+      "kind": "control",
+      "allowed": [
+        [
+          "1|2"
+        ],
+        [
+          "1.0|2"
+        ]
+      ],
+      "rows": [
+        "1|2"
+      ],
+      "valid": true,
+      "plan": {
+        "Node Type": "Aggregate",
+        "Strategy": "Sorted",
+        "Partial Mode": "Simple",
+        "Parallel Aware": false,
+        "Async Capable": false,
+        "Disabled": false,
+        "Plans": [
+          {
+            "Node Type": "Seq Scan",
+            "Parent Relationship": "Outer",
+            "Parallel Aware": false,
+            "Async Capable": false,
+            "Relation Name": "t",
+            "Alias": "t",
+            "Disabled": false,
+            "Filter": "(j = '1'::jsonb)"
+          }
+        ]
+      }
+    },
+    "fujii-first": {
+      "source": "fujii2026",
+      "kind": "report",
+      "allowed": [
+        []
+      ],
+      "rows": [
+        "2|1.00"
+      ],
+      "valid": false,
+      "plan": {
+        "Node Type": "Unique",
+        "Parallel Aware": false,
+        "Async Capable": false,
+        "Disabled": false,
+        "Plans": [
+          {
+            "Node Type": "Sort",
+            "Parent Relationship": "Outer",
+            "Parallel Aware": false,
+            "Async Capable": false,
+            "Disabled": false,
+            "Sort Key": [
+              "fujii_t.num",
+              "fujii_t.id"
+            ],
+            "Plans": [
+              {
+                "Node Type": "Seq Scan",
+                "Parent Relationship": "Outer",
+                "Parallel Aware": false,
+                "Async Capable": false,
+                "Relation Name": "fujii_t",
+                "Alias": "fujii_t",
+                "Disabled": false,
+                "Filter": "(scale(num) = 2)"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "44fb59fc-record-first": {
+      "source": "pgcommit",
+      "kind": "regression",
+      "allowed": [
+        []
+      ],
+      "rows": [],
+      "valid": true,
+      "plan": {
+        "Node Type": "Subquery Scan",
+        "Parallel Aware": false,
+        "Async Capable": false,
+        "Alias": "s",
+        "Disabled": false,
+        "Filter": "(s.a *= '(1.0)'::t_rec)",
+        "Plans": [
+          {
+            "Node Type": "Unique",
+            "Parent Relationship": "Subquery",
+            "Parallel Aware": false,
+            "Async Capable": false,
+            "Disabled": false,
+            "Plans": [
+              {
+                "Node Type": "Sort",
+                "Parent Relationship": "Outer",
+                "Parallel Aware": false,
+                "Async Capable": false,
+                "Disabled": false,
+                "Sort Key": [
+                  "pdt.a",
+                  "pdt.id"
+                ],
+                "Plans": [
+                  {
+                    "Node Type": "Seq Scan",
+                    "Parent Relationship": "Outer",
+                    "Parallel Aware": false,
+                    "Async Capable": false,
+                    "Relation Name": "pdt",
+                    "Alias": "pdt",
+                    "Disabled": false
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "44fb59fc-record-window": {
+      "source": "pgcommit",
+      "kind": "regression",
+      "allowed": [
+        [
+          "2|(1.0)|2"
+        ]
+      ],
+      "rows": [
+        "2|(1.0)|2"
+      ],
+      "valid": true,
+      "plan": {
+        "Node Type": "Subquery Scan",
+        "Parallel Aware": false,
+        "Async Capable": false,
+        "Alias": "s",
+        "Disabled": false,
+        "Filter": "(s.a *= '(1.0)'::t_rec)",
+        "Plans": [
+          {
+            "Node Type": "WindowAgg",
+            "Parent Relationship": "Subquery",
+            "Parallel Aware": false,
+            "Async Capable": false,
+            "Disabled": false,
+            "Window": "w1 AS (PARTITION BY pdt.a)",
+            "Plans": [
+              {
+                "Node Type": "Sort",
+                "Parent Relationship": "Outer",
+                "Parallel Aware": false,
+                "Async Capable": false,
+                "Disabled": false,
+                "Sort Key": [
+                  "pdt.a"
+                ],
+                "Plans": [
+                  {
+                    "Node Type": "Seq Scan",
+                    "Parent Relationship": "Outer",
+                    "Parallel Aware": false,
+                    "Async Capable": false,
+                    "Relation Name": "pdt",
+                    "Alias": "pdt",
+                    "Disabled": false
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "44fb59fc-record-positive": {
+      "source": "pgcommit",
+      "kind": "regression",
+      "allowed": [
+        [
+          "1|(1.00)"
+        ]
+      ],
+      "rows": [
+        "1|(1.00)"
+      ],
+      "valid": true,
+      "plan": {
+        "Node Type": "Limit",
+        "Parallel Aware": false,
+        "Async Capable": false,
+        "Disabled": false,
+        "Plans": [
+          {
+            "Node Type": "Sort",
+            "Parent Relationship": "Outer",
+            "Parallel Aware": false,
+            "Async Capable": false,
+            "Disabled": false,
+            "Sort Key": [
+              "pdt.id"
+            ],
+            "Plans": [
+              {
+                "Node Type": "Seq Scan",
+                "Parent Relationship": "Outer",
+                "Parallel Aware": false,
+                "Async Capable": false,
+                "Relation Name": "pdt",
+                "Alias": "pdt",
+                "Disabled": false,
+                "Filter": "(a = '(1.0)'::t_rec)"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "44fb59fc-text-first": {
+      "source": "pgcommit",
+      "kind": "regression",
+      "allowed": [
+        []
+      ],
+      "rows": [],
+      "valid": true,
+      "plan": {
+        "Node Type": "Subquery Scan",
+        "Parallel Aware": false,
+        "Async Capable": false,
+        "Alias": "s",
+        "Disabled": false,
+        "Filter": "(s.x = 'abc'::text COLLATE case_sensitive)",
+        "Plans": [
+          {
+            "Node Type": "Unique",
+            "Parent Relationship": "Subquery",
+            "Parallel Aware": false,
+            "Async Capable": false,
+            "Disabled": false,
+            "Plans": [
+              {
+                "Node Type": "Sort",
+                "Parent Relationship": "Outer",
+                "Parallel Aware": false,
+                "Async Capable": false,
+                "Disabled": false,
+                "Sort Key": [
+                  "pushdown_ci.x COLLATE case_insensitive",
+                  "pushdown_ci.id"
+                ],
+                "Plans": [
+                  {
+                    "Node Type": "Seq Scan",
+                    "Parent Relationship": "Outer",
+                    "Parallel Aware": false,
+                    "Async Capable": false,
+                    "Relation Name": "pushdown_ci",
+                    "Alias": "pushdown_ci",
+                    "Disabled": false
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "44fb59fc-text-window": {
+      "source": "pgcommit",
+      "kind": "regression",
+      "allowed": [
+        [
+          "2|abc|2"
+        ]
+      ],
+      "rows": [
+        "2|abc|2"
+      ],
+      "valid": true,
+      "plan": {
+        "Node Type": "Subquery Scan",
+        "Parallel Aware": false,
+        "Async Capable": false,
+        "Alias": "s",
+        "Disabled": false,
+        "Filter": "(s.x = 'abc'::text COLLATE case_sensitive)",
+        "Plans": [
+          {
+            "Node Type": "WindowAgg",
+            "Parent Relationship": "Subquery",
+            "Parallel Aware": false,
+            "Async Capable": false,
+            "Disabled": false,
+            "Window": "w1 AS (PARTITION BY pushdown_ci.x)",
+            "Plans": [
+              {
+                "Node Type": "Sort",
+                "Parent Relationship": "Outer",
+                "Parallel Aware": false,
+                "Async Capable": false,
+                "Disabled": false,
+                "Sort Key": [
+                  "pushdown_ci.x COLLATE case_insensitive"
+                ],
+                "Plans": [
+                  {
+                    "Node Type": "Seq Scan",
+                    "Parent Relationship": "Outer",
+                    "Parallel Aware": false,
+                    "Async Capable": false,
+                    "Relation Name": "pushdown_ci",
+                    "Alias": "pushdown_ci",
+                    "Disabled": false
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "44fb59fc-text-positive": {
+      "source": "pgcommit",
+      "kind": "regression",
+      "allowed": [
+        [
+          "1|ABC"
+        ]
+      ],
+      "rows": [
+        "1|ABC"
+      ],
+      "valid": true,
+      "plan": {
+        "Node Type": "Limit",
+        "Parallel Aware": false,
+        "Async Capable": false,
+        "Disabled": false,
+        "Plans": [
+          {
+            "Node Type": "Sort",
+            "Parent Relationship": "Outer",
+            "Parallel Aware": false,
+            "Async Capable": false,
+            "Disabled": false,
+            "Sort Key": [
+              "pushdown_ci.id"
+            ],
+            "Plans": [
+              {
+                "Node Type": "Seq Scan",
+                "Parent Relationship": "Outer",
+                "Parallel Aware": false,
+                "Async Capable": false,
+                "Relation Name": "pushdown_ci",
+                "Alias": "pushdown_ci",
+                "Disabled": false,
+                "Filter": "(x = 'abc'::text COLLATE case_insensitive)"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "44fb59fc-text-ascii": {
+      "source": "pgcommit",
+      "kind": "regression",
+      "allowed": [
+        [
+          "2|abc|2"
+        ]
+      ],
+      "rows": [
+        "2|abc|2"
+      ],
+      "valid": true,
+      "plan": {
+        "Node Type": "Subquery Scan",
+        "Parallel Aware": false,
+        "Async Capable": false,
+        "Alias": "s",
+        "Disabled": false,
+        "Filter": "(ascii(s.x) = 97)",
+        "Plans": [
+          {
+            "Node Type": "WindowAgg",
+            "Parent Relationship": "Subquery",
+            "Parallel Aware": false,
+            "Async Capable": false,
+            "Disabled": false,
+            "Window": "w1 AS (PARTITION BY pushdown_ci.x)",
+            "Plans": [
+              {
+                "Node Type": "Sort",
+                "Parent Relationship": "Outer",
+                "Parallel Aware": false,
+                "Async Capable": false,
+                "Disabled": false,
+                "Sort Key": [
+                  "pushdown_ci.x COLLATE case_insensitive"
+                ],
+                "Plans": [
+                  {
+                    "Node Type": "Seq Scan",
+                    "Parent Relationship": "Outer",
+                    "Parallel Aware": false,
+                    "Async Capable": false,
+                    "Relation Name": "pushdown_ci",
+                    "Alias": "pushdown_ci",
+                    "Disabled": false
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "264ddc9a-relabel": {
+      "source": "pgcase",
+      "kind": "regression",
+      "allowed": [
+        [
+          "1"
+        ]
+      ],
+      "rows": [
+        "1"
+      ],
+      "valid": true,
+      "plan": {
+        "Node Type": "Unique",
+        "Parallel Aware": false,
+        "Async Capable": false,
+        "Disabled": false,
+        "Plans": [
+          {
+            "Node Type": "Sort",
+            "Parent Relationship": "Outer",
+            "Parallel Aware": false,
+            "Async Capable": false,
+            "Disabled": false,
+            "Sort Key": [
+              "pdt.id"
+            ],
+            "Plans": [
+              {
+                "Node Type": "Seq Scan",
+                "Parent Relationship": "Outer",
+                "Parallel Aware": false,
+                "Async Capable": false,
+                "Relation Name": "pdt",
+                "Alias": "pdt",
+                "Disabled": false,
+                "Filter": "(CASE (id)::oid WHEN '1'::oid THEN 1 ELSE 0 END = 1)"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "264ddc9a-positive": {
+      "source": "pgcase",
+      "kind": "regression",
+      "allowed": [
+        [
+          "1"
+        ]
+      ],
+      "rows": [
+        "1"
+      ],
+      "valid": true,
+      "plan": {
+        "Node Type": "Unique",
+        "Parallel Aware": false,
+        "Async Capable": false,
+        "Disabled": false,
+        "Plans": [
+          {
+            "Node Type": "Sort",
+            "Parent Relationship": "Outer",
+            "Parallel Aware": false,
+            "Async Capable": false,
+            "Disabled": false,
+            "Sort Key": [
+              "pdt.id"
+            ],
+            "Plans": [
+              {
+                "Node Type": "Seq Scan",
+                "Parent Relationship": "Outer",
+                "Parallel Aware": false,
+                "Async Capable": false,
+                "Relation Name": "pdt",
+                "Alias": "pdt",
+                "Disabled": false,
+                "Filter": "(CASE id WHEN 1 THEN 1 ELSE 0 END = 1)"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "failures": [
+    "19619-window",
+    "19619-group",
+    "19619-having",
+    "19713-window",
+    "19649-integer",
+    "19649-decimal",
+    "fujii-first"
+  ]
+}

@@ -1,0 +1,393 @@
+\section{Compilation and Minimization}\label{sec:compose}
+
+Section~\ref{sec:reason} yields the coarsest safe equivalence $M_S$ on
+an operator's argument \emph{tuples}, whereas a fast checker walks an
+AST one child argument at a time. Projecting $M_S$ directly onto
+coordinates is unsound: for SQL \sqle{AND} under $\pass$, $(\T,\F)$ and
+$(\F,\T)$ sit in one block of $M_{\pass}$, yet independent swaps produce
+$(\T,\T)$ and flip the result to $\T$. We instead factor $M_S$ into
+independent per-argument demands, compile them offline into a static
+table for linear-time propagation, and minimize the reachable
+observation classes.
+
+\subsection{Per-Argument Demand Factorization}
+
+Two values $a$ and $b$ are interchangeable in argument $i$ if swapping
+$a$ for $b$ stays inside $M$ regardless of what values appear in the
+other arguments. Writing $u[i:=a]$ for replacing coordinate $i$ of $u$
+by $a$, define the contextual equivalence $D_i$ on coordinate $i$ of a
+nonempty Cartesian product by
+\begin{equation}
+ a\,D_i\,b
+ \quad\Longleftrightarrow\quad
+ \forall u\quad u[i:=a]\,M\,u[i:=b].
+ \label{eq:slices}
+\end{equation}
+
+\begin{theorem}[Independent demands]\label{thm:slices}
+For any equivalence $M$ on a nonempty finite-arity Cartesian product
+$\prod_{i=1}^k X_i$, $\prod_i D_i$ is the greatest Cartesian product of
+equivalences contained in $M$.
+\end{theorem}
+\begin{proof}
+Each $D_i$ is an intersection of equivalences. Changing related tuples
+one coordinate at a time stays inside $M$ by~\eqref{eq:slices}, giving
+$\prod_i D_i\subseteq M$ by transitivity. Conversely, in any product
+inside $M$, holding all other coordinates fixed is valid by
+reflexivity, so every factor refines $D_i$.
+\end{proof}
+
+For SQL \sqle{AND} under $\pass$, swapping $\F$ and $\U$ in one argument
+stays non-$\T$ across all sibling values, while swapping $\T$ and $\U$
+breaks when the sibling is $\T$, yielding $(\pass,\pass)$. Under
+$\isnull$, sibling $\T$ separates $\U$ from $\F$ and $\T$, while
+sibling $\U$ separates $\F$ from $\T$, tightening the factors to
+$(\id,\id)$. On our
+compiled four-marker scalar domains ($n\le 16$) and Boolean truth tables
+($n\le 27$), evaluating~\eqref{eq:slices} takes microseconds offline.
+
+\subsection{Table-Driven Demand Propagation}
+
+\begin{algorithm}[t]
+\caption{Offline compilation and linear-time expression check.}
+\label{alg:check}
+\small
+\begin{algorithmic}[1]
+\Procedure{Compile}{$f,\Sigma_f,S$} \Comment{offline}
+  \State $M \gets$ exact demand from $\Sigma_f$ for $S$ \Comment{Section~\ref{sec:reason}}
+  \State $T[f,S] \gets$ factors $(D_1,\ldots,D_k)$ of $M$ via~\eqref{eq:slices}
+  \State \Return $T[f,S]$
+\EndProcedure
+\vspace{3pt}
+\Procedure{Check}{$e,S,R$} \Comment{online, $O(|e|)$}
+  \IfThen{$e$ is a constant}{\Return true}
+  \IfThen{$e$ is column $v$}{\Return $R$ guarantees $S$ on $v$}
+  \State resolve $e = f(e_1,\ldots,e_k)$ and comparison context
+  \IfThen{unresolved or $T[f,S]$ is absent}{\Return false}
+  \State $(D_1,\ldots,D_k) \gets T[f,S]$
+  \State \Return $\bigwedge_{i=1}^{k} \Call{Check}{e_i,D_i,R}$
+\EndProcedure
+\end{algorithmic}
+\end{algorithm}
+
+% Figure 4: Reachability-aware observation minimization (Theorem 4.3)
+\begin{figure*}[t]
+\centering
+\begin{tikzpicture}[x=1cm, y=1cm, font=\scriptsize,
+  cell/.style={rounded corners=1pt, minimum height=0.50cm, inner sep=0pt, font=\scriptsize, text=black!90, line width=0.5pt},
+  merged/.style={cell, fill=teal!14, draw=teal!70!black},
+  newly/.style={cell, fill=orange!16, draw=orange!80!black},
+  stable/.style={cell, fill=black!5, draw=black!48},
+  unreach/.style={cell, fill=white, draw=black!45, densely dashed, text=black!65},
+  rarr/.style={->, >={Stealth[length=3.4pt, width=2.6pt]}, black!70, line width=0.52pt}
+]
+
+% =========================================================================
+% PANEL (a): Scalar reachability (2 -> 4 classes)
+% =========================================================================
+\node[anchor=west, font=\footnotesize\bfseries, text=black!90] at (0.00, 5.95)
+  {(a) Scalar reachability};
+\node[anchor=east, font=\scriptsize\bfseries, text=teal!80!black] at (9.45, 5.95)
+  {$2 \to 4$ classes};
+\draw[black!28, line width=0.45pt] (0.00, 5.74) -- (9.45, 5.74);
+
+\node[anchor=west, font=\scriptsize\bfseries, text=black!85] at (0.00, 5.20) {Stages 0--1};
+\node[anchor=west, font=\scriptsize\bfseries, text=black!85] at (0.00, 3.92) {Stages 2--3};
+
+% Stages 0-1 row
+\node[unreach, minimum width=0.76cm] at (2.10, 5.20) {$\id$};
+\node[merged,  minimum width=1.76cm] at (3.54, 5.20) {$G,\ \mathsf{N}$};
+\node[stable,  minimum width=0.72cm] at (4.96, 5.20) {$\allrel$};
+
+% Arrows
+\draw[rarr, densely dashed] (2.10, 4.95) -- (2.10, 4.17);
+\draw[rarr] (3.54, 4.95) -- (3.54, 4.76) -- (3.04, 4.38) -- (3.04, 4.17);
+\draw[rarr] (3.54, 4.95) -- (3.54, 4.76) -- (4.04, 4.38) -- (4.04, 4.17);
+\draw[rarr] (4.96, 4.95) -- (4.96, 4.17);
+
+% Stages 2-3 row
+\node[newly,  minimum width=0.76cm] at (2.10, 3.92) {$\id$};
+\node[stable, minimum width=0.76cm] at (3.04, 3.92) {$G$};
+\node[newly,  minimum width=0.76cm] at (4.04, 3.92) {$\mathsf{N}$};
+\node[stable, minimum width=0.72cm] at (4.96, 3.92) {$\allrel$};
+
+% Witness note for scale
+\node[anchor=west, font=\scriptsize\bfseries, text=black!85] at (6.32, 5.28)
+  {Input demand for \sqle{scale}};
+\node[anchor=west, font=\scriptsize, text=black!85] at (6.32, 4.68)
+  {$T[\sqle{scale},\,G] = \id$};
+\node[anchor=west, font=\scriptsize, text=black!85] at (6.32, 4.10)
+  {$T[\sqle{scale},\,\mathsf{N}] = G$};
+
+% =========================================================================
+% PANEL (b): Boolean refinement at Stage 3 (3 -> 5 classes)
+% =========================================================================
+\node[anchor=west, font=\footnotesize\bfseries, text=black!90] at (0.00, 3.16)
+  {(b) Boolean refinement at Stage 3};
+\node[anchor=east, font=\scriptsize\bfseries, text=teal!80!black] at (9.45, 3.16)
+  {$3 \to 5$ classes};
+\draw[black!28, line width=0.45pt] (0.00, 2.95) -- (9.45, 2.95);
+
+\node[anchor=west, font=\scriptsize\bfseries, text=black!85] at (0.00, 2.48) {Stages 0--2};
+\node[anchor=west, font=\scriptsize\bfseries, text=black!85] at (0.00, 1.42) {Round 1};
+\node[anchor=west, font=\scriptsize\bfseries, text=black!85] at (0.00, 0.36) {Round 2};
+
+% Stages 0-2 row
+\node[merged, minimum width=2.40cm] at (2.92, 2.48) {$\pass,\ \isfalse,\ \id$};
+\node[stable, minimum width=0.72cm] at (4.64, 2.48) {$\isnull$};
+\node[stable, minimum width=0.68cm] at (5.50, 2.48) {$\allrel$};
+
+% Round 1 row
+\node[newly,  minimum width=0.72cm] at (2.08, 1.42) {$\pass$};
+\node[merged, minimum width=1.56cm] at (3.34, 1.42) {$\isfalse,\ \id$};
+\node[stable, minimum width=0.72cm] at (4.64, 1.42) {$\isnull$};
+\node[stable, minimum width=0.68cm] at (5.50, 1.42) {$\allrel$};
+
+% Round 2 row
+\node[stable, minimum width=0.72cm] at (2.08, 0.36) {$\pass$};
+\node[newly,  minimum width=0.72cm] at (2.92, 0.36) {$\isfalse$};
+\node[stable, minimum width=0.72cm] at (3.76, 0.36) {$\id$};
+\node[stable, minimum width=0.72cm] at (4.64, 0.36) {$\isnull$};
+\node[stable, minimum width=0.68cm] at (5.50, 0.36) {$\allrel$};
+
+% Arrows: Stages 0-2 -> Round 1
+\draw[rarr] (2.92, 2.23) -- (2.92, 2.10) -- (2.08, 1.80) -- (2.08, 1.67);
+\draw[rarr] (2.92, 2.23) -- (2.92, 2.10) -- (3.34, 1.80) -- (3.34, 1.67);
+\draw[rarr] (4.64, 2.23) -- (4.64, 1.67);
+\draw[rarr] (5.50, 2.23) -- (5.50, 1.67);
+
+% Arrows: Round 1 -> Round 2
+\draw[rarr] (2.08, 1.17) -- (2.08, 0.61);
+\draw[rarr] (3.34, 1.17) -- (3.34, 1.04) -- (2.92, 0.74) -- (2.92, 0.61);
+\draw[rarr] (3.34, 1.17) -- (3.34, 1.04) -- (3.76, 0.74) -- (3.76, 0.61);
+\draw[rarr] (4.64, 1.17) -- (4.64, 0.61);
+\draw[rarr] (5.50, 1.17) -- (5.50, 0.61);
+
+% Witness note for Stage 3
+\node[anchor=west, font=\scriptsize\bfseries, text=black!85] at (6.32, 2.64)
+  {One-sided predicate $f$};
+\node[anchor=west, font=\scriptsize, text=black!75] at (6.32, 2.28)
+  {$f$ has $G \to \pass$ only};
+\node[anchor=west, font=\scriptsize, text=black!85] at (6.32, 1.62)
+  {$T[f,\pass] = G$};
+\node[anchor=west, font=\scriptsize, text=black!85] at (6.32, 1.24)
+  {$T[f,\isfalse] = T[f,\id] = \id$};
+\node[anchor=west, font=\scriptsize, text=black!85] at (6.32, 0.56)
+  {$T[\sqle{NOT},\isfalse] = \pass$};
+\node[anchor=west, font=\scriptsize, text=black!85] at (6.32, 0.18)
+  {$T[\sqle{NOT},\id] = \id$};
+
+% =========================================================================
+% VERTICAL DIVIDER
+% =========================================================================
+\draw[black!22, line width=0.45pt] (9.75, 0.06) -- (9.75, 6.08);
+
+% =========================================================================
+% PANEL (c): PostgreSQL types at Stage 2 (29 families)
+% =========================================================================
+\node[anchor=west, font=\footnotesize\bfseries, text=black!90] at (10.05, 5.95)
+  {(c) PostgreSQL types at Stage 2};
+\node[anchor=east, font=\scriptsize\bfseries, text=black!70] at (17.60, 5.95)
+  {29 families};
+\draw[black!28, line width=0.45pt] (10.05, 5.74) -- (17.60, 5.74);
+
+\node[anchor=west, font=\scriptsize\bfseries, text=black!85] at (10.05, 5.38) {Type};
+\node[font=\scriptsize\bfseries, text=black!85] at (14.95, 5.38) {Demand classes};
+\node[font=\scriptsize\bfseries, text=black!85] at (17.28, 5.38) {Count};
+\draw[black!22, line width=0.45pt] (10.05, 5.18) -- (17.60, 5.18);
+
+% Row 1: numeric, ICU text
+\node[anchor=west, text=black!88] at (10.05, 4.66) {\sqle{numeric}, ICU \sqle{text}};
+\node[stable, minimum width=0.80cm] at (13.58, 4.66) {$\id$};
+\node[stable, minimum width=0.80cm] at (14.49, 4.66) {$G$};
+\node[stable, minimum width=0.80cm] at (15.40, 4.66) {$\mathsf{N}$};
+\node[stable, minimum width=0.80cm] at (16.31, 4.66) {$\allrel$};
+\node[font=\scriptsize\bfseries, text=black!88] at (17.28, 4.66) {4};
+\draw[black!14, line width=0.35pt] (10.05, 4.24) -- (17.60, 4.24);
+
+% Row 2: jsonb, interval
+\node[anchor=west, text=black!88] at (10.05, 3.82) {\sqle{jsonb}, \sqle{interval}};
+\node[stable, minimum width=0.80cm] at (13.58, 3.82) {$\id$};
+\node[merged, minimum width=1.71cm] at (14.945, 3.82) {$G,\ \mathsf{N}$};
+\node[stable, minimum width=0.80cm] at (16.31, 3.82) {$\allrel$};
+\node[font=\scriptsize\bfseries, text=black!88] at (17.28, 3.82) {3};
+\draw[black!14, line width=0.35pt] (10.05, 3.40) -- (17.60, 3.40);
+
+% Row 3: int4, int8, float8, date, timestamp
+\node[anchor=west, text=black!88] at (10.05, 3.04) {\sqle{int4}, \sqle{int8}, \sqle{float8},};
+\node[anchor=west, text=black!88] at (10.05, 2.74) {\sqle{date}, \sqle{timestamp}};
+\node[stable, minimum width=0.80cm] at (14.49, 2.90) {$G$};
+\node[stable, minimum width=0.80cm] at (15.40, 2.90) {$\mathsf{N}$};
+\node[stable, minimum width=0.80cm] at (16.31, 2.90) {$\allrel$};
+\node[font=\scriptsize\bfseries, text=black!88] at (17.28, 2.90) {3};
+\draw[black!14, line width=0.35pt] (10.05, 2.40) -- (17.60, 2.40);
+
+% Row 4: inet
+\node[anchor=west, text=black!88] at (10.05, 1.98) {\sqle{inet}};
+\node[merged, minimum width=1.71cm] at (14.945, 1.98) {$G,\ \mathsf{N}$};
+\node[stable, minimum width=0.80cm] at (16.31, 1.98) {$\allrel$};
+\node[font=\scriptsize\bfseries, text=black!88] at (17.28, 1.98) {2};
+\draw[black!14, line width=0.35pt] (10.05, 1.56) -- (17.60, 1.56);
+
+% Row 5: bool
+\node[anchor=west, text=black!88] at (10.05, 1.14) {\sqle{bool}};
+\node[merged, minimum width=1.71cm] at (14.035, 1.14) {$\pass,\ \isfalse,\ \id$};
+\node[stable, minimum width=0.80cm] at (15.40, 1.14) {$\isnull$};
+\node[stable, minimum width=0.80cm] at (16.31, 1.14) {$\allrel$};
+\node[font=\scriptsize\bfseries, text=black!88] at (17.28, 1.14) {3};
+\draw[black!22, line width=0.45pt] (10.05, 0.72) -- (17.60, 0.72);
+
+% Legend (explains all four cell styles cleanly)
+\node[merged,  minimum width=0.34cm, minimum height=0.26cm, anchor=west] at (10.05, 0.36) {};
+\node[anchor=west, font=\tiny, text=black!80] at (10.45, 0.36) {Merged};
+\node[newly,   minimum width=0.34cm, minimum height=0.26cm, anchor=west] at (11.72, 0.36) {};
+\node[anchor=west, font=\tiny, text=black!80] at (12.12, 0.36) {Split / active};
+\node[stable,  minimum width=0.34cm, minimum height=0.26cm, anchor=west] at (13.94, 0.36) {};
+\node[anchor=west, font=\tiny, text=black!80] at (14.34, 0.36) {Singleton};
+\node[unreach, minimum width=0.34cm, minimum height=0.26cm, anchor=west] at (15.86, 0.36) {};
+\node[anchor=west, font=\tiny, text=black!80] at (16.26, 0.36) {Unreachable};
+
+\end{tikzpicture}
+\caption{Minimizing reachable demands. Each solid box denotes one class. (a)~At Stage~2, \sqle{scale} makes $\id$ reachable and separates $G$ from $\mathsf{N}$. (b)~In the offline Stage~3 extension, $f$ separates $\pass$ first, then \sqle{NOT} separates $\isfalse$ from $\id$. (c)~The deployed catalog yields two to four classes per type.}
+\Description{A full-width three-panel diagram. Panel (a) shows scalar demands evolving from two classes ({G, N} and nabla, with unreachable dashed Delta) in Stages 0-1 to four singleton classes in Stages 2-3 via scale. Panel (b) shows Boolean demands refining over two rounds at Stage 3 from three classes to five via a one-sided predicate f and NOT. Panel (c) shows an aligned grid of Stage 2 demand classes across eleven PostgreSQL types with a legend for merged, split/active, singleton, and unreachable cells.}
+\label{fig:minimization}
+\end{figure*}
+
+Algorithm~\ref{alg:check} separates offline compilation from online
+planning: \textsc{Compile} precomputes $T[f,S]$ via
+Section~\ref{sec:reason} and~\eqref{eq:slices}, and \textsc{Check} walks
+an AST top-down, failing closed on missing entries.
+
+\begin{theorem}[Composition]\label{thm:compose}
+Given valid facts and sound leaf tests, acceptance implies
+\eqref{eq:obs}. With $O(1)$ leaf checks, bounded arity, and precomputed
+tables, \textsc{Check} runs in $O(|e|)$ time.
+\end{theorem}
+\begin{proof}
+Soundness and $O(|e|)$ time follow by structural induction using
+$\prod_i D_i\subseteq M_S$.
+\end{proof}
+
+\lead{Precision limits of top-down factoring}
+Section~\ref{sec:reason} gives \emph{exact operator-level entailment}
+for one call's tuple contract $M_S$, whereas Theorem~\ref{thm:compose}
+gives \emph{sound compositional expression checking} across full ASTs.
+By Theorem~\ref{thm:slices}, $T[f,S]$ yields the coarsest per-argument
+demands safe for arbitrary sibling subtrees, leaving out two
+cross-branch cases for $O(|e|)$ runtime. First, with a non-product $M_S$
+and a constant sibling, factoring can be conservative: in
+\sqle{FALSE AND p} under $\pass$ with \sqle{p} supplying $\allrel$,
+$\ob{A_{\T}}{\sqle{AND}}{\pass}$ proves $\pass$ holds,
+yet~\eqref{eq:slices} asks $\pass$ on \sqle{p} to cover sibling $\T$
+unless constant folding runs first. Second, shared columns across
+siblings are checked independently: in \sqle{p AND NOT p} under $\pass$,
+the branches ask $\pass$ and $\isfalse$ (intersecting to $\id$) even
+though the predicate never passes. Because exact filter preservation
+with repeated Boolean variables is already $\coNP$-complete (by 3-CNF
+encoding), top-down factoring is an intentional linear-time trade-off.
+
+\subsection{Minimal Observation Classes}\label{sec:minimize}
+
+Algorithm~\ref{alg:check} checks expressions over Table~\ref{tab:notation}'s
+seven symbols, returning to our second core question: how many equality
+levels does a given catalog actually need (two as in
+CockroachDB~\cite{crdb}, four, or all seven)? The minimal observation
+count is a computable property of $T$ and the rewrite roots. Any demand
+in $\mathcal O=\{\id,G,\mathsf N,\pass,\isfalse,\isnull,\allrel\}$
+unreachable from those roots can be dropped, and any two reachable
+demands yielding identical accept/reject decisions can be merged.
+
+Although \textsc{Check} walks multi-arity expression trees rather than
+strings, independent factoring and unconditionally accepted constants
+reduce expression-level demand equivalence to finite-state equivalence
+over the reachable demands, which standard partition
+refinement~\cite{moore1956experiments,paige1987refinement} then quotients.
+
+Formally, fix finite typed demand sets $\mathcal O_\tau$ per type
+(coarse scalar/Boolean sorts or concrete SQL types), compiled tables
+$T[f,S]=(D_1,\ldots,D_k)$, and root rewrite obligations
+$\mathcal R\subseteq\mathcal O$ (such as Table~\ref{tab:plans}'s
+Boolean $\pass$, Boolean $\id$, and scalar $G$, or $\mathcal R=\mathcal
+O$ for arbitrary roots). Also fix leaf acceptance profiles
+$L(\ell,S)\in\{\T,\F\}$ over column kinds $\ell$: constants,
+image-preserving (\sqle{equalimage}) keys ($\id=G$),
+non-\sqle{equalimage} keys ($\id\subset G$), Boolean keys, and
+non-key columns supplying $\allrel$. Let
+$\mathcal O_{\mathcal R}\subseteq\mathcal O$ be the demands reachable
+from $\mathcal R$ via $T$. Specializing
+bisimulation~\cite{rutten2000coalgebra} to $\mathcal O_{\mathcal R}$, an
+equivalence $\sim$ on each typed slice of $\mathcal O_{\mathcal R}$ is a
+\emph{demand bisimulation} if $S_1\sim S_2$ implies
+(i)~$L(\ell,S_1)=L(\ell,S_2)$ for all $\ell$, and (ii)~for every $f$
+returning $\tau$, $T[f,S_1]$ is defined iff $T[f,S_2]$ is defined with
+$D_i(f,S_1)\sim D_i(f,S_2)$ for every coordinate $i$.
+
+\begin{theorem}[Observation minimization]\label{thm:min}
+Let $\approx$ be the greatest demand bisimulation on the reachable
+demands $\mathcal O_{\mathcal R}$. Then $S_1\approx S_2$ iff
+$\textsc{Check}(e,S_1,R)=\textsc{Check}(e,S_2,R)$ for every well-typed
+expression $e$ and leaf assignment $R$ in the catalog. Computing
+$\mathcal O_{\mathcal R}$ and $\approx$ takes polynomial time by
+reachability traversal and partition refinement, giving the
+unique minimal quotient $\mathcal O_{\mathcal R}/{\approx}$ that
+preserves all rewrite decisions from $\mathcal R$.
+\end{theorem}
+\begin{proof}
+Reachability from $\mathcal R$ collects exactly the demands visited
+during calls rooted in $\mathcal R$, and $\mathcal O_{\mathcal R}$ is
+closed under $T$. Initializing partitions of each typed slice by leaf
+vectors $(L(\ell,S))_\ell$ and refining blocks whose members map some
+$f$ to inequivalent child tuples terminates in at most
+$|\mathcal O_{\mathcal R}|$ rounds. Structural induction proves
+sufficiency. Conversely, any pair split at round $r$ admits a
+distinguishing expression of height at most $r$: a leaf at $r=0$, or
+$f(e_1,\ldots,e_k)$ placing a shorter witness at the distinguishing
+coordinate and constants elsewhere.
+\end{proof}
+
+\lead{Catalog thresholds and concrete SQL types}
+Applying Theorem~\ref{thm:min} under Table~\ref{tab:plans}'s roots
+($\mathcal R=\{\text{bool}:\pass,\;\text{bool}:\id,\;\text{scalar}:G\}$)
+identifies two discrete transitions across four cumulative stages
+(grouping identical Stages~0--1 in Figure~\ref{fig:minimization}).
+Stage~0 covers comparisons, \sqle{IS NULL}, \sqle{NULLIF}, scalar
+\sqle{COALESCE}/\sqle{CASE}, compositional \sqle{IN}/\sqle{ANY}, and
+Boolean connectives; Stage~1 adds $G$-preserving and canonicalizing
+operations (such as \sqle{abs}, rounding, exact arithmetic, and
+\sqle{isfinite}). Because every Stages~0--1 call preserves $G$, scalar
+$\id$ is unreachable and $G$ merges with $\mathsf N$, leaving two scalar
+classes ($\{G,\mathsf N\}$, $\{\allrel\}$) and three Boolean classes
+($\{\pass,\isfalse,\id\}$, $\{\isnull\}$, $\{\allrel\}$). Arbitrary
+roots $\mathcal R=\mathcal O$ add only the unreachable class $\{\id\}$.
+
+The first jump occurs in Stage~2, when representation-sensitive
+built-ins---such as \sqle{scale} ($G\to\mathsf N$),
+\sqle{length}/\sqle{substr} ($\mathsf N^k\to\mathsf N$), \sqle{LIKE},
+\sqle{jsonb\_pretty}, \sqle{date$\pm$interval}, and widening
+casts---complete our 29 supported operator families: scalar $\id$
+becomes reachable and $\mathsf N$ splits from $G$, lifting uniform
+scalar classes from two to four while Boolean classes stay at three.
+By contrast, Boolean classes stay collapsed at three across all 29
+families because every strict non-null-returning predicate
+($\mathsf N^k\to\isnull$) and two-valued null test equates $\pass$,
+$\isfalse$, and $\id$ on finer truth facts. Stage~3 marks the exact
+boundary of this collapse: admitting a one-sided $G\to\pass$ contract
+without $\mathsf N\to\isnull$---as arises for a partially certified or
+nullable UDF, since SQL \sqle{STRICT} metadata does not preclude null
+returns on non-null inputs---separates $\pass$ from $\{\isfalse,\id\}$
+in round~1 and, via \sqle{NOT}, separates $\isfalse$ from $\id$ in
+round~2, requiring all five Boolean classes.
+
+Refining $\mathcal O_\tau$ to concrete PostgreSQL types shows how
+cross-type composition propagates these splits. Both ICU \sqle{text}
+(via endomorphisms such as \sqle{substr} and \sqle{btrim}) and
+\sqle{numeric} (via \sqle{scale(k)::numeric}, which lifts \sqle{int4}'s
+$G$-vs.-$\mathsf N$ split back into \sqle{numeric}) reach all four
+scalar classes in our prototype. Meanwhile, \sqle{jsonb} (via
+\sqle{jsonb\_pretty} and \sqle{jsonb\_exists}) and \sqle{interval} (via
+\sqle{date$\pm$interval}) require three classes
+($\{\id\},\{G,\mathsf N\},\{\allrel\}$), as do \sqle{int4},
+\sqle{int8}, \sqle{float8}, \sqle{date}, and \sqle{timestamp}
+($\{G\},\{\mathsf N\},\{\allrel\}$), while \sqle{inet} stays at two.
+Across all 29 deployed families and 11 concrete types, \sqle{bool}
+remains at three classes.

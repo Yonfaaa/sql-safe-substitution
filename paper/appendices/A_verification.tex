@@ -1,0 +1,96 @@
+\section{Distributive Contracts and Exhaustive Verification}\label{app:fpt}\label{app:compiler}
+
+All theorems and propositions stated in Sections~2--4 of the main paper
+are proved inline. This appendix first establishes the deferred
+distributive-sublattice sufficient condition for three-test contracts
+referenced in Section~3.3, and then documents the exhaustive
+finite-model checks and compiled-table audits under
+\path{experiments/inference/solver} that independently verify the
+inference complexity boundary, local-closure stalls, emitted C transfer
+tables, and exactness of local inference across the 29 operator
+families supported by our PostgreSQL~18.6 prototype.
+
+\lead{Exactness on distributive three-test contracts}
+For three-test contracts on $\Bool$, downward-closed merge-meet-join
+intersects before joining while two-valued cuts join before
+intersecting; when $\{A_{\T},A_{\F},A_{\U}\}$ generates a distributive
+sublattice (ruling out diamonds like $M_3$), both bounds coincide.
+
+\begin{proposition}[Distributive sublattice]\label{prop:distributive}
+Let $Y=\Bool$ and $A_j=\bigvee\{A_i\mid B_i\in\{\id,B_j\}\}$ for
+$j\in\{\T,\F,\U\}$. For $S=\pass$ (and symmetrically for
+$\isfalse,\isnull$),
+\begin{equation}
+  A_{\T}\vee(A_{\F}\cap A_{\U})
+  \ \subseteq\ M_{\pass}\ \subseteq\
+  (A_{\T}\vee A_{\F})\cap(A_{\T}\vee A_{\U}),
+  \label{eq:dist-single}
+\end{equation}
+and for $S=\id$,
+\begin{equation}
+  (A_{\T}\cap A_{\F})\vee(A_{\T}\cap A_{\U})\vee(A_{\F}\cap A_{\U})
+  \ \subseteq\ M_{\id}\ \subseteq\
+  \bigcap_{j\ne k}(A_j\vee A_k).
+  \label{eq:dist-id}
+\end{equation}
+Whenever $\{A_{\T},A_{\F},A_{\U}\}$ generates a distributive
+sublattice of equivalences, both pairs of bounds coincide, so
+merge-meet-join computes $M_S$ exactly.
+\end{proposition}
+\begin{proof}
+Since $g\models\Sigma$ iff $\ob{A_j}{g}{B_j}$ for all
+$j\in\{\T,\F,\U\}$, Theorem~3.1 yields the upper bounds $H$
+from $(\T,\F)$, $(\T,\U)$ and $(\F,\U)$. For the lower bounds,
+$B_j\cap B_k=\id\subseteq S$ for $j\ne k$ gives
+$A_j\cap A_k\subseteq M_{\id}\subseteq M_{\pass}$, and
+$A_{\T}\subseteq M_{\pass}$; closure of $M_S$ under join yields both
+inclusions. Distributivity equates
+$x\vee(y\cap z)=(x\vee y)\cap(x\vee z)$ and the median identity
+equates~\eqref{eq:dist-id}.
+\end{proof}
+
+In particular, Cartesian products of scalar-chain equivalences meet and
+join coordinatewise (by reflexivity), so any scalar-to-Boolean extension
+using product facts over $\{\id,G,\mathsf N,\allrel\}$ generates a
+distributive sublattice and stays exact under
+Proposition~\ref{prop:distributive}; similarly, for a strict
+non-null-returning predicate ($\mathsf N^k\to\isnull$), whenever all
+$\pass$- and $\isfalse$-facts refine $\mathsf N^k$, intersecting with
+$\mathsf N^k\to\isnull$ upgrades them to $\id$ and equates
+$M_{\pass}=M_{\isfalse}=M_{\id}$.
+
+\lead{Exhaustive finite-model and local-closure checks}
+The script \sqle{verify.py} encodes each finite function table as one
+bit and intersects the induced input equivalences over all conforming
+models ($M_S$) and over all at-most-two-valued models ($H$). It
+exhaustively checks all $1^4+2^4+5^4+15^4=51{,}267$ normalized
+three-valued configurations on 1--4 inputs across all five demands on
+$\Bool$ (256,335 queries in total: 90,407 settled directly by the cut
+criterion of Theorem~3.1 and 4,296 strictly refining $H$). It also
+verifies all 55,764 zero-to-two-fact multisets with $|X|\le 3$ and
+$|Y|\le 4$ (Theorem~3.2) and 924 two-variable 3-CNF reduction queries
+from the $\coNP$-hardness construction of Theorem~3.3.
+
+To verify the onset of local-closure incompleteness from Section~3.2,
+\sqle{local.py} compares iterative local closure (transitivity plus
+pairwise meets) against exact finite-model entailment across all
+51,267 normalized configurations on 1--4 inputs. It confirms that
+iterative local closure is exact through three points and first stalls
+at four points, missing valid entailed pairs on 42 four-point fact sets
+across all four proper demands (168 queries, mirroring the diamond
+lattice $M_3$).
+
+\lead{Compiled C-table and local-inference verification}
+To verify the static lookup table consumed by PostgreSQL~18.6,
+\sqle{audit.py} reads the emitted \path{generated/transfers.h} C header
+through a compiled harness and checks all 522 emitted rows against
+Boolean truth tables, two-valued scalar countermodels, and 123,570
+Cartesian coordinate products (Eq.~(5) and Theorem~4.1).
+
+Finally, \sqle{pairwise.py} checks both downward-closed merge-meet-join
+(Section~3.3 and Proposition~\ref{prop:distributive}, including three- and four-point
+$\id$-absorption tests) and single-selection \emph{Pairwise} against
+exact multi-fact entailment (\emph{Joint}) across all 29 operator
+families supported by our prototype. Across all 103 abstract
+operation-demand pairs (174 table rows per mode), both local rules
+match \emph{Joint} with zero pre-factoring differences and zero ties.

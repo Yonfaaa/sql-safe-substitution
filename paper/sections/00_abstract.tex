@@ -1,0 +1,25 @@
+\begin{abstract}
+SQL optimizers routinely substitute equal values during predicate pushdown,
+join-predicate copying, and redundant grouping-key elimination. In real
+SQL, however, values equal under comparison or grouping can still yield
+different outputs under the same function: blind substitution returns
+wrong answers, whereas blocking all functions forfeits safe
+optimizations. How many observation classes and how much contract
+reasoning does safe rewriting minimally require, and where do the
+tractability and vocabulary boundaries lie? We formalize substitution
+safety via \emph{observation obligations}, working backward from a
+consumer's output distinctions to the required input equivalences. Under
+SQL's three-valued logic, exact operator-level inference from separate
+catalog facts is linear-time for at most two nontrivial output tests,
+yet $\coNP$-complete for three arbitrary tests. Still, structured
+contracts let one-step pairwise intersections match exact entailment
+across all 29 operator families in our PostgreSQL prototype. We compile
+per-argument demands offline into a static table for sound, linear-time
+expression checking, reducing minimal reachable observation
+classes to finite-state quotienting. Uniform scalar classes grow from two to four
+with representation-sensitive functions, while Boolean classes stay at
+three until an asymmetric predicate splits them to five. In
+PostgreSQL~18.6, our checker eliminates all seven reproduced
+wrong-answer bugs with near-zero planning overhead, preserving safe
+rewrites across 286 real-world queries and counterfactual demand shifts.
+\end{abstract}

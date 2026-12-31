@@ -1,0 +1,22 @@
+{
+  "19619-window": {"source":"malis19619", "kind":"report", "allowed":[["1.0|3"]]},
+  "19619-window-barrier": {"source":"malis19619", "kind":"control", "allowed":[["1.0|3"]]},
+  "19619-group": {"source":"malis19619", "kind":"report", "allowed":[[],["3"]]},
+  "19619-group-barrier": {"source":"malis19619", "kind":"control", "allowed":[[],["3"]]},
+  "19619-having": {"source":"malis19619", "kind":"report", "allowed":[[],["1.0|3"]]},
+  "19713-window": {"source":"liu19713", "kind":"report", "allowed":[["2"]]},
+  "19713-window-barrier": {"source":"liu19713", "kind":"control", "allowed":[["2"]]},
+  "19649-integer": {"source":"qin19649", "kind":"report", "allowed":[[],["1|2"]]},
+  "19649-decimal": {"source":"qin19649", "kind":"report", "allowed":[[],["1.0|2"]]},
+  "19649-equal": {"source":"qin19649", "kind":"control", "allowed":[["1|2"],["1.0|2"]]},
+  "fujii-first": {"source":"fujii2026", "kind":"report", "allowed":[[]]},
+  "44fb59fc-record-first": {"source":"pgcommit", "kind":"regression", "allowed":[[]]},
+  "44fb59fc-record-window": {"source":"pgcommit", "kind":"regression", "allowed":[["2|(1.0)|2"]]},
+  "44fb59fc-record-positive": {"source":"pgcommit", "kind":"regression", "allowed":[["1|(1.00)"]]},
+  "44fb59fc-text-first": {"source":"pgcommit", "kind":"regression", "allowed":[[]]},
+  "44fb59fc-text-window": {"source":"pgcommit", "kind":"regression", "allowed":[["2|abc|2"]]},
+  "44fb59fc-text-positive": {"source":"pgcommit", "kind":"regression", "allowed":[["1|ABC"]]},
+  "44fb59fc-text-ascii": {"source":"pgcommit", "kind":"regression", "allowed":[["2|abc|2"]]},
+  "264ddc9a-relabel": {"source":"pgcase", "kind":"regression", "allowed":[["1"]]},
+  "264ddc9a-positive": {"source":"pgcase", "kind":"regression", "allowed":[["1"]]}
+}

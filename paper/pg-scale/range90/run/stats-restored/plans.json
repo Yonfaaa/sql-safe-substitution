@@ -1,0 +1,1732 @@
+[
+  {
+    "i": 1,
+    "hashes": [
+      "37|b821047afc91d76abb9ef639bb26d550",
+      "37|b821047afc91d76abb9ef639bb26d550"
+    ],
+    "edge": 1379,
+    "scans": "IIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIISSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS",
+    "rows": [
+      {
+        "n": 1224,
+        "stock": {
+          "scan": "Index Scan",
+          "shape": "Nested Loop > Nested Loop > Index Scan smpe > Index Scan smps > Index Scan sd",
+          "hash": "3d754b96dc04acc9fed31e511ab6380daef7d4869cda24f4365f8ebb4c8769ce"
+        },
+        "off": {
+          "scan": "Index Scan",
+          "shape": "Nested Loop > Nested Loop > Index Scan smpe > Index Scan smps > Index Scan sd",
+          "hash": "3d754b96dc04acc9fed31e511ab6380daef7d4869cda24f4365f8ebb4c8769ce"
+        },
+        "full": {
+          "scan": "Index Scan",
+          "shape": "Sort > Nested Loop > Nested Loop > Bitmap Heap Scan smpe > Bitmap Index Scan > Index Scan sd > Index Scan smps",
+          "hash": "d7837e463b62e95e9a07cb4e912c7bf6b870fa47dfcc457a27a80c86243e2e05"
+        }
+      },
+      {
+        "n": 1225,
+        "stock": {
+          "scan": "Index Scan",
+          "shape": "Nested Loop > Nested Loop > Index Scan smpe > Index Scan smps > Index Scan sd",
+          "hash": "6a17a6bf2ed660b41dbbee9e138e829f21901c72927076685edb4a83bbdb2ab7"
+        },
+        "off": {
+          "scan": "Index Scan",
+          "shape": "Nested Loop > Nested Loop > Index Scan smpe > Index Scan smps > Index Scan sd",
+          "hash": "6a17a6bf2ed660b41dbbee9e138e829f21901c72927076685edb4a83bbdb2ab7"
+        },
+        "full": {
+          "scan": "Index Scan",
+          "shape": "Sort > Nested Loop > Nested Loop > Bitmap Heap Scan smpe > Bitmap Index Scan > Index Scan sd > Index Scan smps",
+          "hash": "fe0c630e236cef727955d08f716b4b58a6d13d14c162e79bb571a2b29fdb10a2"
+        }
+      },
+      {
+        "n": 1296,
+        "stock": {
+          "scan": "Index Scan",
+          "shape": "Nested Loop > Nested Loop > Index Scan smpe > Index Scan smps > Index Scan sd",
+          "hash": "92ab04b76f0dfcbcac02973b787b5057c8377ff95d7523df12234d7e199488d8"
+        },
+        "off": {
+          "scan": "Index Scan",
+          "shape": "Nested Loop > Nested Loop > Index Scan smpe > Index Scan smps > Index Scan sd",
+          "hash": "92ab04b76f0dfcbcac02973b787b5057c8377ff95d7523df12234d7e199488d8"
+        },
+        "full": {
+          "scan": "Index Scan",
+          "shape": "Sort > Hash Join > Nested Loop > Bitmap Heap Scan smpe > Bitmap Index Scan > Index Scan sd > Hash > Seq Scan smps",
+          "hash": "9e21c616f63b1228579212faa79405febb3d11c16cedabd980380c7a66833466"
+        }
+      },
+      {
+        "n": 1362,
+        "stock": {
+          "scan": "Index Scan",
+          "shape": "Nested Loop > Nested Loop > Index Scan smpe > Index Scan smps > Index Scan sd",
+          "hash": "8c9795cd4e0f57732236056b2b7ec9ae2e870a7e19247056ef34ba62dadf922f"
+        },
+        "off": {
+          "scan": "Index Scan",
+          "shape": "Nested Loop > Nested Loop > Index Scan smpe > Index Scan smps > Index Scan sd",
+          "hash": "8c9795cd4e0f57732236056b2b7ec9ae2e870a7e19247056ef34ba62dadf922f"
+        },
+        "full": {
+          "scan": "Index Scan",
+          "shape": "Sort > Nested Loop > Hash Join > Bitmap Heap Scan smpe > Bitmap Index Scan > Hash > Seq Scan smps > Index Scan sd",
+          "hash": "8d91a0b5eb3c2433b5deec9220cf8c94b95934c34290bdea44316e379eb16303"
+        }
+      },
+      {
+        "n": 1363,
+        "stock": {
+          "scan": "Index Scan",
+          "shape": "Nested Loop > Nested Loop > Index Scan smpe > Index Scan smps > Index Scan sd",
+          "hash": "d6b84458bbf960e9bf73d3aaa6becb678bc427f2833adc20aa390964dba98e83"
+        },
+        "off": {
+          "scan": "Index Scan",
+          "shape": "Nested Loop > Nested Loop > Index Scan smpe > Index Scan smps > Index Scan sd",
+          "hash": "d6b84458bbf960e9bf73d3aaa6becb678bc427f2833adc20aa390964dba98e83"
+        },
+        "full": {
+          "scan": "Index Scan",
+          "shape": "Sort > Nested Loop > Hash Join > Bitmap Heap Scan smpe > Bitmap Index Scan > Hash > Seq Scan smps > Index Scan sd",
+          "hash": "408ce20bf77f404935e655db8dde4cd932d9aa9e95f82496abca0008be90e15c"
+        }
+      },
+      {
+        "n": 1378,
+        "stock": {
+          "scan": "Index Scan",
+          "shape": "Nested Loop > Nested Loop > Index Scan smpe > Index Scan smps > Index Scan sd",
+          "hash": "484dfa55b98f8fa46148ac3224a581dd81b30bf84175a1e99faea3b45673cc8c"
+        },
+        "off": {
+          "scan": "Index Scan",
+          "shape": "Nested Loop > Nested Loop > Index Scan smpe > Index Scan smps > Index Scan sd",
+          "hash": "484dfa55b98f8fa46148ac3224a581dd81b30bf84175a1e99faea3b45673cc8c"
+        },
+        "full": {
+          "scan": "Index Scan",
+          "shape": "Sort > Nested Loop > Hash Join > Bitmap Heap Scan smpe > Bitmap Index Scan > Hash > Seq Scan smps > Index Scan sd",
+          "hash": "d3d6092e7beb16d814bdbdbca7f388a450a2dbf480c2f5cc067651d8ce54b116"
+        }
+      },
+      {
+        "n": 1379,
+        "stock": {
+          "scan": "Seq Scan",
+          "shape": "Sort > Nested Loop > Hash Join > Seq Scan sd > Hash > Bitmap Heap Scan smpe > Bitmap Index Scan > Memoize > Index Scan smps",
+          "hash": "3dbc85d03cb365a0d9ba5b3521cf5eccc67f990ec3858c30eb49301286af0eab"
+        },
+        "off": {
+          "scan": "Seq Scan",
+          "shape": "Sort > Nested Loop > Hash Join > Seq Scan sd > Hash > Bitmap Heap Scan smpe > Bitmap Index Scan > Memoize > Index Scan smps",
+          "hash": "3dbc85d03cb365a0d9ba5b3521cf5eccc67f990ec3858c30eb49301286af0eab"
+        },
+        "full": {
+          "scan": "Index Scan",
+          "shape": "Sort > Nested Loop > Hash Join > Bitmap Heap Scan smpe > Bitmap Index Scan > Hash > Seq Scan smps > Index Scan sd",
+          "hash": "164bc343e0b8710c9fb20b7bff2d814f6cc8d66387f53197da4178d7e42c9478"
+        }
+      },
+      {
+        "n": 1440,
+        "stock": {
+          "scan": "Seq Scan",
+          "shape": "Sort > Nested Loop > Hash Join > Seq Scan sd > Hash > Bitmap Heap Scan smpe > Bitmap Index Scan > Memoize > Index Scan smps",
+          "hash": "1cc500160deb783ddba516acd47dea512293076f99b62238241333134dbbb866"
+        },
+        "off": {
+          "scan": "Seq Scan",
+          "shape": "Sort > Nested Loop > Hash Join > Seq Scan sd > Hash > Bitmap Heap Scan smpe > Bitmap Index Scan > Memoize > Index Scan smps",
+          "hash": "1cc500160deb783ddba516acd47dea512293076f99b62238241333134dbbb866"
+        },
+        "full": {
+          "scan": "Index Scan",
+          "shape": "Sort > Nested Loop > Hash Join > Bitmap Heap Scan smpe > Bitmap Index Scan > Hash > Seq Scan smps > Index Scan sd",
+          "hash": "1eeb2001f4f6c93b3d20258d5b08cfd6af911dc47f4a7b31583d762b330bd1be"
+        }
+      },
+      {
+        "n": 10080,
+        "stock": {
+          "scan": "Seq Scan",
+          "shape": "Sort > Hash Join > Hash Join > Seq Scan sd > Hash > Bitmap Heap Scan smpe > Bitmap Index Scan > Hash > Seq Scan smps",
+          "hash": "eaf40b7628161ba70b736b83dd329f796b1468cbef459acdef757f7eb1128dce"
+        },
+        "off": {
+          "scan": "Seq Scan",
+          "shape": "Sort > Hash Join > Hash Join > Seq Scan sd > Hash > Bitmap Heap Scan smpe > Bitmap Index Scan > Hash > Seq Scan smps",
+          "hash": "eaf40b7628161ba70b736b83dd329f796b1468cbef459acdef757f7eb1128dce"
+        },
+        "full": {
+          "scan": "Index Scan",
+          "shape": "Nested Loop > Nested Loop > Index Scan smpe > Index Scan smps > Index Scan sd",
+          "hash": "d37300ee48c50e8b1d461582b97fbecb33e44141f422463e740b99d71f940a94"
+        }
+      }
+    ]
+  },
+  {
+    "i": 2,
+    "hashes": [
+      "37|0a80c3acdf622c90c541642661a61a00",
+      "37|0a80c3acdf622c90c541642661a61a00"
+    ],
+    "edge": 1342,
+    "scans": "IIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIISSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS",
+    "rows": [
+      {
+        "n": 1224,
+        "stock": {
+          "scan": "Index Scan",
+          "shape": "Nested Loop > Nested Loop > Index Scan smpe > Index Scan smps > Index Scan sd",
+          "hash": "3d754b96dc04acc9fed31e511ab6380daef7d4869cda24f4365f8ebb4c8769ce"
+        },
+        "off": {
+          "scan": "Index Scan",
+          "shape": "Nested Loop > Nested Loop > Index Scan smpe > Index Scan smps > Index Scan sd",
+          "hash": "3d754b96dc04acc9fed31e511ab6380daef7d4869cda24f4365f8ebb4c8769ce"
+        },
+        "full": {
+          "scan": "Index Scan",
+          "shape": "Sort > Hash Join > Nested Loop > Bitmap Heap Scan smpe > Bitmap Index Scan > Index Scan sd > Hash > Seq Scan smps",
+          "hash": "43b94745972a325f7f483ca5a623c460a160c76caf1c5ac440840b11e7de5d76"
+        }
+      },
+      {
+        "n": 1225,
+        "stock": {
+          "scan": "Index Scan",
+          "shape": "Nested Loop > Nested Loop > Index Scan smpe > Index Scan smps > Index Scan sd",
+          "hash": "6a17a6bf2ed660b41dbbee9e138e829f21901c72927076685edb4a83bbdb2ab7"
+        },
+        "off": {
+          "scan": "Index Scan",
+          "shape": "Nested Loop > Nested Loop > Index Scan smpe > Index Scan smps > Index Scan sd",
+          "hash": "6a17a6bf2ed660b41dbbee9e138e829f21901c72927076685edb4a83bbdb2ab7"
+        },
+        "full": {
+          "scan": "Index Scan",
+          "shape": "Sort > Hash Join > Nested Loop > Bitmap Heap Scan smpe > Bitmap Index Scan > Index Scan sd > Hash > Seq Scan smps",
+          "hash": "d35c93fb86b0e0057d07c3e019f663a07ed1f418b4314bb82d34023377a868a4"
+        }
+      },
+      {
+        "n": 1296,
+        "stock": {
+          "scan": "Index Scan",
+          "shape": "Nested Loop > Nested Loop > Index Scan smpe > Index Scan smps > Index Scan sd",
+          "hash": "92ab04b76f0dfcbcac02973b787b5057c8377ff95d7523df12234d7e199488d8"
+        },
+        "off": {
+          "scan": "Index Scan",
+          "shape": "Nested Loop > Nested Loop > Index Scan smpe > Index Scan smps > Index Scan sd",
+          "hash": "92ab04b76f0dfcbcac02973b787b5057c8377ff95d7523df12234d7e199488d8"
+        },
+        "full": {
+          "scan": "Index Scan",
+          "shape": "Sort > Hash Join > Nested Loop > Bitmap Heap Scan smpe > Bitmap Index Scan > Index Scan sd > Hash > Seq Scan smps",
+          "hash": "9e21c616f63b1228579212faa79405febb3d11c16cedabd980380c7a66833466"
+        }
+      },
+      {
+        "n": 1341,
+        "stock": {
+          "scan": "Index Scan",
+          "shape": "Nested Loop > Nested Loop > Index Scan smpe > Index Scan smps > Index Scan sd",
+          "hash": "6cb6654c8f9a010c2e54bf45273368501c0f312c49378ed801923ab42d398058"
+        },
+        "off": {
+          "scan": "Index Scan",
+          "shape": "Nested Loop > Nested Loop > Index Scan smpe > Index Scan smps > Index Scan sd",
+          "hash": "6cb6654c8f9a010c2e54bf45273368501c0f312c49378ed801923ab42d398058"
+        },
+        "full": {
+          "scan": "Index Scan",
+          "shape": "Sort > Nested Loop > Hash Join > Bitmap Heap Scan smpe > Bitmap Index Scan > Hash > Seq Scan smps > Index Scan sd",
+          "hash": "463b0a26edc7ebc90b92cb9a99b983eda41a50d0acbf0b7884fb5b16665e761f"
+        }
+      },
+      {
+        "n": 1342,
+        "stock": {
+          "scan": "Seq Scan",
+          "shape": "Sort > Nested Loop > Hash Join > Seq Scan sd > Hash > Bitmap Heap Scan smpe > Bitmap Index Scan > Memoize > Index Scan smps",
+          "hash": "190952755ebe47ef2c8a8ff87102dc5f6ec824beaef72bd938e2f0d9e51f2b69"
+        },
+        "off": {
+          "scan": "Seq Scan",
+          "shape": "Sort > Nested Loop > Hash Join > Seq Scan sd > Hash > Bitmap Heap Scan smpe > Bitmap Index Scan > Memoize > Index Scan smps",
+          "hash": "190952755ebe47ef2c8a8ff87102dc5f6ec824beaef72bd938e2f0d9e51f2b69"
+        },
+        "full": {
+          "scan": "Index Scan",
+          "shape": "Sort > Nested Loop > Hash Join > Bitmap Heap Scan smpe > Bitmap Index Scan > Hash > Seq Scan smps > Index Scan sd",
+          "hash": "63cf6d823479205f9a734c5674499ceb72f2853d70a65a6b39d4fb2e7d5bba41"
+        }
+      },
+      {
+        "n": 1362,
+        "stock": {
+          "scan": "Seq Scan",
+          "shape": "Sort > Nested Loop > Hash Join > Seq Scan sd > Hash > Bitmap Heap Scan smpe > Bitmap Index Scan > Memoize > Index Scan smps",
+          "hash": "1ac197258ab21638268ddf4850bd36a73c3de99f734b69e6a07a4b2e8226062c"
+        },
+        "off": {
+          "scan": "Seq Scan",
+          "shape": "Sort > Nested Loop > Hash Join > Seq Scan sd > Hash > Bitmap Heap Scan smpe > Bitmap Index Scan > Memoize > Index Scan smps",
+          "hash": "1ac197258ab21638268ddf4850bd36a73c3de99f734b69e6a07a4b2e8226062c"
+        },
+        "full": {
+          "scan": "Index Scan",
+          "shape": "Sort > Nested Loop > Hash Join > Bitmap Heap Scan smpe > Bitmap Index Scan > Hash > Seq Scan smps > Index Scan sd",
+          "hash": "8d91a0b5eb3c2433b5deec9220cf8c94b95934c34290bdea44316e379eb16303"
+        }
+      },
+      {
+        "n": 1363,
+        "stock": {
+          "scan": "Seq Scan",
+          "shape": "Sort > Nested Loop > Hash Join > Seq Scan sd > Hash > Bitmap Heap Scan smpe > Bitmap Index Scan > Memoize > Index Scan smps",
+          "hash": "d51dec114223d2ff1d954a97d8ebbc78ef4d87551860fcee1d478385e42a439e"
+        },
+        "off": {
+          "scan": "Seq Scan",
+          "shape": "Sort > Nested Loop > Hash Join > Seq Scan sd > Hash > Bitmap Heap Scan smpe > Bitmap Index Scan > Memoize > Index Scan smps",
+          "hash": "d51dec114223d2ff1d954a97d8ebbc78ef4d87551860fcee1d478385e42a439e"
+        },
+        "full": {
+          "scan": "Index Scan",
+          "shape": "Sort > Nested Loop > Hash Join > Bitmap Heap Scan smpe > Bitmap Index Scan > Hash > Seq Scan smps > Index Scan sd",
+          "hash": "408ce20bf77f404935e655db8dde4cd932d9aa9e95f82496abca0008be90e15c"
+        }
+      },
+      {
+        "n": 1440,
+        "stock": {
+          "scan": "Seq Scan",
+          "shape": "Sort > Nested Loop > Hash Join > Seq Scan sd > Hash > Bitmap Heap Scan smpe > Bitmap Index Scan > Memoize > Index Scan smps",
+          "hash": "1cc500160deb783ddba516acd47dea512293076f99b62238241333134dbbb866"
+        },
+        "off": {
+          "scan": "Seq Scan",
+          "shape": "Sort > Nested Loop > Hash Join > Seq Scan sd > Hash > Bitmap Heap Scan smpe > Bitmap Index Scan > Memoize > Index Scan smps",
+          "hash": "1cc500160deb783ddba516acd47dea512293076f99b62238241333134dbbb866"
+        },
+        "full": {
+          "scan": "Index Scan",
+          "shape": "Sort > Nested Loop > Hash Join > Bitmap Heap Scan smpe > Bitmap Index Scan > Hash > Seq Scan smps > Index Scan sd",
+          "hash": "1eeb2001f4f6c93b3d20258d5b08cfd6af911dc47f4a7b31583d762b330bd1be"
+        }
+      },
+      {
+        "n": 10080,
+        "stock": {
+          "scan": "Seq Scan",
+          "shape": "Sort > Hash Join > Hash Join > Seq Scan sd > Hash > Bitmap Heap Scan smpe > Bitmap Index Scan > Hash > Seq Scan smps",
+          "hash": "eaf40b7628161ba70b736b83dd329f796b1468cbef459acdef757f7eb1128dce"
+        },
+        "off": {
+          "scan": "Seq Scan",
+          "shape": "Sort > Hash Join > Hash Join > Seq Scan sd > Hash > Bitmap Heap Scan smpe > Bitmap Index Scan > Hash > Seq Scan smps",
+          "hash": "eaf40b7628161ba70b736b83dd329f796b1468cbef459acdef757f7eb1128dce"
+        },
+        "full": {
+          "scan": "Index Scan",
+          "shape": "Nested Loop > Nested Loop > Index Scan smpe > Index Scan smps > Index Scan sd",
+          "hash": "d37300ee48c50e8b1d461582b97fbecb33e44141f422463e740b99d71f940a94"
+        }
+      }
+    ]
+  },
+  {
+    "i": 3,
+    "hashes": [
+      "37|7304aaadcb416111e547d09bde9fd978",
+      "37|7304aaadcb416111e547d09bde9fd978"
+    ],
+    "edge": 1341,
+    "scans": "IIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIISSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS",
+    "rows": [
+      {
+        "n": 1224,
+        "stock": {
+          "scan": "Index Scan",
+          "shape": "Nested Loop > Nested Loop > Index Scan smpe > Index Scan smps > Index Scan sd",
+          "hash": "3d754b96dc04acc9fed31e511ab6380daef7d4869cda24f4365f8ebb4c8769ce"
+        },
+        "off": {
+          "scan": "Index Scan",
+          "shape": "Nested Loop > Nested Loop > Index Scan smpe > Index Scan smps > Index Scan sd",
+          "hash": "3d754b96dc04acc9fed31e511ab6380daef7d4869cda24f4365f8ebb4c8769ce"
+        },
+        "full": {
+          "scan": "Index Scan",
+          "shape": "Sort > Nested Loop > Nested Loop > Bitmap Heap Scan smpe > Bitmap Index Scan > Index Scan sd > Index Scan smps",
+          "hash": "d7837e463b62e95e9a07cb4e912c7bf6b870fa47dfcc457a27a80c86243e2e05"
+        }
+      },
+      {
+        "n": 1225,
+        "stock": {
+          "scan": "Index Scan",
+          "shape": "Nested Loop > Nested Loop > Index Scan smpe > Index Scan smps > Index Scan sd",
+          "hash": "6a17a6bf2ed660b41dbbee9e138e829f21901c72927076685edb4a83bbdb2ab7"
+        },
+        "off": {
+          "scan": "Index Scan",
+          "shape": "Nested Loop > Nested Loop > Index Scan smpe > Index Scan smps > Index Scan sd",
+          "hash": "6a17a6bf2ed660b41dbbee9e138e829f21901c72927076685edb4a83bbdb2ab7"
+        },
+        "full": {
+          "scan": "Index Scan",
+          "shape": "Sort > Nested Loop > Nested Loop > Bitmap Heap Scan smpe > Bitmap Index Scan > Index Scan sd > Index Scan smps",
+          "hash": "fe0c630e236cef727955d08f716b4b58a6d13d14c162e79bb571a2b29fdb10a2"
+        }
+      },
+      {
+        "n": 1296,
+        "stock": {
+          "scan": "Index Scan",
+          "shape": "Nested Loop > Nested Loop > Index Scan smpe > Index Scan smps > Index Scan sd",
+          "hash": "92ab04b76f0dfcbcac02973b787b5057c8377ff95d7523df12234d7e199488d8"
+        },
+        "off": {
+          "scan": "Index Scan",
+          "shape": "Nested Loop > Nested Loop > Index Scan smpe > Index Scan smps > Index Scan sd",
+          "hash": "92ab04b76f0dfcbcac02973b787b5057c8377ff95d7523df12234d7e199488d8"
+        },
+        "full": {
+          "scan": "Index Scan",
+          "shape": "Sort > Hash Join > Nested Loop > Bitmap Heap Scan smpe > Bitmap Index Scan > Index Scan sd > Hash > Seq Scan smps",
+          "hash": "9e21c616f63b1228579212faa79405febb3d11c16cedabd980380c7a66833466"
+        }
+      },
+      {
+        "n": 1340,
+        "stock": {
+          "scan": "Index Scan",
+          "shape": "Nested Loop > Nested Loop > Index Scan smpe > Index Scan smps > Index Scan sd",
+          "hash": "fab32d06fa6e27f0f93d770da64e49a39cd14abb12ce392e034137d1b8ff0fdc"
+        },
+        "off": {
+          "scan": "Index Scan",
+          "shape": "Nested Loop > Nested Loop > Index Scan smpe > Index Scan smps > Index Scan sd",
+          "hash": "fab32d06fa6e27f0f93d770da64e49a39cd14abb12ce392e034137d1b8ff0fdc"
+        },
+        "full": {
+          "scan": "Index Scan",
+          "shape": "Sort > Nested Loop > Hash Join > Bitmap Heap Scan smpe > Bitmap Index Scan > Hash > Seq Scan smps > Index Scan sd",
+          "hash": "36adb0e7130d02d5d5ba39537a34b1b035f8d31e63fa422e364234fdf3ce4961"
+        }
+      },
+      {
+        "n": 1341,
+        "stock": {
+          "scan": "Seq Scan",
+          "shape": "Sort > Nested Loop > Hash Join > Seq Scan sd > Hash > Bitmap Heap Scan smpe > Bitmap Index Scan > Memoize > Index Scan smps",
+          "hash": "e59c133f776650dda41bc2e2cafdd072c172d332491ee9387607964492718a1b"
+        },
+        "off": {
+          "scan": "Seq Scan",
+          "shape": "Sort > Nested Loop > Hash Join > Seq Scan sd > Hash > Bitmap Heap Scan smpe > Bitmap Index Scan > Memoize > Index Scan smps",
+          "hash": "e59c133f776650dda41bc2e2cafdd072c172d332491ee9387607964492718a1b"
+        },
+        "full": {
+          "scan": "Index Scan",
+          "shape": "Sort > Nested Loop > Hash Join > Bitmap Heap Scan smpe > Bitmap Index Scan > Hash > Seq Scan smps > Index Scan sd",
+          "hash": "463b0a26edc7ebc90b92cb9a99b983eda41a50d0acbf0b7884fb5b16665e761f"
+        }
+      },
+      {
+        "n": 1362,
+        "stock": {
+          "scan": "Seq Scan",
+          "shape": "Sort > Nested Loop > Hash Join > Seq Scan sd > Hash > Bitmap Heap Scan smpe > Bitmap Index Scan > Memoize > Index Scan smps",
+          "hash": "1ac197258ab21638268ddf4850bd36a73c3de99f734b69e6a07a4b2e8226062c"
+        },
+        "off": {
+          "scan": "Seq Scan",
+          "shape": "Sort > Nested Loop > Hash Join > Seq Scan sd > Hash > Bitmap Heap Scan smpe > Bitmap Index Scan > Memoize > Index Scan smps",
+          "hash": "1ac197258ab21638268ddf4850bd36a73c3de99f734b69e6a07a4b2e8226062c"
+        },
+        "full": {
+          "scan": "Index Scan",
+          "shape": "Sort > Nested Loop > Hash Join > Bitmap Heap Scan smpe > Bitmap Index Scan > Hash > Seq Scan smps > Index Scan sd",
+          "hash": "8d91a0b5eb3c2433b5deec9220cf8c94b95934c34290bdea44316e379eb16303"
+        }
+      },
+      {
+        "n": 1363,
+        "stock": {
+          "scan": "Seq Scan",
+          "shape": "Sort > Nested Loop > Hash Join > Seq Scan sd > Hash > Bitmap Heap Scan smpe > Bitmap Index Scan > Memoize > Index Scan smps",
+          "hash": "d51dec114223d2ff1d954a97d8ebbc78ef4d87551860fcee1d478385e42a439e"
+        },
+        "off": {
+          "scan": "Seq Scan",
+          "shape": "Sort > Nested Loop > Hash Join > Seq Scan sd > Hash > Bitmap Heap Scan smpe > Bitmap Index Scan > Memoize > Index Scan smps",
+          "hash": "d51dec114223d2ff1d954a97d8ebbc78ef4d87551860fcee1d478385e42a439e"
+        },
+        "full": {
+          "scan": "Index Scan",
+          "shape": "Sort > Nested Loop > Hash Join > Bitmap Heap Scan smpe > Bitmap Index Scan > Hash > Seq Scan smps > Index Scan sd",
+          "hash": "408ce20bf77f404935e655db8dde4cd932d9aa9e95f82496abca0008be90e15c"
+        }
+      },
+      {
+        "n": 1440,
+        "stock": {
+          "scan": "Seq Scan",
+          "shape": "Sort > Nested Loop > Hash Join > Seq Scan sd > Hash > Bitmap Heap Scan smpe > Bitmap Index Scan > Memoize > Index Scan smps",
+          "hash": "1cc500160deb783ddba516acd47dea512293076f99b62238241333134dbbb866"
+        },
+        "off": {
+          "scan": "Seq Scan",
+          "shape": "Sort > Nested Loop > Hash Join > Seq Scan sd > Hash > Bitmap Heap Scan smpe > Bitmap Index Scan > Memoize > Index Scan smps",
+          "hash": "1cc500160deb783ddba516acd47dea512293076f99b62238241333134dbbb866"
+        },
+        "full": {
+          "scan": "Index Scan",
+          "shape": "Sort > Nested Loop > Hash Join > Bitmap Heap Scan smpe > Bitmap Index Scan > Hash > Seq Scan smps > Index Scan sd",
+          "hash": "1eeb2001f4f6c93b3d20258d5b08cfd6af911dc47f4a7b31583d762b330bd1be"
+        }
+      },
+      {
+        "n": 10080,
+        "stock": {
+          "scan": "Seq Scan",
+          "shape": "Sort > Hash Join > Hash Join > Seq Scan sd > Hash > Bitmap Heap Scan smpe > Bitmap Index Scan > Hash > Seq Scan smps",
+          "hash": "eaf40b7628161ba70b736b83dd329f796b1468cbef459acdef757f7eb1128dce"
+        },
+        "off": {
+          "scan": "Seq Scan",
+          "shape": "Sort > Hash Join > Hash Join > Seq Scan sd > Hash > Bitmap Heap Scan smpe > Bitmap Index Scan > Hash > Seq Scan smps",
+          "hash": "eaf40b7628161ba70b736b83dd329f796b1468cbef459acdef757f7eb1128dce"
+        },
+        "full": {
+          "scan": "Index Scan",
+          "shape": "Nested Loop > Nested Loop > Index Scan smpe > Index Scan smps > Index Scan sd",
+          "hash": "d37300ee48c50e8b1d461582b97fbecb33e44141f422463e740b99d71f940a94"
+        }
+      }
+    ]
+  },
+  {
+    "i": 4,
+    "hashes": [
+      "37|b2343b31a65a284eb0d6474fe24cf7e3",
+      "37|b2343b31a65a284eb0d6474fe24cf7e3"
+    ],
+    "edge": 1399,
+    "scans": "IIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIISSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS",
+    "rows": [
+      {
+        "n": 1224,
+        "stock": {
+          "scan": "Index Scan",
+          "shape": "Nested Loop > Nested Loop > Index Scan smpe > Index Scan smps > Index Scan sd",
+          "hash": "3d754b96dc04acc9fed31e511ab6380daef7d4869cda24f4365f8ebb4c8769ce"
+        },
+        "off": {
+          "scan": "Index Scan",
+          "shape": "Nested Loop > Nested Loop > Index Scan smpe > Index Scan smps > Index Scan sd",
+          "hash": "3d754b96dc04acc9fed31e511ab6380daef7d4869cda24f4365f8ebb4c8769ce"
+        },
+        "full": {
+          "scan": "Index Scan",
+          "shape": "Sort > Nested Loop > Nested Loop > Bitmap Heap Scan smpe > Bitmap Index Scan > Index Scan sd > Index Scan smps",
+          "hash": "d7837e463b62e95e9a07cb4e912c7bf6b870fa47dfcc457a27a80c86243e2e05"
+        }
+      },
+      {
+        "n": 1225,
+        "stock": {
+          "scan": "Index Scan",
+          "shape": "Nested Loop > Nested Loop > Index Scan smpe > Index Scan smps > Index Scan sd",
+          "hash": "6a17a6bf2ed660b41dbbee9e138e829f21901c72927076685edb4a83bbdb2ab7"
+        },
+        "off": {
+          "scan": "Index Scan",
+          "shape": "Nested Loop > Nested Loop > Index Scan smpe > Index Scan smps > Index Scan sd",
+          "hash": "6a17a6bf2ed660b41dbbee9e138e829f21901c72927076685edb4a83bbdb2ab7"
+        },
+        "full": {
+          "scan": "Index Scan",
+          "shape": "Sort > Nested Loop > Nested Loop > Bitmap Heap Scan smpe > Bitmap Index Scan > Index Scan sd > Index Scan smps",
+          "hash": "fe0c630e236cef727955d08f716b4b58a6d13d14c162e79bb571a2b29fdb10a2"
+        }
+      },
+      {
+        "n": 1296,
+        "stock": {
+          "scan": "Index Scan",
+          "shape": "Nested Loop > Nested Loop > Index Scan smpe > Index Scan smps > Index Scan sd",
+          "hash": "92ab04b76f0dfcbcac02973b787b5057c8377ff95d7523df12234d7e199488d8"
+        },
+        "off": {
+          "scan": "Index Scan",
+          "shape": "Nested Loop > Nested Loop > Index Scan smpe > Index Scan smps > Index Scan sd",
+          "hash": "92ab04b76f0dfcbcac02973b787b5057c8377ff95d7523df12234d7e199488d8"
+        },
+        "full": {
+          "scan": "Index Scan",
+          "shape": "Sort > Nested Loop > Nested Loop > Bitmap Heap Scan smpe > Bitmap Index Scan > Index Scan sd > Index Scan smps",
+          "hash": "6c5c4dc612f1d8cd756ccc441bc642ea14490b7e85ec8c8d690697ba42b88514"
+        }
+      },
+      {
+        "n": 1362,
+        "stock": {
+          "scan": "Index Scan",
+          "shape": "Nested Loop > Nested Loop > Index Scan smpe > Index Scan smps > Index Scan sd",
+          "hash": "8c9795cd4e0f57732236056b2b7ec9ae2e870a7e19247056ef34ba62dadf922f"
+        },
+        "off": {
+          "scan": "Index Scan",
+          "shape": "Nested Loop > Nested Loop > Index Scan smpe > Index Scan smps > Index Scan sd",
+          "hash": "8c9795cd4e0f57732236056b2b7ec9ae2e870a7e19247056ef34ba62dadf922f"
+        },
+        "full": {
+          "scan": "Index Scan",
+          "shape": "Sort > Hash Join > Nested Loop > Bitmap Heap Scan smpe > Bitmap Index Scan > Index Scan sd > Hash > Seq Scan smps",
+          "hash": "7a632cd4e054219b2efcb8c3aef1699e2629b5f90273c5e8b31ae5708a3b8a1f"
+        }
+      },
+      {
+        "n": 1363,
+        "stock": {
+          "scan": "Index Scan",
+          "shape": "Nested Loop > Nested Loop > Index Scan smpe > Index Scan smps > Index Scan sd",
+          "hash": "d6b84458bbf960e9bf73d3aaa6becb678bc427f2833adc20aa390964dba98e83"
+        },
+        "off": {
+          "scan": "Index Scan",
+          "shape": "Nested Loop > Nested Loop > Index Scan smpe > Index Scan smps > Index Scan sd",
+          "hash": "d6b84458bbf960e9bf73d3aaa6becb678bc427f2833adc20aa390964dba98e83"
+        },
+        "full": {
+          "scan": "Index Scan",
+          "shape": "Sort > Hash Join > Nested Loop > Bitmap Heap Scan smpe > Bitmap Index Scan > Index Scan sd > Hash > Seq Scan smps",
+          "hash": "45211b13fd66ce35d952509abae392fb89040b5fb42587160ab31331ed938872"
+        }
+      },
+      {
+        "n": 1398,
+        "stock": {
+          "scan": "Index Scan",
+          "shape": "Nested Loop > Nested Loop > Index Scan smpe > Index Scan smps > Index Scan sd",
+          "hash": "aaf87b6a18931ef30d57c28d1dfa96aa338ca2fd5b0950af98035ac0d6eb73a6"
+        },
+        "off": {
+          "scan": "Index Scan",
+          "shape": "Nested Loop > Nested Loop > Index Scan smpe > Index Scan smps > Index Scan sd",
+          "hash": "aaf87b6a18931ef30d57c28d1dfa96aa338ca2fd5b0950af98035ac0d6eb73a6"
+        },
+        "full": {
+          "scan": "Index Scan",
+          "shape": "Sort > Hash Join > Nested Loop > Bitmap Heap Scan smpe > Bitmap Index Scan > Index Scan sd > Hash > Seq Scan smps",
+          "hash": "b857b104c37fde665abd1c348897aa908c997f0f1993615206f73e00055dd520"
+        }
+      },
+      {
+        "n": 1399,
+        "stock": {
+          "scan": "Seq Scan",
+          "shape": "Sort > Nested Loop > Hash Join > Seq Scan sd > Hash > Bitmap Heap Scan smpe > Bitmap Index Scan > Memoize > Index Scan smps",
+          "hash": "e1a4ae05804c987b50f56cc6d35acbe2d7c0643f163b3e0488abb60fe19dfc8f"
+        },
+        "off": {
+          "scan": "Seq Scan",
+          "shape": "Sort > Nested Loop > Hash Join > Seq Scan sd > Hash > Bitmap Heap Scan smpe > Bitmap Index Scan > Memoize > Index Scan smps",
+          "hash": "e1a4ae05804c987b50f56cc6d35acbe2d7c0643f163b3e0488abb60fe19dfc8f"
+        },
+        "full": {
+          "scan": "Index Scan",
+          "shape": "Sort > Hash Join > Nested Loop > Bitmap Heap Scan smpe > Bitmap Index Scan > Index Scan sd > Hash > Seq Scan smps",
+          "hash": "29b046acc09b3b396915f2a16a96553066e2b0d664b6a13a87ed946b5113db4d"
+        }
+      },
+      {
+        "n": 1440,
+        "stock": {
+          "scan": "Seq Scan",
+          "shape": "Sort > Nested Loop > Hash Join > Seq Scan sd > Hash > Bitmap Heap Scan smpe > Bitmap Index Scan > Memoize > Index Scan smps",
+          "hash": "1cc500160deb783ddba516acd47dea512293076f99b62238241333134dbbb866"
+        },
+        "off": {
+          "scan": "Seq Scan",
+          "shape": "Sort > Nested Loop > Hash Join > Seq Scan sd > Hash > Bitmap Heap Scan smpe > Bitmap Index Scan > Memoize > Index Scan smps",
+          "hash": "1cc500160deb783ddba516acd47dea512293076f99b62238241333134dbbb866"
+        },
+        "full": {
+          "scan": "Index Scan",
+          "shape": "Sort > Nested Loop > Hash Join > Bitmap Heap Scan smpe > Bitmap Index Scan > Hash > Seq Scan smps > Index Scan sd",
+          "hash": "1eeb2001f4f6c93b3d20258d5b08cfd6af911dc47f4a7b31583d762b330bd1be"
+        }
+      },
+      {
+        "n": 10080,
+        "stock": {
+          "scan": "Seq Scan",
+          "shape": "Sort > Hash Join > Hash Join > Seq Scan sd > Hash > Bitmap Heap Scan smpe > Bitmap Index Scan > Hash > Seq Scan smps",
+          "hash": "eaf40b7628161ba70b736b83dd329f796b1468cbef459acdef757f7eb1128dce"
+        },
+        "off": {
+          "scan": "Seq Scan",
+          "shape": "Sort > Hash Join > Hash Join > Seq Scan sd > Hash > Bitmap Heap Scan smpe > Bitmap Index Scan > Hash > Seq Scan smps",
+          "hash": "eaf40b7628161ba70b736b83dd329f796b1468cbef459acdef757f7eb1128dce"
+        },
+        "full": {
+          "scan": "Index Scan",
+          "shape": "Nested Loop > Nested Loop > Index Scan smpe > Index Scan smps > Index Scan sd",
+          "hash": "d37300ee48c50e8b1d461582b97fbecb33e44141f422463e740b99d71f940a94"
+        }
+      }
+    ]
+  },
+  {
+    "i": 5,
+    "hashes": [
+      "37|9160b806d0a89bb6ae5495a55e9eb75c",
+      "37|9160b806d0a89bb6ae5495a55e9eb75c"
+    ],
+    "edge": 1356,
+    "scans": "IIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIISSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS",
+    "rows": [
+      {
+        "n": 1224,
+        "stock": {
+          "scan": "Index Scan",
+          "shape": "Nested Loop > Nested Loop > Index Scan smpe > Index Scan smps > Index Scan sd",
+          "hash": "3d754b96dc04acc9fed31e511ab6380daef7d4869cda24f4365f8ebb4c8769ce"
+        },
+        "off": {
+          "scan": "Index Scan",
+          "shape": "Nested Loop > Nested Loop > Index Scan smpe > Index Scan smps > Index Scan sd",
+          "hash": "3d754b96dc04acc9fed31e511ab6380daef7d4869cda24f4365f8ebb4c8769ce"
+        },
+        "full": {
+          "scan": "Index Scan",
+          "shape": "Sort > Nested Loop > Nested Loop > Bitmap Heap Scan smpe > Bitmap Index Scan > Index Scan sd > Index Scan smps",
+          "hash": "d7837e463b62e95e9a07cb4e912c7bf6b870fa47dfcc457a27a80c86243e2e05"
+        }
+      },
+      {
+        "n": 1225,
+        "stock": {
+          "scan": "Index Scan",
+          "shape": "Nested Loop > Nested Loop > Index Scan smpe > Index Scan smps > Index Scan sd",
+          "hash": "6a17a6bf2ed660b41dbbee9e138e829f21901c72927076685edb4a83bbdb2ab7"
+        },
+        "off": {
+          "scan": "Index Scan",
+          "shape": "Nested Loop > Nested Loop > Index Scan smpe > Index Scan smps > Index Scan sd",
+          "hash": "6a17a6bf2ed660b41dbbee9e138e829f21901c72927076685edb4a83bbdb2ab7"
+        },
+        "full": {
+          "scan": "Index Scan",
+          "shape": "Sort > Nested Loop > Nested Loop > Bitmap Heap Scan smpe > Bitmap Index Scan > Index Scan sd > Index Scan smps",
+          "hash": "fe0c630e236cef727955d08f716b4b58a6d13d14c162e79bb571a2b29fdb10a2"
+        }
+      },
+      {
+        "n": 1296,
+        "stock": {
+          "scan": "Index Scan",
+          "shape": "Nested Loop > Nested Loop > Index Scan smpe > Index Scan smps > Index Scan sd",
+          "hash": "92ab04b76f0dfcbcac02973b787b5057c8377ff95d7523df12234d7e199488d8"
+        },
+        "off": {
+          "scan": "Index Scan",
+          "shape": "Nested Loop > Nested Loop > Index Scan smpe > Index Scan smps > Index Scan sd",
+          "hash": "92ab04b76f0dfcbcac02973b787b5057c8377ff95d7523df12234d7e199488d8"
+        },
+        "full": {
+          "scan": "Index Scan",
+          "shape": "Sort > Nested Loop > Nested Loop > Bitmap Heap Scan smpe > Bitmap Index Scan > Index Scan sd > Index Scan smps",
+          "hash": "6c5c4dc612f1d8cd756ccc441bc642ea14490b7e85ec8c8d690697ba42b88514"
+        }
+      },
+      {
+        "n": 1355,
+        "stock": {
+          "scan": "Index Scan",
+          "shape": "Nested Loop > Nested Loop > Index Scan smpe > Index Scan smps > Index Scan sd",
+          "hash": "83e71daa6375c9581771d3e27aff703e2714051d6602abfa34857efb39c57059"
+        },
+        "off": {
+          "scan": "Index Scan",
+          "shape": "Nested Loop > Nested Loop > Index Scan smpe > Index Scan smps > Index Scan sd",
+          "hash": "83e71daa6375c9581771d3e27aff703e2714051d6602abfa34857efb39c57059"
+        },
+        "full": {
+          "scan": "Index Scan",
+          "shape": "Sort > Hash Join > Nested Loop > Bitmap Heap Scan smpe > Bitmap Index Scan > Index Scan sd > Hash > Seq Scan smps",
+          "hash": "f8be59dd3e93ddde4dd6908166d15c32dbe9b27a84dcc9709c8231206fe61ac0"
+        }
+      },
+      {
+        "n": 1356,
+        "stock": {
+          "scan": "Seq Scan",
+          "shape": "Sort > Nested Loop > Hash Join > Seq Scan sd > Hash > Bitmap Heap Scan smpe > Bitmap Index Scan > Memoize > Index Scan smps",
+          "hash": "0f013800cba243d206db83568c4b70d762907937b2abf8d1cf576c708dccc6c1"
+        },
+        "off": {
+          "scan": "Seq Scan",
+          "shape": "Sort > Nested Loop > Hash Join > Seq Scan sd > Hash > Bitmap Heap Scan smpe > Bitmap Index Scan > Memoize > Index Scan smps",
+          "hash": "0f013800cba243d206db83568c4b70d762907937b2abf8d1cf576c708dccc6c1"
+        },
+        "full": {
+          "scan": "Index Scan",
+          "shape": "Sort > Hash Join > Nested Loop > Bitmap Heap Scan smpe > Bitmap Index Scan > Index Scan sd > Hash > Seq Scan smps",
+          "hash": "3dc4ad6710f1535251b8df3d5964bbe9cdbe42a12574eb00299fc9fd578eb3fa"
+        }
+      },
+      {
+        "n": 1362,
+        "stock": {
+          "scan": "Seq Scan",
+          "shape": "Sort > Nested Loop > Hash Join > Seq Scan sd > Hash > Bitmap Heap Scan smpe > Bitmap Index Scan > Memoize > Index Scan smps",
+          "hash": "1ac197258ab21638268ddf4850bd36a73c3de99f734b69e6a07a4b2e8226062c"
+        },
+        "off": {
+          "scan": "Seq Scan",
+          "shape": "Sort > Nested Loop > Hash Join > Seq Scan sd > Hash > Bitmap Heap Scan smpe > Bitmap Index Scan > Memoize > Index Scan smps",
+          "hash": "1ac197258ab21638268ddf4850bd36a73c3de99f734b69e6a07a4b2e8226062c"
+        },
+        "full": {
+          "scan": "Index Scan",
+          "shape": "Sort > Hash Join > Nested Loop > Bitmap Heap Scan smpe > Bitmap Index Scan > Index Scan sd > Hash > Seq Scan smps",
+          "hash": "7a632cd4e054219b2efcb8c3aef1699e2629b5f90273c5e8b31ae5708a3b8a1f"
+        }
+      },
+      {
+        "n": 1363,
+        "stock": {
+          "scan": "Seq Scan",
+          "shape": "Sort > Nested Loop > Hash Join > Seq Scan sd > Hash > Bitmap Heap Scan smpe > Bitmap Index Scan > Memoize > Index Scan smps",
+          "hash": "d51dec114223d2ff1d954a97d8ebbc78ef4d87551860fcee1d478385e42a439e"
+        },
+        "off": {
+          "scan": "Seq Scan",
+          "shape": "Sort > Nested Loop > Hash Join > Seq Scan sd > Hash > Bitmap Heap Scan smpe > Bitmap Index Scan > Memoize > Index Scan smps",
+          "hash": "d51dec114223d2ff1d954a97d8ebbc78ef4d87551860fcee1d478385e42a439e"
+        },
+        "full": {
+          "scan": "Index Scan",
+          "shape": "Sort > Hash Join > Nested Loop > Bitmap Heap Scan smpe > Bitmap Index Scan > Index Scan sd > Hash > Seq Scan smps",
+          "hash": "45211b13fd66ce35d952509abae392fb89040b5fb42587160ab31331ed938872"
+        }
+      },
+      {
+        "n": 1440,
+        "stock": {
+          "scan": "Seq Scan",
+          "shape": "Sort > Nested Loop > Hash Join > Seq Scan sd > Hash > Bitmap Heap Scan smpe > Bitmap Index Scan > Memoize > Index Scan smps",
+          "hash": "1cc500160deb783ddba516acd47dea512293076f99b62238241333134dbbb866"
+        },
+        "off": {
+          "scan": "Seq Scan",
+          "shape": "Sort > Nested Loop > Hash Join > Seq Scan sd > Hash > Bitmap Heap Scan smpe > Bitmap Index Scan > Memoize > Index Scan smps",
+          "hash": "1cc500160deb783ddba516acd47dea512293076f99b62238241333134dbbb866"
+        },
+        "full": {
+          "scan": "Index Scan",
+          "shape": "Sort > Nested Loop > Hash Join > Bitmap Heap Scan smpe > Bitmap Index Scan > Hash > Seq Scan smps > Index Scan sd",
+          "hash": "1eeb2001f4f6c93b3d20258d5b08cfd6af911dc47f4a7b31583d762b330bd1be"
+        }
+      },
+      {
+        "n": 10080,
+        "stock": {
+          "scan": "Seq Scan",
+          "shape": "Sort > Hash Join > Hash Join > Seq Scan sd > Hash > Bitmap Heap Scan smpe > Bitmap Index Scan > Hash > Seq Scan smps",
+          "hash": "eaf40b7628161ba70b736b83dd329f796b1468cbef459acdef757f7eb1128dce"
+        },
+        "off": {
+          "scan": "Seq Scan",
+          "shape": "Sort > Hash Join > Hash Join > Seq Scan sd > Hash > Bitmap Heap Scan smpe > Bitmap Index Scan > Hash > Seq Scan smps",
+          "hash": "eaf40b7628161ba70b736b83dd329f796b1468cbef459acdef757f7eb1128dce"
+        },
+        "full": {
+          "scan": "Index Scan",
+          "shape": "Nested Loop > Nested Loop > Index Scan smpe > Index Scan smps > Index Scan sd",
+          "hash": "d37300ee48c50e8b1d461582b97fbecb33e44141f422463e740b99d71f940a94"
+        }
+      }
+    ]
+  },
+  {
+    "i": 6,
+    "hashes": [
+      "37|73098b6808ff43dd24e0b1f2667755d3",
+      "37|73098b6808ff43dd24e0b1f2667755d3"
+    ],
+    "edge": 1417,
+    "scans": "IIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIISSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS",
+    "rows": [
+      {
+        "n": 1224,
+        "stock": {
+          "scan": "Index Scan",
+          "shape": "Nested Loop > Nested Loop > Index Scan smpe > Index Scan smps > Index Scan sd",
+          "hash": "3d754b96dc04acc9fed31e511ab6380daef7d4869cda24f4365f8ebb4c8769ce"
+        },
+        "off": {
+          "scan": "Index Scan",
+          "shape": "Nested Loop > Nested Loop > Index Scan smpe > Index Scan smps > Index Scan sd",
+          "hash": "3d754b96dc04acc9fed31e511ab6380daef7d4869cda24f4365f8ebb4c8769ce"
+        },
+        "full": {
+          "scan": "Index Scan",
+          "shape": "Sort > Nested Loop > Nested Loop > Bitmap Heap Scan smpe > Bitmap Index Scan > Index Scan sd > Index Scan smps",
+          "hash": "d7837e463b62e95e9a07cb4e912c7bf6b870fa47dfcc457a27a80c86243e2e05"
+        }
+      },
+      {
+        "n": 1225,
+        "stock": {
+          "scan": "Index Scan",
+          "shape": "Nested Loop > Nested Loop > Index Scan smpe > Index Scan smps > Index Scan sd",
+          "hash": "6a17a6bf2ed660b41dbbee9e138e829f21901c72927076685edb4a83bbdb2ab7"
+        },
+        "off": {
+          "scan": "Index Scan",
+          "shape": "Nested Loop > Nested Loop > Index Scan smpe > Index Scan smps > Index Scan sd",
+          "hash": "6a17a6bf2ed660b41dbbee9e138e829f21901c72927076685edb4a83bbdb2ab7"
+        },
+        "full": {
+          "scan": "Index Scan",
+          "shape": "Sort > Nested Loop > Nested Loop > Bitmap Heap Scan smpe > Bitmap Index Scan > Index Scan sd > Index Scan smps",
+          "hash": "fe0c630e236cef727955d08f716b4b58a6d13d14c162e79bb571a2b29fdb10a2"
+        }
+      },
+      {
+        "n": 1296,
+        "stock": {
+          "scan": "Index Scan",
+          "shape": "Nested Loop > Nested Loop > Index Scan smpe > Index Scan smps > Index Scan sd",
+          "hash": "92ab04b76f0dfcbcac02973b787b5057c8377ff95d7523df12234d7e199488d8"
+        },
+        "off": {
+          "scan": "Index Scan",
+          "shape": "Nested Loop > Nested Loop > Index Scan smpe > Index Scan smps > Index Scan sd",
+          "hash": "92ab04b76f0dfcbcac02973b787b5057c8377ff95d7523df12234d7e199488d8"
+        },
+        "full": {
+          "scan": "Index Scan",
+          "shape": "Sort > Hash Join > Nested Loop > Bitmap Heap Scan smpe > Bitmap Index Scan > Index Scan sd > Hash > Seq Scan smps",
+          "hash": "9e21c616f63b1228579212faa79405febb3d11c16cedabd980380c7a66833466"
+        }
+      },
+      {
+        "n": 1362,
+        "stock": {
+          "scan": "Index Scan",
+          "shape": "Nested Loop > Nested Loop > Index Scan smpe > Index Scan smps > Index Scan sd",
+          "hash": "8c9795cd4e0f57732236056b2b7ec9ae2e870a7e19247056ef34ba62dadf922f"
+        },
+        "off": {
+          "scan": "Index Scan",
+          "shape": "Nested Loop > Nested Loop > Index Scan smpe > Index Scan smps > Index Scan sd",
+          "hash": "8c9795cd4e0f57732236056b2b7ec9ae2e870a7e19247056ef34ba62dadf922f"
+        },
+        "full": {
+          "scan": "Index Scan",
+          "shape": "Sort > Hash Join > Nested Loop > Bitmap Heap Scan smpe > Bitmap Index Scan > Index Scan sd > Hash > Seq Scan smps",
+          "hash": "7a632cd4e054219b2efcb8c3aef1699e2629b5f90273c5e8b31ae5708a3b8a1f"
+        }
+      },
+      {
+        "n": 1363,
+        "stock": {
+          "scan": "Index Scan",
+          "shape": "Nested Loop > Nested Loop > Index Scan smpe > Index Scan smps > Index Scan sd",
+          "hash": "d6b84458bbf960e9bf73d3aaa6becb678bc427f2833adc20aa390964dba98e83"
+        },
+        "off": {
+          "scan": "Index Scan",
+          "shape": "Nested Loop > Nested Loop > Index Scan smpe > Index Scan smps > Index Scan sd",
+          "hash": "d6b84458bbf960e9bf73d3aaa6becb678bc427f2833adc20aa390964dba98e83"
+        },
+        "full": {
+          "scan": "Index Scan",
+          "shape": "Sort > Nested Loop > Hash Join > Bitmap Heap Scan smpe > Bitmap Index Scan > Hash > Seq Scan smps > Index Scan sd",
+          "hash": "408ce20bf77f404935e655db8dde4cd932d9aa9e95f82496abca0008be90e15c"
+        }
+      },
+      {
+        "n": 1416,
+        "stock": {
+          "scan": "Index Scan",
+          "shape": "Nested Loop > Nested Loop > Index Scan smpe > Index Scan smps > Index Scan sd",
+          "hash": "6c5b11898e991faa2cd3633c40c05e40ef24daed39d82ef1ae2956697abdad20"
+        },
+        "off": {
+          "scan": "Index Scan",
+          "shape": "Nested Loop > Nested Loop > Index Scan smpe > Index Scan smps > Index Scan sd",
+          "hash": "6c5b11898e991faa2cd3633c40c05e40ef24daed39d82ef1ae2956697abdad20"
+        },
+        "full": {
+          "scan": "Index Scan",
+          "shape": "Sort > Nested Loop > Hash Join > Bitmap Heap Scan smpe > Bitmap Index Scan > Hash > Seq Scan smps > Index Scan sd",
+          "hash": "1af46f348d2dfe987ecda1391ca961afb17c21c91d1cba1a6cfaf30d9fb129b7"
+        }
+      },
+      {
+        "n": 1417,
+        "stock": {
+          "scan": "Seq Scan",
+          "shape": "Sort > Nested Loop > Hash Join > Seq Scan sd > Hash > Bitmap Heap Scan smpe > Bitmap Index Scan > Memoize > Index Scan smps",
+          "hash": "5f0042f52e3241f61a65fb03fe60bcb8ba2bccbedfadd8a849b01d490e2eeee8"
+        },
+        "off": {
+          "scan": "Seq Scan",
+          "shape": "Sort > Nested Loop > Hash Join > Seq Scan sd > Hash > Bitmap Heap Scan smpe > Bitmap Index Scan > Memoize > Index Scan smps",
+          "hash": "5f0042f52e3241f61a65fb03fe60bcb8ba2bccbedfadd8a849b01d490e2eeee8"
+        },
+        "full": {
+          "scan": "Index Scan",
+          "shape": "Sort > Nested Loop > Hash Join > Bitmap Heap Scan smpe > Bitmap Index Scan > Hash > Seq Scan smps > Index Scan sd",
+          "hash": "f88a01e146e78dcb725bb6e181f1134f99adccc0492162f0661a8cf2ee472050"
+        }
+      },
+      {
+        "n": 1440,
+        "stock": {
+          "scan": "Seq Scan",
+          "shape": "Sort > Nested Loop > Hash Join > Seq Scan sd > Hash > Bitmap Heap Scan smpe > Bitmap Index Scan > Memoize > Index Scan smps",
+          "hash": "1cc500160deb783ddba516acd47dea512293076f99b62238241333134dbbb866"
+        },
+        "off": {
+          "scan": "Seq Scan",
+          "shape": "Sort > Nested Loop > Hash Join > Seq Scan sd > Hash > Bitmap Heap Scan smpe > Bitmap Index Scan > Memoize > Index Scan smps",
+          "hash": "1cc500160deb783ddba516acd47dea512293076f99b62238241333134dbbb866"
+        },
+        "full": {
+          "scan": "Index Scan",
+          "shape": "Sort > Nested Loop > Hash Join > Bitmap Heap Scan smpe > Bitmap Index Scan > Hash > Seq Scan smps > Index Scan sd",
+          "hash": "1eeb2001f4f6c93b3d20258d5b08cfd6af911dc47f4a7b31583d762b330bd1be"
+        }
+      },
+      {
+        "n": 10080,
+        "stock": {
+          "scan": "Seq Scan",
+          "shape": "Sort > Hash Join > Hash Join > Seq Scan sd > Hash > Bitmap Heap Scan smpe > Bitmap Index Scan > Hash > Seq Scan smps",
+          "hash": "eaf40b7628161ba70b736b83dd329f796b1468cbef459acdef757f7eb1128dce"
+        },
+        "off": {
+          "scan": "Seq Scan",
+          "shape": "Sort > Hash Join > Hash Join > Seq Scan sd > Hash > Bitmap Heap Scan smpe > Bitmap Index Scan > Hash > Seq Scan smps",
+          "hash": "eaf40b7628161ba70b736b83dd329f796b1468cbef459acdef757f7eb1128dce"
+        },
+        "full": {
+          "scan": "Index Scan",
+          "shape": "Nested Loop > Nested Loop > Index Scan smpe > Index Scan smps > Index Scan sd",
+          "hash": "d37300ee48c50e8b1d461582b97fbecb33e44141f422463e740b99d71f940a94"
+        }
+      }
+    ]
+  },
+  {
+    "i": 7,
+    "hashes": [
+      "37|4e20c135351014d8f6b73a4da87d4ca4",
+      "37|4e20c135351014d8f6b73a4da87d4ca4"
+    ],
+    "edge": 1434,
+    "scans": "IIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIISSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS",
+    "rows": [
+      {
+        "n": 1224,
+        "stock": {
+          "scan": "Index Scan",
+          "shape": "Nested Loop > Nested Loop > Index Scan smpe > Index Scan smps > Index Scan sd",
+          "hash": "3d754b96dc04acc9fed31e511ab6380daef7d4869cda24f4365f8ebb4c8769ce"
+        },
+        "off": {
+          "scan": "Index Scan",
+          "shape": "Nested Loop > Nested Loop > Index Scan smpe > Index Scan smps > Index Scan sd",
+          "hash": "3d754b96dc04acc9fed31e511ab6380daef7d4869cda24f4365f8ebb4c8769ce"
+        },
+        "full": {
+          "scan": "Index Scan",
+          "shape": "Sort > Nested Loop > Nested Loop > Bitmap Heap Scan smpe > Bitmap Index Scan > Index Scan sd > Index Scan smps",
+          "hash": "d7837e463b62e95e9a07cb4e912c7bf6b870fa47dfcc457a27a80c86243e2e05"
+        }
+      },
+      {
+        "n": 1225,
+        "stock": {
+          "scan": "Index Scan",
+          "shape": "Nested Loop > Nested Loop > Index Scan smpe > Index Scan smps > Index Scan sd",
+          "hash": "6a17a6bf2ed660b41dbbee9e138e829f21901c72927076685edb4a83bbdb2ab7"
+        },
+        "off": {
+          "scan": "Index Scan",
+          "shape": "Nested Loop > Nested Loop > Index Scan smpe > Index Scan smps > Index Scan sd",
+          "hash": "6a17a6bf2ed660b41dbbee9e138e829f21901c72927076685edb4a83bbdb2ab7"
+        },
+        "full": {
+          "scan": "Index Scan",
+          "shape": "Sort > Nested Loop > Nested Loop > Bitmap Heap Scan smpe > Bitmap Index Scan > Index Scan sd > Index Scan smps",
+          "hash": "fe0c630e236cef727955d08f716b4b58a6d13d14c162e79bb571a2b29fdb10a2"
+        }
+      },
+      {
+        "n": 1296,
+        "stock": {
+          "scan": "Index Scan",
+          "shape": "Nested Loop > Nested Loop > Index Scan smpe > Index Scan smps > Index Scan sd",
+          "hash": "92ab04b76f0dfcbcac02973b787b5057c8377ff95d7523df12234d7e199488d8"
+        },
+        "off": {
+          "scan": "Index Scan",
+          "shape": "Nested Loop > Nested Loop > Index Scan smpe > Index Scan smps > Index Scan sd",
+          "hash": "92ab04b76f0dfcbcac02973b787b5057c8377ff95d7523df12234d7e199488d8"
+        },
+        "full": {
+          "scan": "Index Scan",
+          "shape": "Sort > Nested Loop > Nested Loop > Bitmap Heap Scan smpe > Bitmap Index Scan > Index Scan sd > Index Scan smps",
+          "hash": "6c5c4dc612f1d8cd756ccc441bc642ea14490b7e85ec8c8d690697ba42b88514"
+        }
+      },
+      {
+        "n": 1362,
+        "stock": {
+          "scan": "Index Scan",
+          "shape": "Nested Loop > Nested Loop > Index Scan smpe > Index Scan smps > Index Scan sd",
+          "hash": "8c9795cd4e0f57732236056b2b7ec9ae2e870a7e19247056ef34ba62dadf922f"
+        },
+        "off": {
+          "scan": "Index Scan",
+          "shape": "Nested Loop > Nested Loop > Index Scan smpe > Index Scan smps > Index Scan sd",
+          "hash": "8c9795cd4e0f57732236056b2b7ec9ae2e870a7e19247056ef34ba62dadf922f"
+        },
+        "full": {
+          "scan": "Index Scan",
+          "shape": "Sort > Hash Join > Nested Loop > Bitmap Heap Scan smpe > Bitmap Index Scan > Index Scan sd > Hash > Seq Scan smps",
+          "hash": "7a632cd4e054219b2efcb8c3aef1699e2629b5f90273c5e8b31ae5708a3b8a1f"
+        }
+      },
+      {
+        "n": 1363,
+        "stock": {
+          "scan": "Index Scan",
+          "shape": "Nested Loop > Nested Loop > Index Scan smpe > Index Scan smps > Index Scan sd",
+          "hash": "d6b84458bbf960e9bf73d3aaa6becb678bc427f2833adc20aa390964dba98e83"
+        },
+        "off": {
+          "scan": "Index Scan",
+          "shape": "Nested Loop > Nested Loop > Index Scan smpe > Index Scan smps > Index Scan sd",
+          "hash": "d6b84458bbf960e9bf73d3aaa6becb678bc427f2833adc20aa390964dba98e83"
+        },
+        "full": {
+          "scan": "Index Scan",
+          "shape": "Sort > Hash Join > Nested Loop > Bitmap Heap Scan smpe > Bitmap Index Scan > Index Scan sd > Hash > Seq Scan smps",
+          "hash": "45211b13fd66ce35d952509abae392fb89040b5fb42587160ab31331ed938872"
+        }
+      },
+      {
+        "n": 1433,
+        "stock": {
+          "scan": "Index Scan",
+          "shape": "Nested Loop > Nested Loop > Index Scan smpe > Index Scan smps > Index Scan sd",
+          "hash": "2046be841fd0c48f832ccc9c8e5120d315efd06784638256c89bef6e7adc454e"
+        },
+        "off": {
+          "scan": "Index Scan",
+          "shape": "Nested Loop > Nested Loop > Index Scan smpe > Index Scan smps > Index Scan sd",
+          "hash": "2046be841fd0c48f832ccc9c8e5120d315efd06784638256c89bef6e7adc454e"
+        },
+        "full": {
+          "scan": "Index Scan",
+          "shape": "Sort > Nested Loop > Hash Join > Bitmap Heap Scan smpe > Bitmap Index Scan > Hash > Seq Scan smps > Index Scan sd",
+          "hash": "97ca6b885c9344f712286bf3f69a62a0942fbd10b187dd601c92ee9caa8b7c34"
+        }
+      },
+      {
+        "n": 1434,
+        "stock": {
+          "scan": "Seq Scan",
+          "shape": "Sort > Nested Loop > Hash Join > Seq Scan sd > Hash > Bitmap Heap Scan smpe > Bitmap Index Scan > Memoize > Index Scan smps",
+          "hash": "5f811fb7b9784deb45654e425c971818972c66b25de5b5998d5c60efb6bf4474"
+        },
+        "off": {
+          "scan": "Seq Scan",
+          "shape": "Sort > Nested Loop > Hash Join > Seq Scan sd > Hash > Bitmap Heap Scan smpe > Bitmap Index Scan > Memoize > Index Scan smps",
+          "hash": "5f811fb7b9784deb45654e425c971818972c66b25de5b5998d5c60efb6bf4474"
+        },
+        "full": {
+          "scan": "Index Scan",
+          "shape": "Sort > Nested Loop > Hash Join > Bitmap Heap Scan smpe > Bitmap Index Scan > Hash > Seq Scan smps > Index Scan sd",
+          "hash": "51e4103ebecadc89089065d6b5128ffcff6be30098364b86044b7e32c47bc0f7"
+        }
+      },
+      {
+        "n": 1440,
+        "stock": {
+          "scan": "Seq Scan",
+          "shape": "Sort > Nested Loop > Hash Join > Seq Scan sd > Hash > Bitmap Heap Scan smpe > Bitmap Index Scan > Memoize > Index Scan smps",
+          "hash": "1cc500160deb783ddba516acd47dea512293076f99b62238241333134dbbb866"
+        },
+        "off": {
+          "scan": "Seq Scan",
+          "shape": "Sort > Nested Loop > Hash Join > Seq Scan sd > Hash > Bitmap Heap Scan smpe > Bitmap Index Scan > Memoize > Index Scan smps",
+          "hash": "1cc500160deb783ddba516acd47dea512293076f99b62238241333134dbbb866"
+        },
+        "full": {
+          "scan": "Index Scan",
+          "shape": "Sort > Nested Loop > Hash Join > Bitmap Heap Scan smpe > Bitmap Index Scan > Hash > Seq Scan smps > Index Scan sd",
+          "hash": "1eeb2001f4f6c93b3d20258d5b08cfd6af911dc47f4a7b31583d762b330bd1be"
+        }
+      },
+      {
+        "n": 10080,
+        "stock": {
+          "scan": "Seq Scan",
+          "shape": "Sort > Hash Join > Hash Join > Seq Scan sd > Hash > Bitmap Heap Scan smpe > Bitmap Index Scan > Hash > Seq Scan smps",
+          "hash": "eaf40b7628161ba70b736b83dd329f796b1468cbef459acdef757f7eb1128dce"
+        },
+        "off": {
+          "scan": "Seq Scan",
+          "shape": "Sort > Hash Join > Hash Join > Seq Scan sd > Hash > Bitmap Heap Scan smpe > Bitmap Index Scan > Hash > Seq Scan smps",
+          "hash": "eaf40b7628161ba70b736b83dd329f796b1468cbef459acdef757f7eb1128dce"
+        },
+        "full": {
+          "scan": "Index Scan",
+          "shape": "Nested Loop > Nested Loop > Index Scan smpe > Index Scan smps > Index Scan sd",
+          "hash": "d37300ee48c50e8b1d461582b97fbecb33e44141f422463e740b99d71f940a94"
+        }
+      }
+    ]
+  },
+  {
+    "i": 8,
+    "hashes": [
+      "37|fba3e5d241c354fe3649f7fe4ca5cdaf",
+      "37|fba3e5d241c354fe3649f7fe4ca5cdaf"
+    ],
+    "edge": 1427,
+    "scans": "IIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIISSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS",
+    "rows": [
+      {
+        "n": 1224,
+        "stock": {
+          "scan": "Index Scan",
+          "shape": "Nested Loop > Nested Loop > Index Scan smpe > Index Scan smps > Index Scan sd",
+          "hash": "3d754b96dc04acc9fed31e511ab6380daef7d4869cda24f4365f8ebb4c8769ce"
+        },
+        "off": {
+          "scan": "Index Scan",
+          "shape": "Nested Loop > Nested Loop > Index Scan smpe > Index Scan smps > Index Scan sd",
+          "hash": "3d754b96dc04acc9fed31e511ab6380daef7d4869cda24f4365f8ebb4c8769ce"
+        },
+        "full": {
+          "scan": "Index Scan",
+          "shape": "Sort > Nested Loop > Nested Loop > Bitmap Heap Scan smpe > Bitmap Index Scan > Index Scan sd > Index Scan smps",
+          "hash": "d7837e463b62e95e9a07cb4e912c7bf6b870fa47dfcc457a27a80c86243e2e05"
+        }
+      },
+      {
+        "n": 1225,
+        "stock": {
+          "scan": "Index Scan",
+          "shape": "Nested Loop > Nested Loop > Index Scan smpe > Index Scan smps > Index Scan sd",
+          "hash": "6a17a6bf2ed660b41dbbee9e138e829f21901c72927076685edb4a83bbdb2ab7"
+        },
+        "off": {
+          "scan": "Index Scan",
+          "shape": "Nested Loop > Nested Loop > Index Scan smpe > Index Scan smps > Index Scan sd",
+          "hash": "6a17a6bf2ed660b41dbbee9e138e829f21901c72927076685edb4a83bbdb2ab7"
+        },
+        "full": {
+          "scan": "Index Scan",
+          "shape": "Sort > Nested Loop > Nested Loop > Bitmap Heap Scan smpe > Bitmap Index Scan > Index Scan sd > Index Scan smps",
+          "hash": "fe0c630e236cef727955d08f716b4b58a6d13d14c162e79bb571a2b29fdb10a2"
+        }
+      },
+      {
+        "n": 1296,
+        "stock": {
+          "scan": "Index Scan",
+          "shape": "Nested Loop > Nested Loop > Index Scan smpe > Index Scan smps > Index Scan sd",
+          "hash": "92ab04b76f0dfcbcac02973b787b5057c8377ff95d7523df12234d7e199488d8"
+        },
+        "off": {
+          "scan": "Index Scan",
+          "shape": "Nested Loop > Nested Loop > Index Scan smpe > Index Scan smps > Index Scan sd",
+          "hash": "92ab04b76f0dfcbcac02973b787b5057c8377ff95d7523df12234d7e199488d8"
+        },
+        "full": {
+          "scan": "Index Scan",
+          "shape": "Sort > Hash Join > Nested Loop > Bitmap Heap Scan smpe > Bitmap Index Scan > Index Scan sd > Hash > Seq Scan smps",
+          "hash": "9e21c616f63b1228579212faa79405febb3d11c16cedabd980380c7a66833466"
+        }
+      },
+      {
+        "n": 1362,
+        "stock": {
+          "scan": "Index Scan",
+          "shape": "Nested Loop > Nested Loop > Index Scan smpe > Index Scan smps > Index Scan sd",
+          "hash": "8c9795cd4e0f57732236056b2b7ec9ae2e870a7e19247056ef34ba62dadf922f"
+        },
+        "off": {
+          "scan": "Index Scan",
+          "shape": "Nested Loop > Nested Loop > Index Scan smpe > Index Scan smps > Index Scan sd",
+          "hash": "8c9795cd4e0f57732236056b2b7ec9ae2e870a7e19247056ef34ba62dadf922f"
+        },
+        "full": {
+          "scan": "Index Scan",
+          "shape": "Sort > Hash Join > Nested Loop > Bitmap Heap Scan smpe > Bitmap Index Scan > Index Scan sd > Hash > Seq Scan smps",
+          "hash": "7a632cd4e054219b2efcb8c3aef1699e2629b5f90273c5e8b31ae5708a3b8a1f"
+        }
+      },
+      {
+        "n": 1363,
+        "stock": {
+          "scan": "Index Scan",
+          "shape": "Nested Loop > Nested Loop > Index Scan smpe > Index Scan smps > Index Scan sd",
+          "hash": "d6b84458bbf960e9bf73d3aaa6becb678bc427f2833adc20aa390964dba98e83"
+        },
+        "off": {
+          "scan": "Index Scan",
+          "shape": "Nested Loop > Nested Loop > Index Scan smpe > Index Scan smps > Index Scan sd",
+          "hash": "d6b84458bbf960e9bf73d3aaa6becb678bc427f2833adc20aa390964dba98e83"
+        },
+        "full": {
+          "scan": "Index Scan",
+          "shape": "Sort > Hash Join > Nested Loop > Bitmap Heap Scan smpe > Bitmap Index Scan > Index Scan sd > Hash > Seq Scan smps",
+          "hash": "45211b13fd66ce35d952509abae392fb89040b5fb42587160ab31331ed938872"
+        }
+      },
+      {
+        "n": 1426,
+        "stock": {
+          "scan": "Index Scan",
+          "shape": "Nested Loop > Nested Loop > Index Scan smpe > Index Scan smps > Index Scan sd",
+          "hash": "b6bf5e0cccb190ea335a87e1d9f4db1962b74ba7f485de7a15e36a4a0ab036ac"
+        },
+        "off": {
+          "scan": "Index Scan",
+          "shape": "Nested Loop > Nested Loop > Index Scan smpe > Index Scan smps > Index Scan sd",
+          "hash": "b6bf5e0cccb190ea335a87e1d9f4db1962b74ba7f485de7a15e36a4a0ab036ac"
+        },
+        "full": {
+          "scan": "Index Scan",
+          "shape": "Sort > Nested Loop > Hash Join > Bitmap Heap Scan smpe > Bitmap Index Scan > Hash > Seq Scan smps > Index Scan sd",
+          "hash": "51e61dcde818c8e876b6fa5a4557626d694e3c052e424d5fe15be5b280180d56"
+        }
+      },
+      {
+        "n": 1427,
+        "stock": {
+          "scan": "Seq Scan",
+          "shape": "Sort > Nested Loop > Hash Join > Seq Scan sd > Hash > Bitmap Heap Scan smpe > Bitmap Index Scan > Memoize > Index Scan smps",
+          "hash": "3f5c7c2fbe9fbe857d5e4e2f7752fcf55fdbae220bc67d84122e2e5a00219286"
+        },
+        "off": {
+          "scan": "Seq Scan",
+          "shape": "Sort > Nested Loop > Hash Join > Seq Scan sd > Hash > Bitmap Heap Scan smpe > Bitmap Index Scan > Memoize > Index Scan smps",
+          "hash": "3f5c7c2fbe9fbe857d5e4e2f7752fcf55fdbae220bc67d84122e2e5a00219286"
+        },
+        "full": {
+          "scan": "Index Scan",
+          "shape": "Sort > Nested Loop > Hash Join > Bitmap Heap Scan smpe > Bitmap Index Scan > Hash > Seq Scan smps > Index Scan sd",
+          "hash": "7960ec956841b785c732a95d3e08effd115df3c770a493630ec1951120dce81c"
+        }
+      },
+      {
+        "n": 1440,
+        "stock": {
+          "scan": "Seq Scan",
+          "shape": "Sort > Nested Loop > Hash Join > Seq Scan sd > Hash > Bitmap Heap Scan smpe > Bitmap Index Scan > Memoize > Index Scan smps",
+          "hash": "1cc500160deb783ddba516acd47dea512293076f99b62238241333134dbbb866"
+        },
+        "off": {
+          "scan": "Seq Scan",
+          "shape": "Sort > Nested Loop > Hash Join > Seq Scan sd > Hash > Bitmap Heap Scan smpe > Bitmap Index Scan > Memoize > Index Scan smps",
+          "hash": "1cc500160deb783ddba516acd47dea512293076f99b62238241333134dbbb866"
+        },
+        "full": {
+          "scan": "Index Scan",
+          "shape": "Sort > Nested Loop > Hash Join > Bitmap Heap Scan smpe > Bitmap Index Scan > Hash > Seq Scan smps > Index Scan sd",
+          "hash": "1eeb2001f4f6c93b3d20258d5b08cfd6af911dc47f4a7b31583d762b330bd1be"
+        }
+      },
+      {
+        "n": 10080,
+        "stock": {
+          "scan": "Seq Scan",
+          "shape": "Sort > Hash Join > Hash Join > Seq Scan sd > Hash > Bitmap Heap Scan smpe > Bitmap Index Scan > Hash > Seq Scan smps",
+          "hash": "eaf40b7628161ba70b736b83dd329f796b1468cbef459acdef757f7eb1128dce"
+        },
+        "off": {
+          "scan": "Seq Scan",
+          "shape": "Sort > Hash Join > Hash Join > Seq Scan sd > Hash > Bitmap Heap Scan smpe > Bitmap Index Scan > Hash > Seq Scan smps",
+          "hash": "eaf40b7628161ba70b736b83dd329f796b1468cbef459acdef757f7eb1128dce"
+        },
+        "full": {
+          "scan": "Index Scan",
+          "shape": "Nested Loop > Nested Loop > Index Scan smpe > Index Scan smps > Index Scan sd",
+          "hash": "d37300ee48c50e8b1d461582b97fbecb33e44141f422463e740b99d71f940a94"
+        }
+      }
+    ]
+  },
+  {
+    "i": 9,
+    "hashes": [
+      "37|23609e51c69b215bd5687db889157edf",
+      "37|23609e51c69b215bd5687db889157edf"
+    ],
+    "edge": 1402,
+    "scans": "IIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIISSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS",
+    "rows": [
+      {
+        "n": 1224,
+        "stock": {
+          "scan": "Index Scan",
+          "shape": "Nested Loop > Nested Loop > Index Scan smpe > Index Scan smps > Index Scan sd",
+          "hash": "3d754b96dc04acc9fed31e511ab6380daef7d4869cda24f4365f8ebb4c8769ce"
+        },
+        "off": {
+          "scan": "Index Scan",
+          "shape": "Nested Loop > Nested Loop > Index Scan smpe > Index Scan smps > Index Scan sd",
+          "hash": "3d754b96dc04acc9fed31e511ab6380daef7d4869cda24f4365f8ebb4c8769ce"
+        },
+        "full": {
+          "scan": "Index Scan",
+          "shape": "Sort > Nested Loop > Nested Loop > Bitmap Heap Scan smpe > Bitmap Index Scan > Index Scan sd > Index Scan smps",
+          "hash": "d7837e463b62e95e9a07cb4e912c7bf6b870fa47dfcc457a27a80c86243e2e05"
+        }
+      },
+      {
+        "n": 1225,
+        "stock": {
+          "scan": "Index Scan",
+          "shape": "Nested Loop > Nested Loop > Index Scan smpe > Index Scan smps > Index Scan sd",
+          "hash": "6a17a6bf2ed660b41dbbee9e138e829f21901c72927076685edb4a83bbdb2ab7"
+        },
+        "off": {
+          "scan": "Index Scan",
+          "shape": "Nested Loop > Nested Loop > Index Scan smpe > Index Scan smps > Index Scan sd",
+          "hash": "6a17a6bf2ed660b41dbbee9e138e829f21901c72927076685edb4a83bbdb2ab7"
+        },
+        "full": {
+          "scan": "Index Scan",
+          "shape": "Sort > Nested Loop > Nested Loop > Bitmap Heap Scan smpe > Bitmap Index Scan > Index Scan sd > Index Scan smps",
+          "hash": "fe0c630e236cef727955d08f716b4b58a6d13d14c162e79bb571a2b29fdb10a2"
+        }
+      },
+      {
+        "n": 1296,
+        "stock": {
+          "scan": "Index Scan",
+          "shape": "Nested Loop > Nested Loop > Index Scan smpe > Index Scan smps > Index Scan sd",
+          "hash": "92ab04b76f0dfcbcac02973b787b5057c8377ff95d7523df12234d7e199488d8"
+        },
+        "off": {
+          "scan": "Index Scan",
+          "shape": "Nested Loop > Nested Loop > Index Scan smpe > Index Scan smps > Index Scan sd",
+          "hash": "92ab04b76f0dfcbcac02973b787b5057c8377ff95d7523df12234d7e199488d8"
+        },
+        "full": {
+          "scan": "Index Scan",
+          "shape": "Sort > Nested Loop > Nested Loop > Bitmap Heap Scan smpe > Bitmap Index Scan > Index Scan sd > Index Scan smps",
+          "hash": "6c5c4dc612f1d8cd756ccc441bc642ea14490b7e85ec8c8d690697ba42b88514"
+        }
+      },
+      {
+        "n": 1362,
+        "stock": {
+          "scan": "Index Scan",
+          "shape": "Nested Loop > Nested Loop > Index Scan smpe > Index Scan smps > Index Scan sd",
+          "hash": "8c9795cd4e0f57732236056b2b7ec9ae2e870a7e19247056ef34ba62dadf922f"
+        },
+        "off": {
+          "scan": "Index Scan",
+          "shape": "Nested Loop > Nested Loop > Index Scan smpe > Index Scan smps > Index Scan sd",
+          "hash": "8c9795cd4e0f57732236056b2b7ec9ae2e870a7e19247056ef34ba62dadf922f"
+        },
+        "full": {
+          "scan": "Index Scan",
+          "shape": "Sort > Hash Join > Nested Loop > Bitmap Heap Scan smpe > Bitmap Index Scan > Index Scan sd > Hash > Seq Scan smps",
+          "hash": "7a632cd4e054219b2efcb8c3aef1699e2629b5f90273c5e8b31ae5708a3b8a1f"
+        }
+      },
+      {
+        "n": 1363,
+        "stock": {
+          "scan": "Index Scan",
+          "shape": "Nested Loop > Nested Loop > Index Scan smpe > Index Scan smps > Index Scan sd",
+          "hash": "d6b84458bbf960e9bf73d3aaa6becb678bc427f2833adc20aa390964dba98e83"
+        },
+        "off": {
+          "scan": "Index Scan",
+          "shape": "Nested Loop > Nested Loop > Index Scan smpe > Index Scan smps > Index Scan sd",
+          "hash": "d6b84458bbf960e9bf73d3aaa6becb678bc427f2833adc20aa390964dba98e83"
+        },
+        "full": {
+          "scan": "Index Scan",
+          "shape": "Sort > Hash Join > Nested Loop > Bitmap Heap Scan smpe > Bitmap Index Scan > Index Scan sd > Hash > Seq Scan smps",
+          "hash": "45211b13fd66ce35d952509abae392fb89040b5fb42587160ab31331ed938872"
+        }
+      },
+      {
+        "n": 1401,
+        "stock": {
+          "scan": "Index Scan",
+          "shape": "Nested Loop > Nested Loop > Index Scan smpe > Index Scan smps > Index Scan sd",
+          "hash": "e5f134e1692601225130429c8037a803447fd0c2e256addd565d73c0f4a41574"
+        },
+        "off": {
+          "scan": "Index Scan",
+          "shape": "Nested Loop > Nested Loop > Index Scan smpe > Index Scan smps > Index Scan sd",
+          "hash": "e5f134e1692601225130429c8037a803447fd0c2e256addd565d73c0f4a41574"
+        },
+        "full": {
+          "scan": "Index Scan",
+          "shape": "Sort > Hash Join > Nested Loop > Bitmap Heap Scan smpe > Bitmap Index Scan > Index Scan sd > Hash > Seq Scan smps",
+          "hash": "ae4bdae0b982d00fe4b273ffbec40754d5d1812618e88aa1239b60da827f6000"
+        }
+      },
+      {
+        "n": 1402,
+        "stock": {
+          "scan": "Seq Scan",
+          "shape": "Sort > Nested Loop > Hash Join > Seq Scan sd > Hash > Bitmap Heap Scan smpe > Bitmap Index Scan > Memoize > Index Scan smps",
+          "hash": "104f0efa09424c46623e21f9ed15015a0c6aa2f3a249b52ec02db168215f8627"
+        },
+        "off": {
+          "scan": "Seq Scan",
+          "shape": "Sort > Nested Loop > Hash Join > Seq Scan sd > Hash > Bitmap Heap Scan smpe > Bitmap Index Scan > Memoize > Index Scan smps",
+          "hash": "104f0efa09424c46623e21f9ed15015a0c6aa2f3a249b52ec02db168215f8627"
+        },
+        "full": {
+          "scan": "Index Scan",
+          "shape": "Sort > Hash Join > Nested Loop > Bitmap Heap Scan smpe > Bitmap Index Scan > Index Scan sd > Hash > Seq Scan smps",
+          "hash": "6fb57777bdcfbee1b266e5e537a88344794344eac46c26df044afe60ff4dfef4"
+        }
+      },
+      {
+        "n": 1440,
+        "stock": {
+          "scan": "Seq Scan",
+          "shape": "Sort > Nested Loop > Hash Join > Seq Scan sd > Hash > Bitmap Heap Scan smpe > Bitmap Index Scan > Memoize > Index Scan smps",
+          "hash": "1cc500160deb783ddba516acd47dea512293076f99b62238241333134dbbb866"
+        },
+        "off": {
+          "scan": "Seq Scan",
+          "shape": "Sort > Nested Loop > Hash Join > Seq Scan sd > Hash > Bitmap Heap Scan smpe > Bitmap Index Scan > Memoize > Index Scan smps",
+          "hash": "1cc500160deb783ddba516acd47dea512293076f99b62238241333134dbbb866"
+        },
+        "full": {
+          "scan": "Index Scan",
+          "shape": "Sort > Hash Join > Nested Loop > Bitmap Heap Scan smpe > Bitmap Index Scan > Index Scan sd > Hash > Seq Scan smps",
+          "hash": "0ee5158773d4c92cb87bbafa429b04c9168147b3ed2eead9aa49a680db711e80"
+        }
+      },
+      {
+        "n": 10080,
+        "stock": {
+          "scan": "Seq Scan",
+          "shape": "Sort > Hash Join > Hash Join > Seq Scan sd > Hash > Bitmap Heap Scan smpe > Bitmap Index Scan > Hash > Seq Scan smps",
+          "hash": "eaf40b7628161ba70b736b83dd329f796b1468cbef459acdef757f7eb1128dce"
+        },
+        "off": {
+          "scan": "Seq Scan",
+          "shape": "Sort > Hash Join > Hash Join > Seq Scan sd > Hash > Bitmap Heap Scan smpe > Bitmap Index Scan > Hash > Seq Scan smps",
+          "hash": "eaf40b7628161ba70b736b83dd329f796b1468cbef459acdef757f7eb1128dce"
+        },
+        "full": {
+          "scan": "Index Scan",
+          "shape": "Nested Loop > Nested Loop > Index Scan smpe > Index Scan smps > Index Scan sd",
+          "hash": "d37300ee48c50e8b1d461582b97fbecb33e44141f422463e740b99d71f940a94"
+        }
+      }
+    ]
+  },
+  {
+    "i": 10,
+    "hashes": [
+      "37|638f1853726356bb3a02fe30668b118f",
+      "37|638f1853726356bb3a02fe30668b118f"
+    ],
+    "edge": 1306,
+    "scans": "IIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIISSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS",
+    "rows": [
+      {
+        "n": 1224,
+        "stock": {
+          "scan": "Index Scan",
+          "shape": "Nested Loop > Nested Loop > Index Scan smpe > Index Scan smps > Index Scan sd",
+          "hash": "3d754b96dc04acc9fed31e511ab6380daef7d4869cda24f4365f8ebb4c8769ce"
+        },
+        "off": {
+          "scan": "Index Scan",
+          "shape": "Nested Loop > Nested Loop > Index Scan smpe > Index Scan smps > Index Scan sd",
+          "hash": "3d754b96dc04acc9fed31e511ab6380daef7d4869cda24f4365f8ebb4c8769ce"
+        },
+        "full": {
+          "scan": "Index Scan",
+          "shape": "Sort > Nested Loop > Nested Loop > Bitmap Heap Scan smpe > Bitmap Index Scan > Index Scan sd > Index Scan smps",
+          "hash": "d7837e463b62e95e9a07cb4e912c7bf6b870fa47dfcc457a27a80c86243e2e05"
+        }
+      },
+      {
+        "n": 1225,
+        "stock": {
+          "scan": "Index Scan",
+          "shape": "Nested Loop > Nested Loop > Index Scan smpe > Index Scan smps > Index Scan sd",
+          "hash": "6a17a6bf2ed660b41dbbee9e138e829f21901c72927076685edb4a83bbdb2ab7"
+        },
+        "off": {
+          "scan": "Index Scan",
+          "shape": "Nested Loop > Nested Loop > Index Scan smpe > Index Scan smps > Index Scan sd",
+          "hash": "6a17a6bf2ed660b41dbbee9e138e829f21901c72927076685edb4a83bbdb2ab7"
+        },
+        "full": {
+          "scan": "Index Scan",
+          "shape": "Sort > Nested Loop > Nested Loop > Bitmap Heap Scan smpe > Bitmap Index Scan > Index Scan sd > Index Scan smps",
+          "hash": "fe0c630e236cef727955d08f716b4b58a6d13d14c162e79bb571a2b29fdb10a2"
+        }
+      },
+      {
+        "n": 1296,
+        "stock": {
+          "scan": "Index Scan",
+          "shape": "Nested Loop > Nested Loop > Index Scan smpe > Index Scan smps > Index Scan sd",
+          "hash": "92ab04b76f0dfcbcac02973b787b5057c8377ff95d7523df12234d7e199488d8"
+        },
+        "off": {
+          "scan": "Index Scan",
+          "shape": "Nested Loop > Nested Loop > Index Scan smpe > Index Scan smps > Index Scan sd",
+          "hash": "92ab04b76f0dfcbcac02973b787b5057c8377ff95d7523df12234d7e199488d8"
+        },
+        "full": {
+          "scan": "Index Scan",
+          "shape": "Sort > Hash Join > Nested Loop > Bitmap Heap Scan smpe > Bitmap Index Scan > Index Scan sd > Hash > Seq Scan smps",
+          "hash": "9e21c616f63b1228579212faa79405febb3d11c16cedabd980380c7a66833466"
+        }
+      },
+      {
+        "n": 1305,
+        "stock": {
+          "scan": "Index Scan",
+          "shape": "Nested Loop > Nested Loop > Index Scan smpe > Index Scan smps > Index Scan sd",
+          "hash": "7b89b843da195a9e4c2f84b521c696f6a433c6783792afe12bf057bf964681ae"
+        },
+        "off": {
+          "scan": "Index Scan",
+          "shape": "Nested Loop > Nested Loop > Index Scan smpe > Index Scan smps > Index Scan sd",
+          "hash": "7b89b843da195a9e4c2f84b521c696f6a433c6783792afe12bf057bf964681ae"
+        },
+        "full": {
+          "scan": "Index Scan",
+          "shape": "Sort > Hash Join > Nested Loop > Bitmap Heap Scan smpe > Bitmap Index Scan > Index Scan sd > Hash > Seq Scan smps",
+          "hash": "664cbfef7e13a3baae9f62a297b49831769ef86970d127e53c20ecde45b0882e"
+        }
+      },
+      {
+        "n": 1306,
+        "stock": {
+          "scan": "Seq Scan",
+          "shape": "Sort > Nested Loop > Hash Join > Seq Scan sd > Hash > Bitmap Heap Scan smpe > Bitmap Index Scan > Memoize > Index Scan smps",
+          "hash": "505636691b2f2fcd1e6860fbb2524b1188594cf253c38bea4708333fb022868f"
+        },
+        "off": {
+          "scan": "Seq Scan",
+          "shape": "Sort > Nested Loop > Hash Join > Seq Scan sd > Hash > Bitmap Heap Scan smpe > Bitmap Index Scan > Memoize > Index Scan smps",
+          "hash": "505636691b2f2fcd1e6860fbb2524b1188594cf253c38bea4708333fb022868f"
+        },
+        "full": {
+          "scan": "Index Scan",
+          "shape": "Sort > Hash Join > Nested Loop > Bitmap Heap Scan smpe > Bitmap Index Scan > Index Scan sd > Hash > Seq Scan smps",
+          "hash": "4243d0c078a9b92c5bcd636aa7d2a11f056b08b771ecef3de8ecd9af927961fb"
+        }
+      },
+      {
+        "n": 1362,
+        "stock": {
+          "scan": "Seq Scan",
+          "shape": "Sort > Nested Loop > Hash Join > Seq Scan sd > Hash > Bitmap Heap Scan smpe > Bitmap Index Scan > Memoize > Index Scan smps",
+          "hash": "1ac197258ab21638268ddf4850bd36a73c3de99f734b69e6a07a4b2e8226062c"
+        },
+        "off": {
+          "scan": "Seq Scan",
+          "shape": "Sort > Nested Loop > Hash Join > Seq Scan sd > Hash > Bitmap Heap Scan smpe > Bitmap Index Scan > Memoize > Index Scan smps",
+          "hash": "1ac197258ab21638268ddf4850bd36a73c3de99f734b69e6a07a4b2e8226062c"
+        },
+        "full": {
+          "scan": "Index Scan",
+          "shape": "Sort > Hash Join > Nested Loop > Bitmap Heap Scan smpe > Bitmap Index Scan > Index Scan sd > Hash > Seq Scan smps",
+          "hash": "7a632cd4e054219b2efcb8c3aef1699e2629b5f90273c5e8b31ae5708a3b8a1f"
+        }
+      },
+      {
+        "n": 1363,
+        "stock": {
+          "scan": "Seq Scan",
+          "shape": "Sort > Nested Loop > Hash Join > Seq Scan sd > Hash > Bitmap Heap Scan smpe > Bitmap Index Scan > Memoize > Index Scan smps",
+          "hash": "d51dec114223d2ff1d954a97d8ebbc78ef4d87551860fcee1d478385e42a439e"
+        },
+        "off": {
+          "scan": "Seq Scan",
+          "shape": "Sort > Nested Loop > Hash Join > Seq Scan sd > Hash > Bitmap Heap Scan smpe > Bitmap Index Scan > Memoize > Index Scan smps",
+          "hash": "d51dec114223d2ff1d954a97d8ebbc78ef4d87551860fcee1d478385e42a439e"
+        },
+        "full": {
+          "scan": "Index Scan",
+          "shape": "Sort > Hash Join > Nested Loop > Bitmap Heap Scan smpe > Bitmap Index Scan > Index Scan sd > Hash > Seq Scan smps",
+          "hash": "45211b13fd66ce35d952509abae392fb89040b5fb42587160ab31331ed938872"
+        }
+      },
+      {
+        "n": 1440,
+        "stock": {
+          "scan": "Seq Scan",
+          "shape": "Sort > Nested Loop > Hash Join > Seq Scan sd > Hash > Bitmap Heap Scan smpe > Bitmap Index Scan > Memoize > Index Scan smps",
+          "hash": "1cc500160deb783ddba516acd47dea512293076f99b62238241333134dbbb866"
+        },
+        "off": {
+          "scan": "Seq Scan",
+          "shape": "Sort > Nested Loop > Hash Join > Seq Scan sd > Hash > Bitmap Heap Scan smpe > Bitmap Index Scan > Memoize > Index Scan smps",
+          "hash": "1cc500160deb783ddba516acd47dea512293076f99b62238241333134dbbb866"
+        },
+        "full": {
+          "scan": "Index Scan",
+          "shape": "Sort > Nested Loop > Hash Join > Bitmap Heap Scan smpe > Bitmap Index Scan > Hash > Seq Scan smps > Index Scan sd",
+          "hash": "1eeb2001f4f6c93b3d20258d5b08cfd6af911dc47f4a7b31583d762b330bd1be"
+        }
+      },
+      {
+        "n": 10080,
+        "stock": {
+          "scan": "Seq Scan",
+          "shape": "Sort > Hash Join > Hash Join > Seq Scan sd > Hash > Bitmap Heap Scan smpe > Bitmap Index Scan > Hash > Seq Scan smps",
+          "hash": "eaf40b7628161ba70b736b83dd329f796b1468cbef459acdef757f7eb1128dce"
+        },
+        "off": {
+          "scan": "Seq Scan",
+          "shape": "Sort > Hash Join > Hash Join > Seq Scan sd > Hash > Bitmap Heap Scan smpe > Bitmap Index Scan > Hash > Seq Scan smps",
+          "hash": "eaf40b7628161ba70b736b83dd329f796b1468cbef459acdef757f7eb1128dce"
+        },
+        "full": {
+          "scan": "Index Scan",
+          "shape": "Nested Loop > Nested Loop > Index Scan smpe > Index Scan smps > Index Scan sd",
+          "hash": "d37300ee48c50e8b1d461582b97fbecb33e44141f422463e740b99d71f940a94"
+        }
+      }
+    ]
+  }
+]

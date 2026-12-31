@@ -1,0 +1,33 @@
+{
+  "env": "PostgreSQL 18.6 on x86_64-pc-linux-musl, compiled by gcc (Alpine 15.2.0) 15.2.0, 64-bit|129601|129601|2026-10-01 00:01:00+00|2026-12-30 00:01:00+00|64MB|256MB",
+  "sql": "SELECT\n  smpe.sample_time as time,\n  sd.datname as database,\n  temp_files / extract(epoch from smpe.sample_time - smps.sample_time) as temp_files_ps\nFROM sample_stat_database sd JOIN samples smpe USING (server_id, sample_id)\n  JOIN samples smps ON (smpe.server_id, smpe.sample_id -1) = (smps.server_id, smps.sample_id)\nWHERE\n  sd.server_id = ${profile_servers}\n  AND NOT datistemplate\n  AND smpe.sample_id BETWEEN $startid + 1 AND $endid\nORDER BY time",
+  "points": [
+    13,
+    15,
+    26,
+    60,
+    65,
+    130,
+    259,
+    648,
+    1296,
+    1440,
+    1944,
+    2592,
+    3888,
+    5184,
+    6480,
+    7776,
+    10080,
+    10368,
+    12960,
+    15552,
+    19440,
+    25920,
+    32400,
+    43200,
+    51840,
+    77760,
+    129600
+  ]
+}

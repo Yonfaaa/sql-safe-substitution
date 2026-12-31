@@ -1,0 +1,22 @@
+{
+  "mode": "full",
+  "version": "18.6",
+  "binary_sha256": "bf88160231710b6bf79011805f83421b596b49e8497160d27b403cb9a129f758",
+  "pgoptions": "-c congru.mode=full",
+  "locale": "C",
+  "encoding": "UTF8",
+  "schedule_sha256": "63419f82d4a5faaf711658608a3b7b6b45ccc5c2a64e1b4e5c111ed9de648118",
+  "expected_sha256": "97a01658e0b6a5bb0f2f808e4c4ef0b86dd77a4f582b9a5b4b0097e3728696e4",
+  "runner_sha256": "5b373e59980ef759e8b7c5000341f1a33b21238438185c557feeed527af58750",
+  "status": 1,
+  "tests": 231,
+  "passed": 225,
+  "differences": [
+    "subselect",
+    "union",
+    "join",
+    "aggregates",
+    "collate.icu.utf8",
+    "stats_ext"
+  ]
+}

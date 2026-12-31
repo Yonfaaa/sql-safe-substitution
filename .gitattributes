@@ -1,0 +1,7 @@
+# Preserve exact LF line endings across platforms so SHA256SUMS verifies cleanly
+# after git clone on Linux, macOS, and Windows.
+* text=auto eol=lf
+*.diffs -text whitespace=-trailing-space
+*.pdf binary
+*.gz binary
+*.png binary

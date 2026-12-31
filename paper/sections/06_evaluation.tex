@@ -1,0 +1,562 @@
+\section{Evaluation}\label{sec:eval}
+
+Sections~\ref{sec:eval-bugs}--\ref{sec:eval-verify} evaluate
+wrong-answer prevention, real-world workload parity and performance
+impact, policy separation across operator minimality, counterfactual
+demand shifts, and live SQL witnesses, and offline verification,
+regressions, scale safety, and planning overhead. Table~\ref{tab:policies}
+summarizes the evaluated policies along the two design axes relative to
+the compiled static table (\emph{Compiled}).
+
+\begin{table}[t]
+\centering\footnotesize\setlength{\tabcolsep}{3pt}
+\caption{Evaluated policies along both design axes. One PostgreSQL~18.6
+binary runs the four planner policies via one shared $O(|e|)$ walk.}
+\label{tab:policies}
+\begin{tabularx}{\linewidth}{@{}llL@{}}
+\toprule
+Policy & Axis (Mode) & Specification\\
+\midrule
+\emph{Native} & Control (plan.) & Checker disabled (matches PG~18.6/18.7)\\
+\emph{Compiled} & Ref.\ (plan.) & Static C table (exact = pairwise, 29 fam.)\\
+\emph{Single-fact} & Infer.\ (plan.) & At most one primitive fact per pair\\
+\emph{NoFunc} & Gran.\ (plan.) & Lifts every observed call's output to $\id$\\
+\emph{Two-level} & Gran.\ (offl.) & Drops scalar $\mathsf N\to G$ (CockroachDB~\cite{crdb})\\
+\emph{+Nullity} & Gran.\ (offl.) & Restores scalar $\mathsf N$, $\isnull$ (3 Bool classes)\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\lead{Experimental setup}
+All planner-level policies execute inside the same PostgreSQL~18.6
+binary sharing identical primitive facts, leaf checks, and rewrite
+sites, with unmodified stock PostgreSQL~18.6 and~18.7 replayed
+independently for ground-truth answer verification. All runs use x86-64
+Linux with JIT and parallel query disabled, 256\,MB of
+\sqle{shared\_buffers}, 64\,MB of \sqle{work\_mem}, UTF-8, \sqle{C}
+locale, and explicit ICU collations for nondeterministic text tests.
+
+\subsection{Wrong-Answer Prevention}\label{sec:eval-bugs}
+
+Every guarded policy---including \emph{Single-fact} and
+\emph{NoFunc}---eliminates all seven reproduced wrong-answer bugs while
+preserving all 13 controls (Table~\ref{tab:public}). Following
+Proposition~\ref{prop:partial}, we accept any result bag in
+$\mathcal A(Q,D)$: grouping \sqle{1.0} and \sqle{1.00} before testing
+\sqle{scale(k) = 1} permits a count of two or no row depending on the
+group representative, never a partial count of one; the window count in
+Figure~\ref{fig:running} must be two. Enabling the checker restores this
+count, matching a barrier replay with \sqle{OFFSET 0}.
+
+\begin{table}[t]
+\centering\small
+\caption{Wrong answers (outside $\mathcal A(Q,D)$) across 20 queries
+from four bug reports and two upstream patch sets. Stock PG~18.6/18.7
+match \emph{Native}; \emph{Single-fact} and \emph{NoFunc} match \emph{Compiled}.}
+\label{tab:public}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrr@{}}
+\toprule
+Source & Queries & Native & Compiled\\
+\midrule
+Decimal window and grouping~\cite{malis19619} & 3 & 3 & 0\\
+Decimal window~\cite{liu19713} & 1 & 1 & 0\\
+Ordered \sqle{DISTINCT ON}~\cite{fujii2026} & 1 & 1 & 0\\
+\sqle{jsonb} representation~\cite{qin19649} & 2 & 2 & 0\\
+\midrule
+Controls from the reports & 4 & 0 & 0\\
+Upstream patch controls~\cite{pgcommit,pgcase} & 9 & 0 & 0\\
+\midrule
+Total & 20 & 7 & 0\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+Both stock releases and \emph{Native} reproduce all seven failures
+across decimal windows and grouping, ordered \sqle{DISTINCT ON}, and
+\sqle{jsonb} text casts, while passing all 13 controls. Because even
+\emph{Single-fact} and \emph{NoFunc} fix every failure, bug reports
+alone do not separate inference strength or observation granularity.
+
+\subsection{Real-World Workloads}\label{sec:eval-real}
+
+We next examine where unmodified real-world workloads sit within
+the reasoning and observation boundaries of
+Sections~\ref{sec:reason}--\ref{sec:compose}, evaluating catalog
+coverage, plan preservation, and whether production queries
+separate the guarded policies. Across these workloads,
+\emph{Compiled}, \emph{Single-fact}, and \emph{NoFunc} emit
+identical plans, approve the same 157 rewrites across 78 queries,
+and match \emph{Native} and both stock releases with zero
+multiset differences. We evaluate 286 distinct read-only queries
+across four suites: DuckDB~1.4.4's 22 TPC-H and 99 TPC-DS templates at
+scale factor 0.1~\cite{duckdbbench,tpch,tpcds}, all 62 PGExercises
+queries~\cite{pgexercises}, and 103 distinct monitoring statements from
+163 Grafana dashboard slots in \sqle{pg\_profile}~4.16~\cite{pgprofile}.
+Running the 183 analytical and teaching queries plus the 103 monitoring
+statements over all 200 sampling intervals and again over the last 20
+yields 389 executions (345 nonempty; Appendix~C.4--C.5); a separate SF\,1
+TPC-DS sweep completes 97 of 99 templates within 120\,s (diagnostic runs
+verify Q4 and Q11), all with zero plan or bag differences.
+
+\begin{figure*}[t]
+\centering
+\begin{tikzpicture}[x=1cm, y=1cm, font=\scriptsize]
+
+% =========================================================================
+% PANEL (a): Actual rewrite-site checks (868 checks across 286 queries)
+% =========================================================================
+\begin{scope}[shift={(0,0)}]
+  \node[anchor=west, font=\footnotesize\bfseries] at (-2.15, 3.64)
+    {(a) Actual rewrite-site checks (868 checks; 99.2\% $\pass$ sites)};
+
+  \fill[teal!80!black] (-0.35, 3.16) rectangle (-0.09, 3.34);
+  \node[anchor=west] at (-0.04, 3.25) {Approved (157)};
+  \fill[black!18, draw=black!40, line width=0.35pt] (1.90, 3.16) rectangle (2.16, 3.34);
+  \node[anchor=west] at (2.21, 3.25) {Non-key expr (682)};
+  \fill[orange!80!black] (4.65, 3.16) rectangle (4.91, 3.34);
+  \node[anchor=west] at (4.96, 3.25) {Other (29)};
+
+  \foreach \p/\x in {0\%/0.000, 25\%/1.025, 50\%/2.050, 75\%/3.075, 100\%/4.100} {
+    \draw[black!12] (\x, 0.30) -- (\x, 3.00);
+    \node[below, font=\scriptsize, black!65] at (\x, 0.28) {\p};
+  }
+  \draw[black!55, line width=0.5pt] (0, 0.30) -- (4.10, 0.30);
+  \draw[black!35, densely dashed] (-2.15, 0.90) -- (6.50, 0.90);
+
+  % TPC-H (22) | 52: ok=0, nonkey=48 (3.785), other=4 (0.315)
+  \node[anchor=east] at (-0.10, 2.71) {TPC-H (22)};
+  \fill[black!18, draw=black!40, line width=0.35pt] (0.000, 2.53) rectangle (3.785, 2.89);
+  \fill[orange!80!black] (3.785, 2.53) rectangle (4.100, 2.89);
+  \node[black!80] at (1.892, 2.71) {48};
+  \node[white, font=\scriptsize\bfseries] at (3.942, 2.71) {4};
+  \node[anchor=west, black!75] at (4.18, 2.71) {$n\!=\!52$};
+
+  % TPC-DS (99) | 415: ok=3 (0.045 sliver), nonkey=390 (to 3.883), other=22 (0.217)
+  \node[anchor=east] at (-0.10, 2.19) {TPC-DS (99)};
+  \fill[teal!80!black] (0.000, 2.01) rectangle (0.045, 2.37);
+  \fill[black!18, draw=black!40, line width=0.35pt] (0.045, 2.01) rectangle (3.883, 2.37);
+  \fill[orange!80!black] (3.883, 2.01) rectangle (4.100, 2.37);
+  \node[black!80] at (1.964, 2.19) {390};
+  \node[anchor=west, black!75] at (4.18, 2.19) {$n\!=\!415$ (3 ok, 22 oth.)};
+
+  % PGExercises (62) | 21: ok=0, nonkey=18 (3.514), other=3 (0.586)
+  \node[anchor=east] at (-0.10, 1.67) {PGExercises (62)};
+  \fill[black!18, draw=black!40, line width=0.35pt] (0.000, 1.49) rectangle (3.514, 1.85);
+  \fill[orange!80!black] (3.514, 1.49) rectangle (4.100, 1.85);
+  \node[black!80] at (1.757, 1.67) {18};
+  \node[white, font=\scriptsize\bfseries] at (3.807, 1.67) {3};
+  \node[anchor=west, black!75] at (4.18, 1.67) {$n\!=\!21$};
+
+  % pg_profile (103) | 380: ok=154 (1.662), nonkey=226 (2.438), other=0
+  \node[anchor=east] at (-0.10, 1.15) {\sqle{pg\_profile} (103)};
+  \fill[teal!80!black] (0.000, 0.97) rectangle (1.662, 1.33);
+  \fill[black!18, draw=black!40, line width=0.35pt] (1.662, 0.97) rectangle (4.100, 1.33);
+  \node[white, font=\scriptsize\bfseries] at (0.831, 1.15) {154 (77 q)};
+  \node[black!80] at (2.881, 1.15) {226};
+  \node[anchor=west, black!75] at (4.18, 1.15) {$n\!=\!380$};
+
+  % Total (286) | 868: ok=157 (0.742), nonkey=682 (3.221 -> 3.963), other=29 (0.137)
+  \node[anchor=east, font=\scriptsize\bfseries] at (-0.10, 0.60) {Total (286)};
+  \fill[teal!80!black] (0.000, 0.42) rectangle (0.742, 0.78);
+  \fill[black!18, draw=black!40, line width=0.35pt] (0.742, 0.42) rectangle (3.963, 0.78);
+  \fill[orange!80!black] (3.963, 0.42) rectangle (4.100, 0.78);
+  \node[white, font=\scriptsize\bfseries] at (0.371, 0.60) {157};
+  \node[black!85, font=\scriptsize\bfseries] at (2.352, 0.60) {682 (78.6\%)};
+  \node[anchor=west, font=\scriptsize\bfseries, black!85] at (4.18, 0.60) {$n\!=\!868$ (29 oth.)};
+
+  \draw[rounded corners=1.5pt, fill=black!3, draw=black!25] (-2.15, -0.58) rectangle (6.55, -0.10);
+  \node[font=\scriptsize, black!85] at (2.20, -0.34)
+    {\textbf{861 $\pass$ (99.2\%)} vs.\ \textbf{7 $\id$ (0.8\%, unsupp.)} \;\textbar\; All 157 ok: \sqle{int} keys \;\textbar\; \sqle{image}/\sqle{coll.}: \textbf{0}.};
+\end{scope}
+
+% =========================================================================
+% PANEL (b): Coverage of all 3,785 probed Boolean expressions (95.6%)
+% =========================================================================
+\begin{scope}[shift={(8.75,0)}]
+  \node[anchor=west, font=\footnotesize\bfseries] at (-1.65, 3.64)
+    {(b) All 3,785 probed Boolean expressions (95.6\% covered)};
+
+  \fill[teal!80!black] (-0.30, 3.16) rectangle (-0.04, 3.34);
+  \node[anchor=west] at (0.00, 3.25) {\sqle{CMP}/\sqle{IN}/\sqle{ISNULL} (2,595)};
+  \fill[teal!35, draw=teal!70!black, line width=0.35pt] (2.68, 3.16) rectangle (2.94, 3.34);
+  \node[anchor=west] at (2.98, 3.25) {\sqle{Bool} (1,023)};
+  \fill[black!18, draw=black!40, line width=0.35pt] (4.48, 3.16) rectangle (4.74, 3.34);
+  \node[anchor=west] at (4.78, 3.25) {Uncov.\ (167)};
+
+  \foreach \p/\x in {0\%/0.000, 25\%/1.100, 50\%/2.200, 75\%/3.300, 100\%/4.400} {
+    \draw[black!12] (\x, 0.30) -- (\x, 3.00);
+    \node[below, font=\scriptsize, black!65] at (\x, 0.28) {\p};
+  }
+  \draw[black!55, line width=0.5pt] (0, 0.30) -- (4.40, 0.30);
+  \draw[black!35, densely dashed] (-1.65, 0.90) -- (6.35, 0.90);
+
+  % TPC-H | 213: cmp/in=149 (3.078), bool=34 (0.702 -> 3.780), uncov=30 (0.620)
+  \node[anchor=east] at (-0.10, 2.71) {TPC-H};
+  \fill[teal!80!black] (0.000, 2.53) rectangle (3.078, 2.89);
+  \fill[teal!35, draw=teal!70!black, line width=0.35pt] (3.078, 2.53) rectangle (3.780, 2.89);
+  \fill[black!18, draw=black!40, line width=0.35pt] (3.780, 2.53) rectangle (4.400, 2.89);
+  \node[white, font=\scriptsize\bfseries] at (1.539, 2.71) {149};
+  \node[teal!85!black] at (3.429, 2.71) {34};
+  \node[black!80] at (4.090, 2.71) {30};
+  \node[anchor=west, black!75] at (4.48, 2.71) {183 / 213};
+
+  % TPC-DS | 2217: cmp/in/null=1611 (3.197), bool=485 (0.963 -> 4.160), uncov=121 (0.240)
+  \node[anchor=east] at (-0.10, 2.19) {TPC-DS};
+  \fill[teal!80!black] (0.000, 2.01) rectangle (3.197, 2.37);
+  \fill[teal!35, draw=teal!70!black, line width=0.35pt] (3.197, 2.01) rectangle (4.160, 2.37);
+  \fill[black!18, draw=black!40, line width=0.35pt] (4.160, 2.01) rectangle (4.400, 2.37);
+  \node[white, font=\scriptsize\bfseries] at (1.599, 2.19) {1,611};
+  \node[teal!85!black] at (3.679, 2.19) {485};
+  \node[anchor=west, black!75] at (4.48, 2.19) {2,096 / 2,217};
+
+  % PGExercises | 93: cmp/in/null=75 (3.548), bool=10 (0.473 -> 4.022), uncov=8 (0.378)
+  \node[anchor=east] at (-0.10, 1.67) {PGExercises};
+  \fill[teal!80!black] (0.000, 1.49) rectangle (3.548, 1.85);
+  \fill[teal!35, draw=teal!70!black, line width=0.35pt] (3.548, 1.49) rectangle (4.022, 1.85);
+  \fill[black!18, draw=black!40, line width=0.35pt] (4.022, 1.49) rectangle (4.400, 1.85);
+  \node[white, font=\scriptsize\bfseries] at (1.774, 1.67) {75};
+  \node[teal!85!black] at (3.785, 1.67) {10};
+  \node[black!80] at (4.211, 1.67) {8};
+  \node[anchor=west, black!75] at (4.48, 1.67) {85 / 93};
+
+  % pg_profile | 1262: cmp/null=760 (2.650), bool=494 (1.722 -> 4.372), uncov=8 (0.028)
+  \node[anchor=east] at (-0.10, 1.15) {\sqle{pg\_profile}};
+  \fill[teal!80!black] (0.000, 0.97) rectangle (2.650, 1.33);
+  \fill[teal!35, draw=teal!70!black, line width=0.35pt] (2.650, 0.97) rectangle (4.372, 1.33);
+  \fill[black!18, draw=black!40, line width=0.35pt] (4.372, 0.97) rectangle (4.400, 1.33);
+  \node[white, font=\scriptsize\bfseries] at (1.325, 1.15) {760};
+  \node[teal!85!black] at (3.511, 1.15) {494};
+  \node[anchor=west, black!75] at (4.48, 1.15) {1,254 / 1,262};
+
+  % Total | 3785: cmp/in/null=2595 (3.017), bool=1023 (1.189 -> 4.206), uncov=167 (0.194)
+  \node[anchor=east, font=\scriptsize\bfseries] at (-0.10, 0.60) {Total (286)};
+  \fill[teal!80!black] (0.000, 0.42) rectangle (3.017, 0.78);
+  \fill[teal!35, draw=teal!70!black, line width=0.35pt] (3.017, 0.42) rectangle (4.206, 0.78);
+  \fill[black!18, draw=black!40, line width=0.35pt] (4.206, 0.42) rectangle (4.400, 0.78);
+  \node[white, font=\scriptsize\bfseries] at (1.508, 0.60) {2,595 (68.6\%)};
+  \node[teal!85!black, font=\scriptsize\bfseries] at (3.611, 0.60) {1,023};
+  \node[anchor=west, font=\scriptsize\bfseries, black!85] at (4.48, 0.60) {3,618 / 3,785};
+
+  \draw[rounded corners=1.5pt, fill=teal!6, draw=teal!60!black] (-1.65, -0.58) rectangle (6.65, -0.10);
+  \node[font=\scriptsize, teal!85!black] at (2.50, -0.34)
+    {\textbf{3,618 (95.6\%) covered} (0 \sqle{scale}/\sqle{length}/\sqle{jsonb}/ICU); only \textbf{167 (4.4\%)} fail closed.};
+\end{scope}
+
+\end{tikzpicture}
+\caption{Rewrite-site checks and probed Boolean expressions across 286
+unmodified queries (389 runs; zero bag differences vs.\ stock
+PG~18.6/18.7). (a)~Of 868 planner checks, 99.2\% request positive
+filtering ($\pass$), all 157 approvals hit integer keys, 29 (3.3\%)
+fail closed on unsupported syntax (\emph{Other}), and zero fail on
+image or collation. (b)~Our 29-family prototype covers 95.6\% of all
+3,785 column-referencing Boolean expressions after constant folding.}
+\Description{Two horizontal stacked bar charts summarizing 868 planner
+rewrite-site checks and 3,785 probed Boolean expressions across TPC-H,
+TPC-DS, PGExercises, and pg_profile.}
+\label{fig:real-audit}
+\end{figure*}
+
+\lead{Why simple rules suffice today}
+Tracing every planner check and probing all 3,785 column-referencing
+Boolean expressions explains why \emph{Single-fact} and \emph{NoFunc}
+match \emph{Compiled} on these benchmarks (Figure~\ref{fig:real-audit}):
+\begin{enumerate}[leftmargin=*, topsep=3pt, itemsep=1.5pt]
+\item \emph{Positive filters dominate (99.2\% $\pass$):} Of 868
+  planner checks, 861 request only positive filtering ($\pass$: 836
+  join copies, 25 \sqle{HAVING}, zero window/\sqle{DISTINCT ON}), while
+  all 7 grouping-key checks ($\id$) fail closed on unsupported syntax.
+\item \emph{Every approved rewrite targets an integer key ($G=\id$):}
+  All 157 approvals operate on integer keys---three \sqle{HAVING}
+  pushdowns in TPC-DS Q78 on \sqle{d\_year = 2000} (cross-width
+  \sqle{bigint = int4}) and 154 join-predicate copies across 77
+  \sqle{pg\_profile} queries on \sqle{INT4OID sample\_id}---with zero
+  image or collation refusals.
+\item \emph{No representation-sensitive observers appear:} After
+  constant folding, our 29-family catalog covers 3,618 of 3,785
+  column-referencing Boolean expressions (95.6\%; Figure~\ref{fig:real-audit}b).
+  Zero unmodified queries invoke \sqle{scale}, \sqle{length},
+  \sqle{octet\_length}, \sqle{jsonb}, or nondeterministic
+  \sqle{COLLATE}, while the remaining 167 expressions (4.4\%) fail
+  closed on correlated subqueries, aggregates, and partial or
+  error-raising operations (Appendix~C.4).
+\end{enumerate}
+
+\lead{Performance impact on real workloads}
+Preserving safe rewrites prevents severe regressions while enabling
+new ones lowers scan work. On the 183 analytical and teaching queries,
+\emph{Compiled} retains every \emph{Native} plan. In TPC-DS Q78,
+preserving cross-width integer comparison compatibility keeps all three
+\sqle{HAVING} pushdowns of \sqle{d\_year = 2000}; a separate control
+blocking cross-width comparisons drops them and raises median execution
+time from 0.34\,s to 16.73\,s over nine paired runs. On
+\sqle{pg\_profile}, certified inner-join copying of \sqle{sample\_id}
+bounds changes 77 of 103 plans in each range: over the last 20
+intervals, median reductions relative to \emph{Native} are 58.4\% in
+rows scanned and 11.5\% in execution time (0\% and $+0.5$\% over all
+200 intervals; Appendix~C.5).
+
+\subsection{Separating Inference and Granularity}\label{sec:eval-exact}
+
+Workload parity shows only that unmodified queries sit inside a
+positive-filter, integer-key interior. We separate the simplified
+policies across three escalating layers: operator-level fact minimality,
+counterfactual consumer-demand shifts on unmodified SQL, and live
+PostgreSQL sharpness witnesses.
+
+\lead{Minimum facts per operator}
+Across the 103 operator--demand pairs (excluding $\allrel$), solving
+Eq.~\eqref{eq:query} over all subsets of an operator's primitive facts
+shows that recovering the catalog's tuple relation $M_S$ requires 0, 1,
+or 2 facts for 15, 70, and 18 pairs, respectively (0 means determinism
+alone suffices). After factoring into independent demands $T[f,S]$
+(Theorem~\ref{thm:slices}), these counts shift to 20, 68, and 15
+(minima depend on how facts are stated). For exact observation of
+\sqle{AND}, $(\T,\F)$ and $(\F,\T)$ both yield $\F$, yet independent
+swaps can produce $(\T,\T)$: fixing either input to $\T$ exposes the
+other's exact value, so each argument demands identity and needs zero
+facts. Exact \sqle{OR} and Boolean \sqle{COALESCE} similarly drop from
+two facts to zero, and under $\isnull$, \sqle{AND} and \sqle{OR} drop
+from one to zero.
+
+\lead{Counterfactual demand shifts}
+Holding all 3,785 unmodified Boolean expressions fixed and supplying $G$
+on every column, we sweep only the root consumer demand
+($\pass \to \isnull, \isfalse, \id$) to measure rewrite eligibility
+rather than original-benchmark runtime gains
+(Figure~\ref{fig:counterfactual}).
+\emph{Compiled} certifies all 3,618 covered occurrences (95.6\%) under
+every demand. Even under \sqle{WHERE p} ($\pass$), \emph{NoFunc} drops
+31 occurrences across four queries (19 in TPC-DS Q58, 2 in Q65, 4 in
+Q78, and 6 in PGExercises Q50, via \sqle{numeric} arithmetic and
+\sqle{COALESCE}).
+
+Leaving $\pass$ hits \emph{Single-fact} steeply: it drops 129
+occurrences across 26 queries under \sqle{WHERE p IS UNKNOWN}
+($\isnull$) and 303 occurrences across 42 queries (31 TPC-DS, 4 TPC-H,
+7 PGExercises) under \sqle{WHERE NOT p} ($\isfalse$) or
+\sqle{GROUP BY p} ($\id$). Testing a bare comparison for unknown takes
+one fact, whereas testing a conjunction for unknown can demand the
+exact result of a comparison below it. All 303 losses hit unmodified
+\sqle{numeric} predicates (led by TPC-DS Q28, Q13, Q48, Q85, and Q58;
+Figure~\ref{fig:counterfactual}), while \sqle{pg\_profile} loses zero
+under any policy because it contains no \sqle{numeric}, \sqle{float8},
+\sqle{jsonb}, or ICU predicates. Because \emph{Compiled} and
+\emph{Single-fact} share the same static lookup table and $O(|e|)$ walk,
+retaining these 303 expressions adds no planner code.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[x=1cm, y=1cm, font=\scriptsize]
+
+  % Legend (balanced across [-1.50, 6.85])
+  \fill[orange!80!black] (-1.42, 4.10) rectangle (-1.16, 4.26);
+  \node[anchor=west] at (-1.10, 4.18) {Under $\isfalse$/$\id$ (303 total, 42 q)};
+  \fill[teal!75!black] (2.92, 4.10) rectangle (3.18, 4.26);
+  \node[anchor=west] at (3.24, 4.18) {Under $\isnull$ (129 total, 26 q)};
+
+  % X-axis: 0 to 120 -> width 3.78 cm (0.0315 cm per expr)
+  \def\xs{0.0315}
+  \foreach \v in {0, 30, 60, 90, 120} {
+    \draw[black!12] ({\v*\xs}, 0.00) -- ({\v*\xs}, 3.76);
+    \node[below, font=\scriptsize, black!70] at ({\v*\xs}, -0.05) {\v};
+  }
+  \draw[black!60, line width=0.55pt] (0, 3.76) -- (0, 0) -- (3.88, 0);
+  \node[font=\scriptsize, black!80] at (1.94, -0.50) {Lost expressions per query (\emph{Single-fact} vs.\ \emph{Compiled})};
+
+  % Right-column annotation header (clear separation above top row)
+  \node[anchor=west, font=\scriptsize\itshape, black!60] at (3.98, 3.84) {Affected \sqle{numeric} exprs};
+
+  % 8 individual top queries from y=3.42 down to y=0.55 (step 0.41)
+  \foreach \lbl/\nfi/\un/\yy/\pred in {
+    {TPC-DS Q28}/66/30/3.42/{\sqle{ss\_list\_price}/\sqle{coupon}},
+    {TPC-DS Q13}/27/15/3.01/{\sqle{ss\_sales\_price}/\sqle{profit}},
+    {TPC-DS Q48}/27/15/2.60/{\sqle{ss\_sales\_price}/\sqle{profit}},
+    {TPC-DS Q85}/27/15/2.19/{\sqle{ws\_sales\_price}/\sqle{profit}},
+    {TPC-DS Q58}/19/7/1.78/{\sqle{*\_item\_rev BETWEEN}},
+    {TPC-DS Q49}/12/3/1.37/{\sqle{ws\_net\_profit}/\sqle{return}},
+    {TPC-H Q19}/10/4/0.96/{\sqle{l\_quantity BETWEEN}},
+    {TPC-DS Q64}/7/3/0.55/{\sqle{i\_current\_price}}
+  } {
+    \node[anchor=east, font=\scriptsize] at (-0.08, {\yy+0.14}) {\lbl};
+    \fill[orange!80!black] (0, {\yy+0.15}) rectangle ({\nfi*\xs}, {\yy+0.29});
+    \node[anchor=west, font=\fontsize{6}{7}\selectfont\bfseries, orange!85!black] at ({\nfi*\xs+0.05}, {\yy+0.22}) {\nfi};
+    \fill[teal!75!black] (0, {\yy-0.01}) rectangle ({\un*\xs}, {\yy+0.13});
+    \node[anchor=west, font=\fontsize{6}{7}\selectfont, teal!80!black] at ({\un*\xs+0.05}, {\yy+0.06}) {\un};
+    \node[anchor=west, font=\scriptsize, black!75] at (3.98, {\yy+0.14}) {\pred};
+  }
+  % Subtle dashed separator above aggregated remaining 34 queries
+  \draw[black!35, densely dashed] (-1.50, 0.45) -- (6.85, 0.45);
+  \node[anchor=east, font=\scriptsize\bfseries] at (-0.08, 0.20) {34 other q.};
+  \fill[orange!80!black] (0, 0.21) rectangle ({108*\xs}, 0.35);
+  \node[anchor=west, font=\fontsize{6}{7}\selectfont\bfseries, orange!85!black] at ({108*\xs+0.05}, 0.28) {108};
+  \fill[teal!75!black] (0, 0.05) rectangle ({37*\xs}, 0.19);
+  \node[anchor=west, font=\fontsize{6}{7}\selectfont, teal!80!black] at ({37*\xs+0.05}, 0.12) {37};
+  \node[anchor=west, font=\scriptsize, black!75] at (3.98, 0.20) {24 DS, 3 H, 7 PGEx.};
+
+  % Compact summary strip for demand-invariant baselines (out of 3,618 covered)
+  \draw[rounded corners=1.5pt, fill=black!3, draw=black!25] (-1.50, -1.42) rectangle (6.85, -0.72);
+  \node[font=\scriptsize, black!85] at (2.675, -0.91)
+    {\textbf{Of 3,618 covered:}};
+  \node[font=\scriptsize, black!85] at (2.675, -1.23)
+    {\emph{Compiled} \textbf{0} lost (all demands) \,\textbar\, \emph{Single-fact} \textbf{0} at $\pass$ \,\textbar\, \emph{NoFunc} \textbf{31} (4\,q, all).};
+
+\end{tikzpicture}
+\caption{Covered Boolean expressions lost by \emph{Single-fact} under
+counterfactual demand shifts across the 286 unmodified queries (each
+column supplying $G$). Leaving $\pass$ causes steep losses on unmodified
+\sqle{numeric} predicates, while \emph{Compiled} retains every covered
+expression.}
+\Description{Single-column horizontal bar chart showing per-query
+expression losses for Single-fact relative to Compiled across the top 8
+affected TPC-DS and TPC-H queries plus the remaining 34 queries under
+negated/exact (303 total) and unknown (129 total) consumer demands.}
+\label{fig:counterfactual}
+\end{figure}
+
+\begin{table*}[t]
+\centering\small\setlength{\tabcolsep}{3.5pt}
+\caption{Which restrictions lose safe rewrites? We test filter
+pushdown past a window partitioned by decimal \sqle{k} or ICU text
+\sqle{t}, and elimination of a second grouping key after \sqle{k};
+the \sqle{S3} row is an offline Stage~3 partial contract asserting
+$G\to\pass$ without $\mathsf N\to\isnull$. \cmark{} denotes a certified
+rewrite, \xmark{} a missed safe rewrite, and \srej{} a rejected unsafe
+rewrite. \emph{Two-level} and \emph{+Nullity} are offline analyses of
+the same expressions.}
+\label{tab:construct}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}llcccccl@{}}
+\toprule
+& & \multicolumn{1}{c}{Inference}
+& \multicolumn{3}{c}{Observation restrictions} & & \\
+\cmidrule(lr){3-3}\cmidrule(lr){4-6}
+Site & Expression & Single-fact & NoFunc & Two-level
+& +Nullity & Compiled & Relevant distinction\\
+\midrule
+Window & \sqle{k > 0} & \cmark & \cmark & \cmark & \cmark & \cmark & Agreement on true\\
+Window & \sqle{(k > 0) IS FALSE} & \xmark & \cmark & \cmark & \cmark & \cmark & Agreement on false\\
+Window & \sqle{abs(k) > 0} & \cmark & \xmark & \cmark & \cmark & \cmark & Equal magnitudes\\
+Window & \sqle{scale(k) IS NULL} & \cmark & \xmark & \xmark & \cmark & \cmark & Nullity of the scale\\
+Window & \sqle{length(t) IS NOT NULL} & \xmark & \xmark & \xmark & \cmark & \cmark & Nullity under negation\\
+Window & \sqle{scale(k) = 1} & \srej & \srej & \srej & \srej & \srej & Equal decimals can differ in scale\\
+\midrule
+Key & \sqle{abs(k)} & \cmark & \xmark & \cmark & \cmark & \cmark & Grouping equality\\
+Key & \sqle{k > 0} & \xmark & \cmark & \cmark & \cmark & \cmark & Exact Boolean result\\
+Key & \sqle{(scale(k)=1) IS UNKNOWN} & \xmark & \xmark & \xmark & \cmark & \cmark & Nullity of the comparison\\
+Key & \sqle{(scale(k)=1) IS TRUE} & \srej & \srej & \srej & \srej & \srej & Truth can vary within the group\\
+\midrule
+Window (S3) & One-sided \sqle{f(k)} ($G\!\to\!\pass$) & \cmark & \xmark & \xmark & \xmark & \cmark & Truth without $\mathsf N\!\to\!\isnull$ nullity\\
+\bottomrule
+\end{tabular*}
+\end{table*}
+
+\lead{Live SQL witnesses}
+We execute 88 constructed predicates across five planner sites each
+(Table~\ref{tab:construct} summarizes the separating cases). All 440
+results pass the independent $\mathcal A(Q,D)$ oracle (Appendix~C.6).
+Combining facts enables 163 of 385 approvals and changes each
+corresponding plan: 59 Boolean key eliminations and 26 cases each of
+window, ordered \sqle{DISTINCT ON}, and \sqle{HAVING} pushdown and
+inner-join copying. \emph{NoFunc} approves 360 candidates, losing 25
+safe rewrites across five sites on \sqle{abs(k) > 0},
+\sqle{scale(k) IS NULL}, and \sqle{length(t) IS NOT NULL}. A companion
+41-case catalog-audit suite exercising the remaining scalar and
+predicate families (Appendix~C.6) likewise passes $\mathcal A(Q,D)$,
+blocking six additional unsafe \emph{Native} rewrites (including
+\sqle{numeric / 3.0}, \sqle{date + interval}, and \sqle{jsonb\_pretty})
+while approving 31 safe ones (vs.\ 26 for \emph{Single-fact} and 23 for
+\emph{NoFunc}).
+
+\lead{Handwritten rules}
+Manually pre-strengthening each strict two-test family (e.g.,
+$G^2\to\id$ for comparisons and $\mathsf N\to\id$ for null tests) while
+evaluating finite Boolean connectives directly from their truth tables
+matches \emph{Compiled} across all 385 controlled approvals and all 41
+audit cases. Offline compilation instead keeps catalog invariants
+modular---mechanically combining strict non-null return
+($\mathsf N^k\to\isnull$) with per-family ordering or containment
+facts, and declining to upgrade $G\to\pass$ to $G\to\id$ whenever
+$\mathsf N\to\isnull$ is absent.
+
+\lead{Observation granularity}
+Our offline \emph{Two-level} control tracks only $G$ and $\id$ on
+observed scalars with exact Boolean results, approving 370 of 385
+candidates. Restoring scalar nullity and the Boolean UNKNOWN
+distinction (\emph{+Nullity}) recovers all 385, including
+\sqle{scale(k) IS NULL}. A live grouping query confirms the same
+separation in PostgreSQL (Table~\ref{tab:construct}): for \sqle{p}
+denoting \sqle{scale(k) = 1}, equal decimals agree on whether \sqle{p}
+is unknown yet can disagree on its truth, so PostgreSQL drops the
+second key in \sqle{GROUP BY k, (p IS UNKNOWN)} while retaining
+\sqle{p IS TRUE}, a rewrite missed by both \emph{Two-level} and
+\emph{Single-fact}. Even within one plan, observation demands diverge:
+PostgreSQL drops \sqle{abs(k)} from \sqle{GROUP BY k, abs(k)} while
+holding \sqle{scale(abs(k)) = 1} above \sqle{HashAggregate}. Consistent
+with Figure~\ref{fig:minimization}, \emph{+Nullity} matches
+\emph{Compiled} across all 29 deployed families, confirming that three
+Boolean classes suffice for standard strict built-ins. The offline
+Stage~3 row of Table~\ref{tab:construct} marks the exact boundary of
+that collapse: for a one-sided $G\to\pass$ contract without
+$\mathsf N\to\isnull$ (e.g., a partially certified or nullable UDF),
+equal keys can still yield $\F$ and $\U$, separating \sqle{WHERE f(k)}
+from \sqle{WHERE NOT f(k)} so merging $\pass$ and $\isfalse$ either
+drops safe pushdown or turns unsound under negation.
+
+\subsection{Verification, Regressions, and Overhead}\label{sec:eval-verify}
+
+\lead{Theory and compiler verification}
+Across all 51,267 normalized three-valued configurations on up to four
+inputs, exhaustive finite-model checks verify Theorem~\ref{thm:cut},
+Theorem~\ref{thm:three}, and that iterative local closure first stalls
+at four points on 42 configurations mirroring $M_3$. Within our 29
+supported operator families, one-step pairwise inference recovers the
+exact bound $M_S$ on all 103 operator--demand pairs. An independent
+audit checks all 522 emitted C table rows across \emph{Compiled},
+\emph{Single-fact}, and \emph{NoFunc} over 123,570 candidate Cartesian
+products with zero discrepancies (Appendix~A).
+
+\lead{Regression suite and 90-day scale study}
+On PostgreSQL~18.6's 231 regression tests, 225 output files match
+identically. The remaining six files differ only in \sqle{EXPLAIN}
+output or one cardinality estimate in \sqle{stats\_ext} (where a
+certified grouping-key elimination drops redundant \sqle{(a+1)} while
+preserving the exact actual count 221), with zero wrong answers: five
+conservative fail-closed refusals, four newly certified
+\sqle{IN}/\sqle{ANY} integer join copies, and one grouping-key
+simplification (Appendix~C.3).
+
+As a scale sanity check, replaying unmodified \sqle{pg\_profile}
+query~\#147 on a 12.96M-row synthetic 90-day history across 337 window
+sizes (29 timed in five alternating rounds; Appendix~C.7)
+preserves exact multisets and identical stock/\emph{Native} plans
+(median ratio 1.005). Because the sole copied predicate is an
+\sqle{INT4OID} \sqle{BETWEEN} range on \sqle{sample\_id} under $\pass$,
+every guarded policy certifies the same copy; once stock PostgreSQL
+switches to a sequential scan at 1,363 minutes, certified copying keeps
+an index scan (peaking at $22.4\times$ at one day), while slowing short
+windows through 1,362 minutes ($0.26\times$--$0.61\times$) by reversing
+a nested loop. Semantic certification and cost-based path selection
+should therefore remain decoupled.
+
+\lead{Planning overhead}
+Because \emph{Compiled}, \emph{Single-fact}, and \emph{NoFunc} execute
+the same static $O(1)$-lookup table and $O(|e|)$ walk
+(Algorithm~\ref{alg:check}), measured times reflect that shared checker.
+Across eleven randomized paired runs (after two warm-ups) on the 183
+analytical and teaching queries, the median planning-time difference
+vs.\ \emph{Native} is $0\,\mu$s (P95 $18.8\,\mu$s vs.\ a $237\,\mu$s
+baseline; Appendix~C.4). On the 103 \sqle{pg\_profile} statements,
+median differences are $+4\,\mu$s (all 200 intervals) and $+7\,\mu$s
+(last 20; Appendix~C.5). Online checking overhead is thus negligible.
+
+\lead{Scope and limitations}
+The checker declines 167 of 3,785 probed occurrences (4.4\%) involving
+correlated subqueries, aggregates, or error-raising and
+representation-sensitive operations (e.g., \sqle{numeric} division,
+\sqle{text::timestamptz}). It can also miss safe rewrites relying on
+cross-subtree correlations or declared \sqle{numeric(p,s)} scales; leaf
+\sqle{typmod} metadata would recover constrained \sqle{numeric(p,s)}
+columns, whereas unconstrained \sqle{numeric}, derived expressions,
+\sqle{float8}, \sqle{jsonb}, \sqle{interval}, and ICU \sqle{text} still
+require observation checking. Beyond the 81 priority built-ins audited
+in Section~\ref{sec:system}, 664 await semantic audits, after which
+Theorem~\ref{thm:min} recomputes minimal observation classes offline.

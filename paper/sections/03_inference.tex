@@ -1,0 +1,410 @@
+\section{Exact Contract Inference}\label{sec:reason}
+
+Consider decimal comparison \sqle{x > y} (operator family \sqle{CMP}),
+an infinite-domain operator whose truth table cannot be enumerated. PostgreSQL's catalog provides
+two separate facts for \sqle{>}: B-tree ordering laws give
+$G^2\to\pass$ (equal operands preserve $\T$), while strictness with a
+non-null Boolean return gives $\mathsf N^2\to\isnull$ (equal nullity
+preserves $\U$). Neither fact mentions testing for false ($\isfalse$,
+under \sqle{NOT (x > y)}) or exact identity ($\id$, under
+\sqle{GROUP BY k, (k > 0)}). Because $G\subseteq\mathsf N$, pairs in
+$G^2$ agree on both $\pass$ and $\isnull$, fixing $\F$ and $\id$. No
+coarser input relation is safe, so $M_{\isfalse}=M_{\id}=G^2$.
+
+Given separate catalog facts $\Sigma$ and a consumer demand $S$, how do
+we derive the coarsest safe input equivalence $M_S$, and when does
+simple local inference match it? Prior work on SQL with nulls uses
+two-valued translations to study query-fragment
+expressiveness~\cite{guagliardo2017semantics,libkin2023nulls}. Here we
+map the complexity boundary of operator-level contract entailment: at
+most two nontrivial output distinctions compile in linear time
+(Section~\ref{sec:two-cuts}), three independent SQL truth tests make
+entailment $\coNP$-complete (Section~\ref{sec:third-test}), and
+structured catalog contracts remain exact locally
+(Section~\ref{sec:structured}).
+
+\lead{Semantic reference bound}
+Fix a total function symbol $f:X\to Y$ (allowing tuple inputs) and $m$
+facts $\Sigma=\{\ob{A_i}{f}{B_i}\}$. Each conforming model
+$g\models\Sigma$ partitions $X$ by the $S$-classes of its outputs.
+Their intersection defines the exact operator-level semantic reference
+bound (the greatest safe input equivalence in the inclusion order),
+\begin{equation}
+ M_S=\bigcap_{g\models\Sigma}\{(x,y)\mid g(x)\,S\,g(y)\},
+ \label{eq:query}
+\end{equation}
+the coarsest input equivalence justified by $\Sigma$. Any input
+relation $R$ suffices iff $R\subseteq M_S$, making $M_S$ the exact
+yardstick for local rules. We write $\bigvee$ for the equivalence join
+(connected components of the union), with empty join $\id$ and empty
+meet $\allrel$. Along the scalar chain
+$\id\subset G\subset\mathsf N\subset\allrel$, infinite types such as
+\sqle{numeric} and \sqle{text} compile via a four-marker finite
+encoding without enumerating domain values (Section~\ref{sec:system}).
+Table~\ref{tab:tractable} summarizes the four contract classes analyzed
+across Sections~\ref{sec:two-cuts}--\ref{sec:structured}.
+
+\begin{table}[t]
+\small\centering
+\caption{Operator contract classes and exact demand inference rules.}
+\label{tab:tractable}
+\begin{tabularx}{\linewidth}{@{}lLL@{}}
+\toprule
+Contract class & Structural condition & Exact rule for $M_S$\\
+\midrule
+Output chain & $B_i$ totally ordered & Join $\bigvee_{B_i\subseteq S}A_i$, Eq.~\eqref{eq:chain}\\
+Two-test & $\le 2$ nontrivial $B_i$ & Cut $H$ / merge-meet-join, Thm.~\ref{thm:two}\\
+Tight kernels & $A_j=\ker(B_j\circ h)$ & Single ($B_j$), pairwise meet ($\id$), Prop.~\ref{prop:tight-kernels}\\
+General 3-test & Arbitrary on $\Bool$ & $\coNP$-complete (Thm.~\ref{thm:three})\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Linear-Time Inference via Cuts}\label{sec:two-cuts}
+
+To test whether two inputs $x$ and $y$ can produce outputs $a$ and $b$
+separated by $S$, i.e., $(a,b)\notin S$, consider a two-valued adversary
+outputting only $a$ or $b$. Only facts whose output relation $B_i$
+separates $a$ from $b$ constrain this adversary; let $D_{ab}$ collect
+those active facts. Each active fact forces the adversary to stay
+constant on every block of $A_i$, so closing those blocks under
+transitivity (connected components) yields $H_{ab}$. Any pair outside
+$H_{ab}$ can be split by mapping $x$'s component to $a$ and all other
+inputs to $b$. Intersecting $H_{ab}$ across all $(a,b)\notin S$ yields
+$H$, the pairs that two-valued counterexamples leave unbroken, while
+$K_{ab}$ and $K$ track the matching output guarantees: whenever
+$K\subseteq S$, two-valued counterexamples are already complete.
+Formally, for each $(a,b)\notin S$, define
+\begin{equation}
+\begin{aligned}
+ D_{ab}&=\{i:(a,b)\notin B_i\},\\
+ H_{ab}&=\bigvee_{i\in D_{ab}}A_i,&
+ K_{ab}&=\bigvee_{i\in D_{ab}}B_i,\\
+ H&=\bigcap_{(a,b)\notin S}H_{ab},&
+ K&=\bigcap_{(a,b)\notin S}K_{ab}.
+\end{aligned}
+\label{eq:cuts}
+\end{equation}
+
+\begin{theorem}[Cut criterion]\label{thm:cut}
+$M_S\subseteq H$, and every pair outside $H$ admits a two-valued
+countermodel. For fixed $Y,B_i,S$, equality $M_S=H$ holds for all
+$X,A_i$ if and only if $K\subseteq S$.
+\end{theorem}
+\begin{proof}
+If $(x,y)\notin H_{ab}$, assign $a$ to $x$'s $H_{ab}$-component and
+$b$ elsewhere; selected facts see constants on each block while
+unselected facts equate $a$ and $b$. Conversely, every model maps each
+$H_{ab}$-path to a $K_{ab}$-path, hence maps $H$ into $K$, giving
+sufficiency. For necessity set $X=Y$ and $A_i=B_i$: then $H=K$, while
+the identity model separates every pair in $K\setminus S$.
+\end{proof}
+
+For \sqle{x > y} ($G^2\to\pass$, $\mathsf N^2\to\isnull$), the pairs
+$(\F,\T)$, $(\F,\U)$, and $(\T,\U)$ give $H_{\F\T}=G^2$,
+$H_{\F\U}=\mathsf N^2$, and $H_{\T\U}=G^2\vee\mathsf N^2=\mathsf N^2$.
+Under \sqle{NOT (x > y)} ($S=\isfalse$), intersecting over $(\F,\T)$
+and $(\F,\U)$ gives $H=G^2\cap\mathsf N^2=G^2$
+(Figure~\ref{fig:cut-vs-m3}(a)). Under \sqle{GROUP BY k, (k > 0)}
+($S=\id$), intersecting all three again gives $H=G^2$, so grouping
+equality suffices on both operands. Because \sqle{>} promises only two
+nontrivial output distinctions, Theorem~\ref{thm:two} makes both bounds
+exact.
+
+\begin{theorem}[Two partitions]\label{thm:two}
+With at most two distinct $B_i$ outside $\{\id,\allrel\}$,
+$M_S=H$ holds for every $S$. On explicit nonempty finite domains with
+dense block identifiers, compilation takes polynomial time, and
+$O((m+1)|X|)$ for fixed $Y$.
+\end{theorem}
+\begin{proof}
+Let the two partitions be $B,C$ (padding with $\allrel$ if needed).
+Any pair in $(B\cap C)\setminus S$ forces $K_{ab}=\id$. Otherwise
+$B\cap C\subseteq S$: if both $B,C$ refine $S$ then $K\subseteq S$;
+a pair in $C\setminus S$ forces $K\subseteq B$, and one in
+$B\setminus S$ forces $K\subseteq C$. Spanning each selected block by
+a star, finding connected components and refining meets by radix
+sorting yields the linear bound for fixed $Y$.
+\end{proof}
+
+For a SQL optimizer, Theorems~\ref{thm:cut} and~\ref{thm:two} mean that
+operators promising at most two output distinctions, such as
+comparisons and \sqle{IS NULL}, compile locally in linear time.
+
+\lead{Output chains on infinite domains}
+When all output partitions $B_i$ are totally ordered, exact entailment
+for any proper $S$ reduces symbolically to a single join without
+building a table:
+\begin{equation}
+ M_S=\bigvee_{i:B_i\subseteq S} A_i .
+ \label{eq:chain}
+\end{equation}
+Transitivity gives the lower bound, and choosing $(a,b)\notin S$ in the
+least $B_i\not\subseteq S$ (or any separated pair if all refine $S$)
+makes $H_{ab}$ equal this join. Equation~\eqref{eq:chain} solves
+chain-ordered scalar operators such as \sqle{abs}, \sqle{scale}, and
+\sqle{length} over $\id\subseteq G\subseteq\mathsf N\subseteq\allrel$
+symbolically even on infinite domains.
+
+\subsection{Three-Test Intractability}\label{sec:third-test}
+
+% Figure 3: Two-test cut criterion vs. four-point M_3 obstruction
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[x=1cm, y=1cm, >=Stealth, font=\scriptsize]
+
+% =========================================================================
+% PANEL (a): Two tests for NOT (x > y) under S = B_F
+% =========================================================================
+\node[anchor=west, font=\footnotesize\bfseries, text=black!90] at (0.00, 6.02)
+  {(a) Two tests for \sqle{NOT (x > y)}};
+\node[anchor=east, font=\scriptsize, text=black!80] at (8.40, 6.02)
+  {$S = \isfalse$};
+\draw[black!28, line width=0.45pt] (0.00, 5.80) -- (8.40, 5.80);
+
+% Subheaders
+\node[font=\scriptsize\bfseries, text=black!85] at (1.18, 5.56) {Output split};
+\node[font=\scriptsize\bfseries, text=black!85] at (3.28, 5.56) {Cut};
+\node[font=\scriptsize\bfseries, text=black!85] at (5.06, 5.56) {Active fact};
+\node[font=\scriptsize\bfseries, text=black!85] at (6.78, 5.56) {$H_{ab}$};
+\node[font=\scriptsize\bfseries, text=black!85] at (7.90, 5.56) {$K_{ab}$};
+\draw[black!20, line width=0.4pt] (2.68, 5.38) -- (8.40, 5.38);
+
+% Left: bipartite output split graph
+\draw[orange!80!black, densely dashed, fill=orange!6, line width=0.6pt]
+  (0.46, 4.76) circle (0.34);
+\draw[teal!75!black, fill=teal!6, line width=0.6pt, rounded corners=0.33cm]
+  (1.58, 4.18) rectangle (2.24, 5.34);
+\draw[black!75, line width=0.6pt] (0.46, 4.76) -- (1.91, 5.04);
+\draw[black!75, line width=0.6pt] (0.46, 4.76) -- (1.91, 4.48);
+\draw[orange!80!black, fill=orange!18, line width=0.6pt] (0.46, 4.76) circle (0.205);
+\node[font=\scriptsize\bfseries, text=black!90] at (0.46, 4.76) {$\F$};
+\draw[teal!75!black, fill=teal!16, line width=0.6pt] (1.91, 5.04) circle (0.205);
+\node[font=\scriptsize\bfseries, text=black!90] at (1.91, 5.04) {$\T$};
+\draw[teal!75!black, fill=teal!16, line width=0.6pt] (1.91, 4.48) circle (0.205);
+\node[font=\scriptsize\bfseries, text=black!90] at (1.91, 4.48) {$\U$};
+
+% Right: two active cuts
+\node[text=black!88] at (3.28, 5.04) {$(\F,\T)$};
+\node[text=black!88] at (5.06, 5.04) {$G^2 \to \pass$};
+\node[text=black!88] at (6.78, 5.04) {$G^2$};
+\node[text=black!88] at (7.90, 5.04) {$\pass$};
+
+\node[text=black!88] at (3.28, 4.48) {$(\F,\U)$};
+\node[text=black!88] at (5.06, 4.48) {$\mathsf{N}^2 \to \isnull$};
+\node[text=black!88] at (6.78, 4.48) {$\mathsf{N}^2$};
+\node[text=black!88] at (7.90, 4.48) {$\isnull$};
+\draw[black!20, line width=0.4pt] (2.68, 4.18) -- (8.40, 4.18);
+
+% Summary strip for panel (a)
+\draw[rounded corners=1.5pt, fill=teal!6, draw=teal!60!black, line width=0.5pt]
+  (0.00, 3.56) rectangle (8.40, 4.02);
+\node[font=\scriptsize, text=black!88] at (4.20, 3.79)
+  {$K = \pass \cap \isnull = \id \subseteq \isfalse \;\Longrightarrow\; \textcolor{teal!80!black}{M_{\isfalse} = H = G^2 \cap \mathsf{N}^2 = G^2}$};
+
+% =========================================================================
+% PANEL (b): Three tests on four inputs (M_3 obstruction)
+% =========================================================================
+\node[anchor=west, font=\footnotesize\bfseries, text=black!90] at (0.00, 3.06)
+  {(b) Three tests on four inputs ($M_3$)};
+\node[anchor=east, font=\scriptsize, text=black!80] at (8.40, 3.06)
+  {$A_j \to B_j$};
+\draw[black!28, line width=0.45pt] (0.00, 2.84) -- (8.40, 2.84);
+
+% Helper coordinates for the three K_4 perfect matchings
+% Matching 1: A_T = 01 | 23
+\begin{scope}[shift={(0.34, 1.36)}]
+  \node[font=\scriptsize, text=black!88] at (0.52, 1.24) {$A_{\T}$};
+  \draw[teal!42, line width=3.0pt] (0.00, 0.86) -- (1.04, 0.86);
+  \draw[teal!90!black, line width=0.55pt] (0.00, 0.86) -- (1.04, 0.86);
+  \draw[orange!42, line width=3.0pt] (0.00, 0.00) -- (1.04, 0.00);
+  \draw[orange!90!black, line width=0.55pt, densely dashed] (0.00, 0.00) -- (1.04, 0.00);
+  \foreach \x/\y/\lbl/\col in {0/0.86/0/teal, 1.04/0.86/1/teal, 0/0/2/orange, 1.04/0/3/orange} {
+    \draw[\col!80!black, fill=\col!16, line width=0.6pt] (\x, \y) circle (0.195);
+    \node[font=\scriptsize\bfseries, text=black!90] at (\x, \y) {\lbl};
+  }
+  \node[font=\scriptsize, text=black!80] at (0.52, -0.44) {$01 \mid 23$};
+\end{scope}
+
+% Matching 2: A_F = 02 | 13
+\begin{scope}[shift={(2.02, 1.36)}]
+  \node[font=\scriptsize, text=black!88] at (0.52, 1.24) {$A_{\F}$};
+  \draw[teal!42, line width=3.0pt] (0.00, 0.86) -- (0.00, 0.00);
+  \draw[teal!90!black, line width=0.55pt] (0.00, 0.86) -- (0.00, 0.00);
+  \draw[orange!42, line width=3.0pt] (1.04, 0.86) -- (1.04, 0.00);
+  \draw[orange!90!black, line width=0.55pt, densely dashed] (1.04, 0.86) -- (1.04, 0.00);
+  \foreach \x/\y/\lbl/\col in {0/0.86/0/teal, 1.04/0.86/1/orange, 0/0/2/teal, 1.04/0/3/orange} {
+    \draw[\col!80!black, fill=\col!16, line width=0.6pt] (\x, \y) circle (0.195);
+    \node[font=\scriptsize\bfseries, text=black!90] at (\x, \y) {\lbl};
+  }
+  \node[font=\scriptsize, text=black!80] at (0.52, -0.44) {$02 \mid 13$};
+\end{scope}
+
+% Matching 3: A_U = 03 | 12
+\begin{scope}[shift={(3.70, 1.36)}]
+  \node[font=\scriptsize, text=black!88] at (0.52, 1.24) {$A_{\U}$};
+  \draw[teal!42, line width=3.0pt] (0.00, 0.86) -- (1.04, 0.00);
+  \draw[teal!90!black, line width=0.55pt] (0.00, 0.86) -- (1.04, 0.00);
+  \draw[white, line width=5.4pt] (1.04, 0.86) -- (0.00, 0.00);
+  \draw[orange!42, line width=3.0pt] (1.04, 0.86) -- (0.00, 0.00);
+  \draw[orange!90!black, line width=0.55pt, densely dashed] (1.04, 0.86) -- (0.00, 0.00);
+  \foreach \x/\y/\lbl/\col in {0/0.86/0/teal, 1.04/0.86/1/orange, 0/0/2/orange, 1.04/0/3/teal} {
+    \draw[\col!80!black, fill=\col!16, line width=0.6pt] (\x, \y) circle (0.195);
+    \node[font=\scriptsize\bfseries, text=black!90] at (\x, \y) {\lbl};
+  }
+  \node[font=\scriptsize, text=black!80] at (0.52, -0.44) {$03 \mid 12$};
+\end{scope}
+
+% Right explanation column
+\draw[black!22, line width=0.45pt] (5.16, 0.72) -- (5.16, 2.68);
+\node[font=\scriptsize\bfseries, text=black!90] at (6.80, 2.52) {Pairwise meet};
+\node[font=\scriptsize, text=black!85] at (6.80, 2.16) {$A_i \cap A_j = \id \;\;(i \neq j)$};
+\node[font=\scriptsize\bfseries, text=black!90] at (6.80, 1.62) {Disjoint cover};
+\node[font=\scriptsize, text=black!85] at (6.80, 1.28)
+  {Pick \textcolor{teal!80!black}{\textbf{01}} $\;\to\;$ forces \textcolor{orange!85!black}{\textbf{23}}};
+\node[font=\tiny, text=black!60] at (6.80, 0.96)
+  {other tests overlap $01$};
+
+% Summary strip for panel (b)
+\draw[rounded corners=1.5pt, fill=black!3, draw=black!25, line width=0.5pt]
+  (0.00, 0.06) rectangle (8.40, 0.52);
+\node[font=\scriptsize, text=black!88] at (4.20, 0.29)
+  {Both blocks use the same test; hence $M_S = \allrel$ for every $S$.};
+
+\end{tikzpicture}
+\caption{Local cuts and the $M_3$ obstruction. (a)~Only the two cuts crossing the $\isfalse$ split contribute to $H$. (b)~Each edge is a block. Choosing $01$ forces $23$, the only disjoint block, so a single test covers all four inputs.}
+\Description{A single-column two-panel diagram stacked vertically. Panel (a) shows a bipartite split between F and {T, U} beside a table of the two cuts (F, T) and (F, U), their active facts, H_ab, and K_ab, concluding that K is contained in B_F so M_{B_F} equals G squared. Panel (b) draws the three perfect matchings A_T = 01|23, A_F = 02|13, and A_U = 03|12 on a four-vertex square beside notes showing pairwise meets equal Delta and picking block 01 forces complementary block 23 of the same test, yielding M_S = nabla.}
+\label{fig:cut-vs-m3}
+\end{figure}
+
+On $\Bool$, all three nontrivial tests ($\pass,\isfalse,\isnull$) can
+appear together, breaking local cuts. With $\ob{B_j}{f}{B_j}$ for
+$j\in\{\T,\F,\U\}$ on $X=\Bool$, any two tests join to $\allrel$, so
+$H=\allrel$ even for $S=\id$, whereas the identity model gives
+$M_{\id}=\id$. Requiring one output per input couples all three tests
+globally.
+
+\lead{Nondistributivity and the diamond lattice $M_3$}
+Figure~\ref{fig:cut-vs-m3} contrasts both regimes: panel~(a) shows why
+two tests stay local for \sqle{CMP}, while panel~(b) shows the
+four-point contract
+\[
+  A_{\T}=01|23,\qquad A_{\F}=02|13,\qquad A_{\U}=03|12,
+\]
+forming the nondistributive diamond lattice
+$M_3$~\cite{davey2002lattices} with $\id$ and $\allrel$. Every distinct
+pair sits inside one $A_j$, so local closure (initializing one relation
+per test with $\id$-facts and iterating transitivity and pairwise
+meets) makes zero progress. Yet a global pigeonhole constraint forces
+every conforming model to be constant: each true test covers a
+two-point block, and blocks from distinct tests overlap, so covering
+four points with disjoint blocks forces both blocks into one $A_j$.
+Hence $M_S=\allrel$ for all $S$.
+
+This same ``one output per input'' constraint encodes 3-CNF
+satisfiability. Giving each input three bit names for outcomes $1,2,3$
+forces any conforming model to assign exactly one true bit per input.
+Using $3$ reference points to anchor zero bits, $6$ points per variable
+to enforce complementary literals across slots, and $4$ points per
+clause to select a true literal turns countermodels into satisfying
+3-CNF assignments.
+
+\begin{theorem}[Three partitions]\label{thm:three}
+For $Y=\Bool$ and any fixed $S\ne\allrel$, deciding
+$R\subseteq M_S$ is $\coNP$-complete with three facts, even for one
+unary symbol when $R$ merges only two points.
+\end{theorem}
+\begin{proof}
+Non-entailment has a polynomial witness: a pair in $R$ and a
+conforming table $g:X\to\Bool$ separating it under $S$. To prove
+$\coNP$-hardness, we reduce 3-CNF satisfiability to non-entailment.
+Number the three outcomes in $\Bool$ as $1,2,3$ so that $1$ and $2$
+differ under $S$. Represent each input point as a triple of bit names;
+equal names in slot $i\in\{1,2,3\}$ form a block of the input
+partition promising $B_i$. A conforming model thus assigns one bit in
+$\{0,1\}$ per name in each slot so that every point has exactly one
+true bit, whose slot gives its output.
+
+Include three reference points
+\[
+ (s_1,z_2,z_3),\qquad (z_1,t_2,z_3),\qquad (z_1,z_2,u_3),
+\]
+and let $R$ merge only the first two. In any violating model, the
+first two points must take distinct outputs under $S$, so $z_3=0$
+(otherwise both output $3$) and their outputs lie in $\{1,2\}$.
+Assigning $(2,1)$ would set $z_2=z_1=1$, placing two true bits in the
+third point. Hence the three reference outputs must be $1,2,3$,
+forcing $z_1=z_2=z_3=0$.
+
+For each Boolean variable, introduce fresh positive and negative names
+$p_i,n_i$ in each slot $i$ and add six points placing $p_i$ in slot
+$i$, $n_j$ in slot $j$ ($i\ne j$), and $z_k$ in the remaining slot.
+Because $z_k=0$, every such point forces $p_i+n_j=1$ for all $i\ne j$.
+Any two positive bits $p_i,p_{i'}$ share a negative neighbor $n_k$ in
+the third slot, so all three $p_i$ take the same truth value and all
+three $n_i$ take its complement.
+
+For each clause, add one selector point $(d_1,d_2,d_3)$ with fresh
+names, forcing exactly one true selector. For each position
+$i\in\{1,2,3\}$, add a literal-checking point with $d_i$ in slot $i$,
+the negated literal's name in the next cyclic slot, and a fresh
+private bit in the third slot. Because the private bit appears nowhere
+else, it can be filled iff $d_i$ and the negated literal are not both
+$1$, i.e., $d_i=1$ implies the literal is true. Thus every violating
+model yields a satisfying assignment selecting one true literal per
+clause. Conversely, any satisfying assignment extends directly to a
+violating table over $3$ reference points, $6$ per variable, and $4$
+per clause.
+\end{proof}
+
+Unless $\mathsf{P}=\mathsf{NP}$, no polynomial-time local rule compiles
+arbitrary three-test contracts, raising the question of what structure
+keeps real SQL catalog operators tractable.
+
+\subsection{Exactness on Structured Contracts}\label{sec:structured}
+
+For demand $S$, downward-closed \emph{merge-meet-join} computes a sound
+input relation in three local steps. First (\emph{merge}), set
+$A_B=\bigvee\{A_i\mid B_i\subseteq B\}$ for each output partition $B$
+in $\Sigma$ (and each $B_j$ on $\Bool$) to absorb $\id$-facts into
+coarser tests. Second (\emph{meet}), add pairwise intersections
+$\ob{A_B\cap A_{B'}}{f}{B\cap B'}$. Third (\emph{join}), take $\bigvee$
+over all resulting relations whose output refines $S$ (picking only one
+relation can lose completeness when incomparable relations combine).
+On output chains and two-test contracts (including those with
+$\id$-facts), Eq.~\eqref{eq:chain} and Theorem~\ref{thm:two}'s case
+split directly equate merge-meet-join with $M_S$.
+
+SQL Boolean operators (\sqle{AND}, \sqle{OR}, \sqle{NOT}, and
+\sqle{IS} tests) output all three values in $\Bool$, so their tests form
+$M_3$ and break two-valued cuts ($H=\allrel$). Yet their facts are exact
+truth-table kernels of a known function $h:X\to\Bool$, which itself
+witnesses the upper bound.
+
+\begin{proposition}[Tight truth-table kernels]\label{prop:tight-kernels}
+Suppose $\Sigma$ gives $A_j=\ker(B_j\circ h)=\{(x,y)\mid
+h(x)\,B_j\,h(y)\}$ for a total function $h:X\to\Bool$ and
+$j\in\{\T,\F,\U\}$. Even when $h$ is surjective (making
+$\{\ker(h),A_{\T},A_{\F},A_{\U},\allrel\}$ form $M_3$ and $H=\allrel$),
+single-fact matching yields $M_{B_j}=A_j$ and one pairwise meet yields
+$M_{\id}=A_{\T}\cap A_{\F}$.
+\end{proposition}
+\begin{proof}
+Because $h\models\Sigma$, instantiating~\eqref{eq:query} at $g=h$
+gives $M_S\subseteq\ker(S\circ h)$. Each fact gives
+$A_j\subseteq M_{B_j}\subseteq A_j$, and intersecting the $\T,\F$
+facts gives $A_{\T}\cap A_{\F}\subseteq M_{\id}\subseteq\ker(h)
+=A_{\T}\cap A_{\F}$.
+\end{proof}
+
+Downward-closed merge-meet-join is therefore exact across all three
+tractable rows of Table~\ref{tab:tractable}. Beyond the 29 operator
+families in our PostgreSQL prototype---all of which fall into rows~1--3
+(Section~\ref{sec:system})---merge-meet-join also stays exact on any
+three-test contract whose merged tests $\{A_{\T},A_{\F},A_{\U}\}$
+generate a distributive sublattice (ruling out $M_3$), including any
+future scalar-to-Boolean extension over Cartesian products of
+$\{\id,G,\mathsf N,\allrel\}$ (Appendix~A). Thus one-step local
+inference reaches the exact semantic bound $M_S$ across our prototype
+without exponential search, confining intractability to
+nondistributive three-test contracts without a witnessing truth table.

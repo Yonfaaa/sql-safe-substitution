@@ -1,0 +1,161 @@
+% !TEX program = pdflatex
+% Multi-file PVLDB manuscript project. Compile main.tex with pdfLaTeX until
+% cross-references stabilize to build the full paper, references, and Appendices A-C.
+% Uncomment one of the following lines to compile only the main paper or standalone appendices.
+% \def\PaperOnly{}
+% \def\SupplementOnly{}
+
+% ===== Manuscript configuration =====
+% The final appendix page contains full-width floats.
+\PassOptionsToClass{balance=false}{acmart}
+\documentclass[sigconf, nonacm]{acmart}
+
+%%% do not modify the following VLDB block %%
+%%% VLDB block start %%%
+\usepackage{pvldb}% VLDB/PVLDB formatting overrides, see pvldb.sty for details.
+                      % Do not remove -- required for consistent proceedings
+                      % formatting across all VLDB submissions.
+%%% VLDB block end %%%
+
+\usepackage{tabularx,array,enumitem}
+\newcommand{\T}{\mathsf{T}}\newcommand{\F}{\mathsf{F}}\newcommand{\U}{\mathsf{U}}
+\newcommand{\Null}{\mathsf{NULL}}\newcommand{\Bool}{\mathbb B}
+\newcommand{\id}{\Delta}\newcommand{\allrel}{\nabla}
+\newcommand{\pass}{B_{\T}}\newcommand{\isfalse}{B_{\F}}\newcommand{\isnull}{B_{\U}}
+\newcommand{\eval}[1]{[\![#1]\!]}
+\newcommand{\ob}[3]{#1\Rightarrow_{#2}#3}
+\newcommand{\coNP}{\mathsf{coNP}}
+\newcommand{\sqle}[1]{\texttt{#1}}
+\newcommand{\lead}[1]{\par\noindent\textbf{#1.}\enspace}
+\newcommand{\cmark}{\textcolor{teal!80!black}{\checkmark}}
+\newcommand{\xmark}{\textcolor{orange!85!black}{$\times$}}
+\newcommand{\srej}{\textcolor{black!55}{$\ominus$}}
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,calc}
+\usepackage{listings}
+\definecolor{sqlkw}{HTML}{1B4F9C}
+\definecolor{passgreen}{HTML}{1B7A43}
+\definecolor{failred}{HTML}{B82E2E}
+\lstdefinestyle{sqlbox}{
+  language=SQL,
+  sensitive=true,
+  morekeywords={OVER,PARTITION},
+  deletekeywords={avg,count,sum},
+  basicstyle=\normalsize\ttfamily,
+  keywordstyle=\bfseries\color{sqlkw},
+  commentstyle=\color{black!55},
+  columns=fullflexible,
+  keepspaces=true,
+  showstringspaces=false,
+  backgroundcolor=\color{black!3},
+  frame=single,
+  rulecolor=\color{black!22},
+  framerule=0.5pt,
+  framesep=4.5pt,
+  xleftmargin=5pt,
+  xrightmargin=5pt,
+  aboveskip=0pt,
+  belowskip=5pt,
+}
+\usepackage{algorithm}
+\usepackage[noend]{algpseudocode}
+\captionsetup[algorithm]{labelsep=colon}
+\algrenewcommand\algorithmicindent{1.0em}
+\algnewcommand{\IfThen}[2]{\State \algorithmicif\ #1\ \algorithmicthen\ #2}
+
+\newcommand{\PaperTitle}{Inferring Equality Requirements for Safe Substitution in SQL Rewrites}
+\newcommand{\SupplementTitle}{Appendices to \PaperTitle}
+\newcommand{\SupplementSummary}{%
+These appendices accompany the PVLDB paper \emph{\PaperTitle}.
+Appendix~A proves the deferred distributive-sublattice sufficiency
+result for three-test contracts and documents the exhaustive
+finite-model and compiled-table verification of the inference theory
+and compiler.
+Appendix~B presents the PostgreSQL~18.6 source audit justifying all
+primitive semantic contracts. Appendix~C provides the reconstruction
+protocol, the full \sqle{pg\_catalog} audit census, negative controls,
+PostgreSQL~18.6/18.7 regression and 286-query workload breakdowns,
+executable sharpness witnesses, and the 90-day \sqle{pg\_profile}
+query~\#147 scale study.}
+
+\begin{document}
+\ifdefined\SupplementOnly
+  \title{\SupplementTitle}
+\else
+  \title[\PaperTitle]{Inferring Equality Requirements\texorpdfstring{\\}{ }for Safe Substitution in SQL Rewrites}
+\fi
+
+% ===== Authors and affiliations =====
+\author{Yongfu Guo}
+\affiliation{%
+  \institution{Wuhan University}
+  \city{Wuhan}
+  \country{China}}
+\email{yonf.guo@whu.edu.cn}
+
+\author{Keye Lin}
+\affiliation{%
+  \institution{Wuhan University}
+  \city{Wuhan}
+  \country{China}}
+\email{linkeye@whu.edu.cn}
+
+\author{Ziheng Wei}
+\authornote{Corresponding author.}
+\affiliation{%
+  \institution{Wuhan University}
+  \city{Wuhan}
+  \country{China}}
+\email{ziheng.wei@whu.edu.cn}
+
+% Public Artifact Availability URL (displayed in the PVLDB top matter).
+\renewcommand\vldbavailabilityurl{https://github.com/Yonfaaa/sql-safe-substitution}
+
+\ifdefined\SupplementOnly
+  \begin{abstract}
+  \SupplementSummary
+  \end{abstract}
+  \maketitle
+  \pagestyle{plain}
+  \setlength{\emergencystretch}{2em}
+\else
+\input{sections/00_abstract}
+
+\maketitle
+
+%%% do not modify the following VLDB block %%
+%%% VLDB block start %%%
+\vldbtopmatter
+%%% VLDB block end %%%
+
+\setlength{\emergencystretch}{2em}
+
+% ===== Main body =====
+\input{sections/01_introduction}
+\input{sections/02_observations}
+\input{sections/03_inference}
+\input{sections/04_expression_checking}
+\input{sections/05_system}
+\input{sections/06_evaluation}
+\input{sections/07_related_work}
+\input{sections/08_conclusion}
+
+% ===== References =====
+\input{sections/references}
+\fi
+
+% ===== Appendices =====
+\ifdefined\PaperOnly\else
+\ifdefined\SupplementOnly\else
+  \clearpage
+  \section*{Appendices}
+  \SupplementSummary
+  \par
+\fi
+\appendix
+\input{appendices/A_verification}
+\input{appendices/B_sources}
+\input{appendices/C_experiments}
+\fi
+\end{document}
